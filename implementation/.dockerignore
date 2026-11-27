@@ -1,0 +1,14 @@
+.git/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/coverage/
+**/htmlcov/
+**/*.log
+**/.env
+**/*.env
+!**/*.env.example
+data/
+docs/EPS_Report.pdf

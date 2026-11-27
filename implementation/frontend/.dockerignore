@@ -1,0 +1,9 @@
+# Build context = ./frontend. node_modules MUST stay out: `COPY . .` would otherwise overwrite
+# the Linux packages installed by `npm ci` with host (e.g. Windows) native binaries.
+node_modules/
+dist/
+coverage/
+*.log
+.env
+*.env
+!.env.example

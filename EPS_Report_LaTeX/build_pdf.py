@@ -37,10 +37,10 @@ def main():
         # fractional transforms introduced by an include-PDF TeX backend.
         from pypdf import PdfReader, PdfWriter
         original = PdfReader(PROJECT / 'source/Introduction_Planning.pdf')
-        compiled = PdfReader(PROJECT / 'EPS_Analysis.pdf')
+        compiled = PdfReader(PROJECT / 'EPS_Report.pdf')
         writer = PdfWriter()
         writer.append(original)
-        writer.append(compiled)
+        writer.append(compiled, pages=(len(original.pages), len(compiled.pages)))
         writer.add_metadata({'/Title':'EPS Report - Analysis MVP','/Author':'Group 1'})
         temporary = PROJECT / 'EPS_Report.assembled.pdf'
         with temporary.open('wb') as stream:

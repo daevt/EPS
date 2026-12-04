@@ -1,0 +1,266 @@
+% Chapter 4: Design (Section 4.1 Architecture Design)
+% Source: sys/EPS – Architecture Design.md
+\chapter{Design}
+\section{Architecture Design}
+
+This section defines the architecture of the Escrow Payment System (EPS) specified in Chapter 3. It uses boundary--control--entity (BCE) classes, the same stereotypes as the lifelines of the sequence diagrams in section 3.4; they correspond to the View, Controller and Model packages of a conventional layered design. It is the basis for 4.2 Class Specification Design and 4.3 Data Storage Design. EPS is an academic escrow simulation: each agreement has one Buyer, one distinct Seller and one full VND amount, funded and paid out through a Partner Bank mock or a Payment Gateway mock.
+
+\subsection{Package Diagram}
+
+\epsfirstfigure{diagrams/design/diag1_package.pdf}{Package diagram: boundary, control and entity packages with external systems}{fig:design-package}
+
+The diagram shows the three packages inside EPS and the parties outside it. Human users and the Merchant / Marketplace client enter through the Boundary package; the two payment mocks exchange funding, release and refund messages with EPS only through Payment Boundary.
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\linewidth}|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|}
+\hline\endfirsthead
+\multicolumn{3}{|l|}{\textit{Package overview (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Package} & \textbf{Role} & \textbf{Contents} \\\hline
+Boundary & Every interface through which users, the Merchant / Marketplace client and the payment mocks reach EPS; it makes no business decision & AccountUI, LoginUI, EscrowUI, AdminUI, MerchantBoundary, PaymentBoundary \\\hline
+Control & All business logic: authentication and permission checks, state guards, idempotency and the orchestration of payouts & AccountControl, AccessControl, ClientAccess, EscrowControl, DisputeControl, PaymentControl, PolicyControl, AnalyticsControl, AuditControl \\\hline
+Entity & The persistent state of accounts, escrows, policy, delivery, refund proposals, disputes, payment attempts and the audit trail & Account, Session, MerchantClient, PolicyVersion, Escrow, Terms, Delivery, RefundProposal, Dispute, Evidence, PaymentAttempt, AuditTrail, AnalyticsView \\\hline
+External systems & Outside the EPS boundary & Partner Bank (mock), Payment Gateway (mock), Merchant / Marketplace client \\\hline
+\end{longtable}}
+
+\subsubsection*{Dependency rules}
+\begin{itemize}
+\item Boundary calls Control only and never touches Entity.
+\item Control checks the session, MFA and role before reading or writing Entity, and reaches Partner Bank and Payment Gateway through Payment Boundary.
+\item Entity changes state atomically, one transition per decision, and every change is recorded in the Audit Trail.
+\item Merchant clients authenticate through ClientAccess, separately from human login and MFA.
+\item Escrow Control and Dispute Control authorize payouts, but only Payment Control instructs a provider, so money movement happens in one place.
+\end{itemize}
+
+\subsection{Detailed Package Diagram}
+
+\subsubsection{Entity package}
+
+\epsfigure{diagrams/design/diag2_entity.pdf}{Entity package: 13 classes and their associations}{fig:design-entity}
+
+Escrow is the centre of the model. The associations are:
+\begin{itemize}
+\item Account 1 -- 0..* Session: logout revokes one session.
+\item Account 1 -- 0..* Escrow as Buyer, and Account 1 -- 0..* Escrow as Seller (the two are always different accounts).
+\item MerchantClient 0..1 -- 0..* Escrow: an escrow created through B1.API keeps its originating client.
+\item PolicyVersion 1 -- 0..* Escrow: the policy is copied into the escrow at creation, so later versions never change it.
+\item Escrow 1 -- 1 Terms, and Escrow 1 -- 0..1 Delivery.
+\item Escrow 1 -- 0..* RefundProposal, with at most one PENDING proposal at a time.
+\item Escrow 1 -- 0..1 Dispute, and Dispute 1 -- 0..* Evidence.
+\item Escrow 1 -- 1..* PaymentAttempt: funding, release and refund attempts, with retries linked to the failed attempt.
+\end{itemize}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.52\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|}
+\hline\endfirsthead
+\multicolumn{3}{|l|}{\textit{Entity classes (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Entity} & \textbf{Responsibility} & \textbf{Use cases} \\\hline
+Account & Ordinary human accounts and the pre-provisioned Admin, with MFA enrollment state & U1, U2 \\\hline
+Session & Authenticated human session, revoked on logout & U2, U3 \\\hline
+MerchantClient & Separately authenticated API client with its bound Seller & B1.API, U4.API \\\hline
+PolicyVersion & Versioned evidence-required flags for GOODS and SERVICES & A2, B1, S2 \\\hline
+Escrow & The agreement, its parties, full VND amount, captured policy and lifecycle status & U4, U5, U7, U8, B1--B4, S1, S2 \\\hline
+Terms & Accepted deliverable and acceptance criteria, locked once the Seller accepts & B1, S1 \\\hline
+Delivery & Seller's record of delivery or service completion and its evidence & S2 \\\hline
+RefundProposal & Full-refund proposal: PENDING, WITHDRAWN, APPROVED, REJECTED or INVALIDATED & U7, U8 \\\hline
+Dispute & One dispute per escrow: OPEN or RESOLVED, with the Admin's final decision & U5, A1 \\\hline
+Evidence & Evidence with author, time and revision & U6, A1 \\\hline
+PaymentAttempt & One call to the Bank or Gateway mock, with references, status and link to a retry & B3, P1--P3, A5 \\\hline
+AuditTrail & Read-only record of events, without secrets & A4 \\\hline
+AnalyticsView & Read-only counts and VND totals by lifecycle state & A3 \\\hline
+\end{longtable}}
+
+\subsubsection{Boundary package}
+
+\epsfigure{diagrams/design/diag3_boundary.pdf}{Boundary package: 6 classes, with the use case each operation serves}{fig:design-boundary}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|}
+\hline\endfirsthead
+\multicolumn{4}{|l|}{\textit{Boundary classes (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Class} & \textbf{Audience} & \textbf{Use cases} & \textbf{Calls} \\\hline
+AccountUI & Guest, Buyer, Seller, Admin & U1, U3 & AccountControl, AccessControl \\\hline
+LoginUI & Buyer, Seller, Admin & U2 & AccessControl \\\hline
+EscrowUI & Buyer, Seller & U4--U8, B1--B4, S1, S2 & EscrowControl, DisputeControl \\\hline
+AdminUI & Admin & A1--A5 & DisputeControl, PolicyControl, AnalyticsControl, AuditControl, PaymentControl \\\hline
+MerchantBoundary & Merchant / Marketplace client & B1.API, U4.API & ClientAccess, EscrowControl \\\hline
+PaymentBoundary & Partner Bank mock, Payment Gateway mock & P1--P3 callbacks and status queries & PaymentControl \\\hline
+\end{longtable}}
+
+\subsubsection{Control package}
+
+\epsfigure{diagrams/design/diag4_control.pdf}{Control package: 9 classes, with payouts handed to PaymentControl}{fig:design-control}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.25\linewidth}|}
+\hline\endfirsthead
+\multicolumn{4}{|l|}{\textit{Control classes (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Class} & \textbf{Use cases} & \textbf{Responsibility} & \textbf{Entities used} \\\hline
+AccountControl & U1 & Validate registration, create only ordinary accounts, run MFA enrollment & Account, AuditTrail \\\hline
+AccessControl & U2, U3 & Verify credentials and MFA, create and revoke sessions & Account, Session, AuditTrail \\\hline
+ClientAccess & B1.API, U4.API & Authenticate the Merchant client, enforce Seller binding and client scope & MerchantClient, Escrow \\\hline
+EscrowControl & U4, U5, U7, U8, B1--B4, S1, S2 & Lifecycle transitions with state guards; repeated requests return the recorded result; hands payouts to PaymentControl & Escrow, Terms, PolicyVersion, Delivery, RefundProposal, Dispute, AuditTrail \\\hline
+DisputeControl & U6, A1 & Evidence intake, review of the latest evidence revision and the Admin's final decision & Dispute, Evidence, Escrow, AuditTrail \\\hline
+PaymentControl & P1--P3, A5 & Confirm funding, instruct release and refund, match provider results, reconcile and retry confirmed failures & PaymentAttempt, Escrow, AuditTrail \\\hline
+PolicyControl & A2 & Publish new policy versions for future escrows only & PolicyVersion, AuditTrail \\\hline
+AnalyticsControl & A3 & Validate filters and aggregate recorded states & AnalyticsView, Escrow \\\hline
+AuditControl & A4 & Return filtered, masked, read-only audit events & AuditTrail \\\hline
+\end{longtable}}
+
+\subsection{Use case to component mapping}
+
+{\fontsize{9.5}{12}\selectfont\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.21\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.12\linewidth}|}
+\hline\endfirsthead
+\multicolumn{5}{|l|}{\textit{Use case to component mapping (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Use case} & \textbf{Boundary} & \textbf{Control} & \textbf{Entity} & \textbf{External} \\\hline
+U1 Register & AccountUI & AccountControl & Account, AuditTrail & --- \\\hline
+U2 Login with MFA & LoginUI & AccessControl & Account, Session, AuditTrail & --- \\\hline
+U3 Logout & AccountUI & AccessControl & Session, AuditTrail & --- \\\hline
+U4 View/Track Escrows & EscrowUI & EscrowControl & Escrow, Terms, Delivery, RefundProposal, Dispute, PaymentAttempt (read) & --- \\\hline
+U4.API & MerchantBoundary & ClientAccess, EscrowControl & MerchantClient, Escrow, PaymentAttempt (read) & Merchant client \\\hline
+U5 Open Dispute & EscrowUI & EscrowControl & Escrow, Dispute, RefundProposal, AuditTrail & --- \\\hline
+U6 Submit Dispute Evidence & EscrowUI & DisputeControl & Dispute, Evidence, AuditTrail & --- \\\hline
+U7 Propose/Withdraw Full Refund & EscrowUI & EscrowControl & Escrow, RefundProposal, AuditTrail & --- \\\hline
+U8 Accept/Reject Refund Proposal & EscrowUI & EscrowControl, then PaymentControl (P3) & Escrow, RefundProposal, AuditTrail & Original funding provider \\\hline
+B1 Create Escrow & EscrowUI & EscrowControl & Escrow, Terms, PolicyVersion, AuditTrail & --- \\\hline
+B1.API & MerchantBoundary & ClientAccess, EscrowControl & MerchantClient, Escrow, Terms, PolicyVersion, AuditTrail & Merchant client \\\hline
+B2 Cancel Unfunded Escrow & EscrowUI & EscrowControl & Escrow, PaymentAttempt, AuditTrail & --- \\\hline
+B3 Fund Escrow & EscrowUI & EscrowControl; result confirmed by PaymentControl (P1) & Escrow, PaymentAttempt, AuditTrail & Bank or Gateway mock \\\hline
+B4 Confirm Acceptance and Request Release & EscrowUI & EscrowControl, then PaymentControl (P2) & Escrow, PaymentAttempt, AuditTrail & Partner Bank mock \\\hline
+S1 Accept/Reject Escrow Terms & EscrowUI & EscrowControl & Escrow, Terms, AuditTrail & --- \\\hline
+S2 Record Delivery/Service Completion & EscrowUI & EscrowControl & Escrow, Delivery, AuditTrail & --- \\\hline
+A1 Review and Resolve Dispute & AdminUI & DisputeControl, then PaymentControl (P2 or P3) & Dispute, Evidence, Escrow, PaymentAttempt, AuditTrail & Bank or Gateway mock \\\hline
+A2 Configure Escrow Policy Parameters & AdminUI & PolicyControl & PolicyVersion, AuditTrail & --- \\\hline
+A3 View Basic Analytics & AdminUI & AnalyticsControl & AnalyticsView, Escrow & --- \\\hline
+A4 View Audit Trail & AdminUI & AuditControl & AuditTrail & --- \\\hline
+A5 Reconcile / Retry Failed Transfers & AdminUI & PaymentControl & Escrow, PaymentAttempt, AuditTrail & Bank and Gateway mocks \\\hline
+P1 Confirm Funding & PaymentBoundary & PaymentControl & Escrow, PaymentAttempt, AuditTrail & Bank or Gateway mock \\\hline
+P2 Execute and Confirm Release & PaymentBoundary & PaymentControl & Escrow, PaymentAttempt, AuditTrail & Partner Bank mock \\\hline
+P3 Execute and Confirm Refund & PaymentBoundary & PaymentControl & Escrow, PaymentAttempt, AuditTrail & Original funding provider \\\hline
+\end{longtable}}
+
+\subsection{Escrow lifecycle}
+
+The lifecycle replaces any simple payment status: money states change only on confirmation from a provider. Terminal states are \texttt{RELEASED}, \texttt{REFUNDED} and \texttt{CANCELLED}.
+
+\epsfigure{diagrams/design/diag5_lifecycle.pdf}{Escrow lifecycle: 10 states, with the use case that triggers each transition}{fig:design-lifecycle}
+
+The table lists every transition and its trigger.
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|}
+\hline\endfirsthead
+\multicolumn{3}{|l|}{\textit{Escrow lifecycle transitions (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{From} & \textbf{Trigger} & \textbf{To} \\\hline
+(new) & B1 Create Escrow & AWAITING\_SELLER \\\hline
+AWAITING\_SELLER & S1 Seller accepts & AWAITING\_FUNDING \\\hline
+AWAITING\_SELLER & S1 Seller rejects, or B2 Buyer cancels & CANCELLED \\\hline
+AWAITING\_FUNDING & B3 Buyer funds & FUNDING\_PENDING \\\hline
+AWAITING\_FUNDING & B2 Buyer cancels & CANCELLED \\\hline
+FUNDING\_PENDING & P1 confirms receipt & HELD \\\hline
+FUNDING\_PENDING & P1 or A5 confirms failure with no receipt & AWAITING\_FUNDING \\\hline
+FUNDING\_PENDING & Unknown result & FUNDING\_PENDING (A5 queries only) \\\hline
+HELD & S2 Seller records delivery & DELIVERED \\\hline
+DELIVERED & B4 Buyer confirms acceptance & RELEASE\_PENDING \\\hline
+HELD or DELIVERED & U8 counterpart accepts a refund proposal & REFUND\_PENDING \\\hline
+HELD or DELIVERED, dispute OPEN & A1 Admin decides release & RELEASE\_PENDING \\\hline
+HELD or DELIVERED, dispute OPEN & A1 Admin decides refund & REFUND\_PENDING \\\hline
+RELEASE\_PENDING & P2 confirms the Bank release & RELEASED \\\hline
+REFUND\_PENDING & P3 confirms the refund & REFUNDED \\\hline
+RELEASE\_PENDING or REFUND\_PENDING & Payout fails or is unknown & Unchanged; the reservation stays and A5 reconciles or retries the same direction \\\hline
+\end{longtable}}
+
+Two overlays do not change the escrow status. An OPEN dispute (U5) blocks delivery and ordinary release and invalidates a pending refund proposal. A PENDING refund proposal (U7) blocks new delivery and ordinary Buyer release. Once a payout is reserved, no new dispute and no opposite payout is accepted.
+
+\subsection{Data architecture}
+
+EPS stores its data in PostgreSQL. Each entity class maps to a table, and these tables are detailed in 4.3 Data Storage Design.
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.52\linewidth}|}
+\hline\endfirsthead
+\multicolumn{3}{|l|}{\textit{Data architecture tables (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Table} & \textbf{Entity class} & \textbf{Content} \\\hline
+\texttt{accounts} & Account & Login identifier, role, password hash, MFA enrollment state \\\hline
+\texttt{sessions} & Session & Human sessions with expiry and revocation \\\hline
+\texttt{merchant\_clients} & MerchantClient & API clients for Merchant / Marketplace and their Seller binding \\\hline
+\texttt{policy\_versions} & PolicyVersion & Evidence-required flags for GOODS and SERVICES, per version \\\hline
+\texttt{escrows} & Escrow, Terms & Buyer, Seller, originating client, type, whole-VND amount, terms, policy snapshot, funding source, lifecycle status \\\hline
+\texttt{deliveries} & Delivery & Delivery or service-completion record and evidence \\\hline
+\texttt{refund\_proposals} & RefundProposal & Full-refund proposals and their status \\\hline
+\texttt{disputes} & Dispute & OPEN or RESOLVED disputes, Admin decision and reason \\\hline
+\texttt{dispute\_evidences} & Evidence & Evidence with author, time and revision \\\hline
+\texttt{payment\_attempts} & PaymentAttempt & Funding, release and refund attempts, provider references, status, retry links \\\hline
+\texttt{audit\_trails} & AuditTrail & Append-only event log without secrets \\\hline
+\end{longtable}}
+
+AnalyticsView has no table of its own: it is calculated from escrows, disputes and payment attempts when an Admin opens the dashboard.
+
+\begin{itemize}
+\item Amounts are whole VND; there are no currencies, cards or card tokens.
+\item The policy in force is copied into the escrow at creation and never changes afterwards.
+\item Provider references and attempt statuses are stored before and after every provider call, so reconciliation can resume after an interruption.
+\item The audit trail is append-only and excludes passwords, MFA secrets and access tokens.
+\end{itemize}
+
+\subsection{Non-functional requirements and security}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}
+\hline\endfirsthead
+\multicolumn{2}{|l|}{\textit{Non-functional requirements and security (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Requirement (section 3.5)} & \textbf{Architectural response} \\\hline
+Performance: p95 of 2 seconds or less for internal create and query operations with 20 concurrent sessions and 1,000 simulated escrows (not yet measured) & Reads and writes stay inside Control and Entity; provider waiting is never part of an internal request, which returns a pending status and a query reference when settlement is unresolved \\\hline
+Pending operations, policy snapshots and provider references survive interruption & They are stored in escrows and payment\_attempts; PaymentControl reconciles unknown results by querying the original attempt, not by sending a new transfer \\\hline
+Unknown outcomes are distinguished from confirmed failures & PaymentAttempt has separate PENDING, UNKNOWN, SUCCEEDED and FAILED statuses; a retry is allowed only after confirmed failure with no money moved, with the same amount, direction and beneficiary \\\hline
+Audit and dashboard counts match recorded states & The audit event is written in the same transition as the state change; AnalyticsControl reads only stored states \\\hline
+MFA for human accounts, session invalidated on logout, separate Merchant authentication & AccessControl and ClientAccess are separate controls over Account / Session and MerchantClient \\\hline
+Role, participant and Merchant ownership checked on every protected operation & Every Control class checks identity and scope before it touches an entity \\\hline
+TLS, authenticated provider confirmations, rejection of mismatches & PaymentBoundary authenticates provider callbacks; PaymentControl matches attempt, amount, currency, destination and operation reference \\\hline
+Read-only audit trail without secrets & Only AuditControl reads it, and only through masked fields \\\hline
+Repeated or concurrent money decisions processed once & One atomic transition per decision, a reservation (RELEASE\_PENDING or REFUND\_PENDING) that excludes the opposite payout, and repeated requests that return the recorded result \\\hline
+Whole VND, synthetic data, restricted evidence & Integer amounts; simulated-data labels on analytics; evidence visible only to participants and Admin \\\hline
+\end{longtable}}
+
+\subsection{Technology}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.28\linewidth}|>{\raggedright\arraybackslash}p{0.64\linewidth}|}
+\hline\endfirsthead
+\multicolumn{2}{|l|}{\textit{Technology stack (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Area} & \textbf{Choice} \\\hline
+Frontend & ReactJS or Angular \\\hline
+Backend & Node.js, Django or Spring Boot \\\hline
+Database & PostgreSQL \\\hline
+Security & OAuth 2.0, TLS, MFA, AES-256 \\\hline
+Payment providers & Partner Bank and Payment Gateway implemented as mock services \\\hline
+Containers & Docker, with Kubernetes if needed \\\hline
+Source control and CI/CD & Git on GitHub or GitLab; GitHub Actions or GitLab CI \\\hline
+Testing & Pytest or Jest; k6 or JMeter; SonarQube and Dependabot \\\hline
+API documentation & Postman and Swagger (OpenAPI) \\\hline
+Logging and monitoring & ELK Stack; Prometheus and Grafana \\\hline
+Modeling, design, tracking & StarUML or Enterprise Architect; Figma; Jira \\\hline
+\end{longtable}}
+
+\subsection{Traceability to the analysis models}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}
+\hline\endfirsthead
+\multicolumn{2}{|l|}{\textit{Traceability to the analysis models (continued)}}\\\hline\endhead
+\endfoot\endlastfoot
+\textbf{Check} & \textbf{Result} \\\hline
+Every use case of sections 3.1 and 3.2 (22 use cases plus B1.API and U4.API) is served by at least one control class & Yes, see 4.1.3 \\\hline
+Every class name matches a lifeline of the sequence diagrams in section 3.4 & Yes: Account UI, Login UI, Escrow UI, Admin UI, Merchant Boundary, Payment Boundary; Account Control, Access Control, Client Access, Escrow Control, Dispute Control, Payment Control, Policy Control, Analytics Control, Audit Control; Account, Session, Escrow, Terms, Delivery, Proposal (RefundProposal), Dispute, Evidence, Attempt (PaymentAttempt), Policy Version, Audit Trail, Analytics View \\\hline
+Classes not named as lifelines & MerchantClient, the entity behind Client Access and the merchant\_clients table \\\hline
+Lifecycle states match the use case details & Yes, see 4.1.4 \\\hline
+\end{longtable}}

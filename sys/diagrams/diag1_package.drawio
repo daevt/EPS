@@ -1,0 +1,146 @@
+<mxGraphModel adaptiveColors="auto">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="eps_sys" value="&lt;b&gt;&amp;lt;&amp;lt;system&amp;gt;&amp;gt; Escrow Payment System (EPS)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=2;dashed=1;dashPattern=8 4;fontSize=13;fontColor=#1E293B;container=1;collapsible=0;" vertex="1" parent="1">
+      <mxGeometry x="280" y="40" width="760" height="720" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="pkg_boundary" value="&lt;b&gt;&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&lt;br&gt;Boundary&lt;/b&gt;" style="shape=folder;tabWidth=130;tabHeight=38;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fillColor=#EEF4FF;strokeColor=#6C8EBF;strokeWidth=1.5;fontSize=12;fontColor=#1B1F24;container=1;collapsible=0;" vertex="1" parent="eps_sys">
+      <mxGeometry x="40" y="55" width="680" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_account" value="AccountUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="25" y="55" width="135" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_login" value="LoginUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="185" y="55" width="135" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_escrow" value="EscrowUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="345" y="55" width="135" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_admin" value="AdminUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="505" y="55" width="145" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_merchant" value="MerchantBoundary" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="140" y="108" width="165" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="b_payment" value="PaymentBoundary" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C8EBF;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_boundary">
+      <mxGeometry x="375" y="108" width="165" height="36" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="pkg_control" value="&lt;b&gt;&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&lt;br&gt;Control&lt;/b&gt;" style="shape=folder;tabWidth=130;tabHeight=38;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fillColor=#E7F6EC;strokeColor=#82B366;strokeWidth=1.5;fontSize=12;fontColor=#1B1F24;container=1;collapsible=0;" vertex="1" parent="eps_sys">
+      <mxGeometry x="40" y="275" width="680" height="175" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_account" value="AccountControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="25" y="55" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_access" value="AccessControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="155" y="55" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_client" value="ClientAccess" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="285" y="55" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_escrow" value="EscrowControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="415" y="55" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_dispute" value="DisputeControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="545" y="55" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_payment" value="PaymentControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="85" y="112" width="120" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_policy" value="PolicyControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="225" y="112" width="115" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_analytics" value="AnalyticsControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="360" y="112" width="120" height="36" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_audit" value="AuditControl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#82B366;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_control">
+      <mxGeometry x="500" y="112" width="115" height="36" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="pkg_entity" value="&lt;b&gt;&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&lt;br&gt;Entity&lt;/b&gt;" style="shape=folder;tabWidth=130;tabHeight=38;tabPosition=left;html=1;whiteSpace=wrap;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fillColor=#F3EEFF;strokeColor=#9673A6;strokeWidth=1.5;fontSize=12;fontColor=#1B1F24;container=1;collapsible=0;" vertex="1" parent="eps_sys">
+      <mxGeometry x="40" y="505" width="680" height="185" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_account" value="Account" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="25" y="55" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_session" value="Session" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="155" y="55" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_merchant" value="MerchantClient" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="285" y="55" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_policy" value="PolicyVersion" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="415" y="55" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_escrow" value="Escrow" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="545" y="55" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_terms" value="Terms" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="25" y="98" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_delivery" value="Delivery" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="155" y="98" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_refund" value="RefundProposal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="285" y="98" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_dispute" value="Dispute" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="415" y="98" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_evidence" value="Evidence" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="545" y="98" width="115" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_payment" value="PaymentAttempt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="120" y="140" width="130" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_audit" value="AuditTrail" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="280" y="140" width="120" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_analytics" value="AnalyticsView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9673A6;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="pkg_entity">
+      <mxGeometry x="430" y="140" width="130" height="32" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="dep_b_c" value="&amp;lt;&amp;lt;use&amp;gt;&amp;gt; calls only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#334155;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="pkg_boundary" target="pkg_control" parent="eps_sys">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="dep_c_e" value="&amp;lt;&amp;lt;access&amp;gt;&amp;gt; after auth &amp;amp; guards" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#334155;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="pkg_control" target="pkg_entity" parent="eps_sys">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="dep_pay_b" value="&amp;lt;&amp;lt;use&amp;gt;&amp;gt; payouts &amp;amp; queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#0369A1;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="c_payment" target="b_payment" parent="eps_sys">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="ext_users" value="&lt;b&gt;&amp;lt;&amp;lt;actor&amp;gt;&amp;gt;&lt;br&gt;Human Users&lt;/b&gt;&lt;br&gt;(Guest, Buyer, Seller, Admin)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="30" y="95" width="190" height="65" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_merchant" value="&lt;b&gt;&amp;lt;&amp;lt;external system&amp;gt;&amp;gt;&lt;br&gt;Merchant / Marketplace Client&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="30" y="195" width="190" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_bank" value="&lt;b&gt;&amp;lt;&amp;lt;external system&amp;gt;&amp;gt;&lt;br&gt;Partner Bank (mock)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#D6B656;strokeWidth=1.5;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="1090" y="100" width="190" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_gw" value="&lt;b&gt;&amp;lt;&amp;lt;external system&amp;gt;&amp;gt;&lt;br&gt;Payment Gateway (mock)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#D6B656;strokeWidth=1.5;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="1090" y="195" width="190" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="note_rules" value="&lt;b&gt;Dependency Rules&lt;/b&gt;&lt;br&gt;• Boundary calls Control only; never touches Entity.&lt;br&gt;• Control checks session/MFA/role before Entity access.&lt;br&gt;• Payouts &amp;amp; queries go only via PaymentControl → PaymentBoundary.&lt;br&gt;• Entity performs atomic transitions &amp;amp; logs to AuditTrail." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;size=14;align=left;verticalAlign=top;spacing=8;fillColor=#FFFBEB;strokeColor=#D97706;fontSize=11;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="1090" y="340" width="230" height="150" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_u_b" value="&amp;lt;&amp;lt;use&amp;gt;&amp;gt; UI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="ext_users" target="pkg_boundary" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_m_b" value="&amp;lt;&amp;lt;use&amp;gt;&amp;gt; API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="ext_merchant" target="b_merchant" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_pb_bank" value="funding / release / refund" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;startArrow=open;endFill=0;startFill=0;strokeColor=#B45309;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="b_payment" target="ext_bank" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_pb_gw" value="funding / refund" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;endArrow=open;startArrow=open;endFill=0;startFill=0;strokeColor=#B45309;strokeWidth=1.5;fontSize=11;defaultLabelBackgroundColor=page;" edge="1" source="b_payment" target="ext_gw" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

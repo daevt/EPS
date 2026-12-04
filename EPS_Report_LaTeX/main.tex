@@ -29,4 +29,7 @@
 \setcounter{page}{15}
 \setcounter{chapter}{2}
 \input{sections/analysis.tex}
+\ifdefined\AnalysisOnly\else
+\input{sections/design.tex}
+\fi
 \end{document}

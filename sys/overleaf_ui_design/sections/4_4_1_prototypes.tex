@@ -1,0 +1,195 @@
+\subsection{Interface Prototype}
+
+The EPS graphical user interface comprises 17 wireframe screens organized into three functional groups aligned with the human-facing Boundary classes:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Group A --- Authentication and Session Management (4.4.1.1--4.4.1.5):} Account registration, mandatory TOTP MFA enrollment, two-step login, and session logout rendered by \texttt{AccountUI} and \texttt{LoginUI}.
+    \item \textbf{Group B --- Buyer and Seller Workspace (4.4.1.6--4.4.1.12):} Escrow list filtering, escrow creation, terms review, funding, delivery recording, release confirmation, full-refund proposals, and dispute evidence management rendered by \texttt{EscrowUI}.
+    \item \textbf{Group C --- Administrator Console (4.4.1.13--4.4.1.17):} Dispute resolution, policy versioning, simulated analytics, masked audit trail inspection, and payment attempt reconciliation rendered by \texttt{AdminUI}.
+\end{itemize}
+
+\subsubsection{Register Form (U1 -- AccountUI)}
+
+Figure~\ref{fig:ui-01} shows the standard user registration screen rendered by \texttt{AccountUI}. It collects \texttt{identifier}, \texttt{displayName}, \texttt{password} (minimum 12 characters), and \texttt{confirmPassword} for ordinary Buyer/Seller accounts only, explicitly excluding Admin or Merchant self-registration. Submitting valid fields initiates mandatory TOTP MFA enrollment (Section~4.4.1.2) before the account can be activated, while existing users can navigate directly to \texttt{LoginUI}.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_01_register.png}}
+    \caption{Register Form (U1 -- \texttt{AccountUI}): standard Buyer/Seller account creation leading to mandatory MFA enrollment.}
+    \label{fig:ui-01}
+\end{figure}
+
+\subsubsection{MFA Enrollment (U1 -- AccountUI)}
+
+Figure~\ref{fig:ui-02} presents the mandatory TOTP MFA enrollment screen that immediately follows registration submission. It displays a scannable QR code, the TOTP secret and \texttt{otpauthUri}, the enrollment reference (\texttt{currentEnrollmentRef}), and the required 6-digit \texttt{MfaSubmitForm.otpCode} field. Submitting a valid code via \textbf{Verify \& Activate Account} activates the ordinary account, establishes an authenticated session, and routes the user into \texttt{EscrowUI}.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_02_mfa_enrollment.png}}
+    \caption{MFA Enrollment (U1 -- \texttt{AccountUI}): TOTP QR/URI provisioning and 6-digit OTP activation.}
+    \label{fig:ui-02}
+\end{figure}
+
+\subsubsection{Login Form (U2 -- LoginUI)}
+
+Figure~\ref{fig:ui-03} shows the primary credential login screen rendered by \texttt{LoginUI}. It accepts an email or username identifier and password, triggers a short-lived MFA challenge upon valid credentials, and returns a generic error on invalid attempts. Consistent with the academic MVP scope, no self-service password recovery link is provided; only a link to standard account registration is shown.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_03_login.png}}
+    \caption{Login Form (U2 -- \texttt{LoginUI}): first-factor credential entry leading to MFA verification.}
+    \label{fig:ui-03}
+\end{figure}
+
+\subsubsection{MFA Challenge Form (U2 -- LoginUI)}
+
+Figure~\ref{fig:ui-04} depicts the second-step MFA challenge form rendered after primary credential verification succeeds. It displays the challenge expiration countdown (\texttt{challengeExpiresAt}) and a 6-digit input for \texttt{MfaSubmitForm.otpCode}, returning a generic authentication error if the code is expired or invalid. Upon successful verification in \texttt{LoginUI.handleMfaChallenge}, Buyer and Seller accounts route to \texttt{EscrowUI} (My Escrows), whereas Administrator accounts route to \texttt{AdminUI} (Disputes A1).
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_04_mfa_challenge.png}}
+    \caption{MFA Challenge Form (U2 -- \texttt{LoginUI}): time-bounded TOTP verification and role-based post-login routing.}
+    \label{fig:ui-04}
+\end{figure}
+
+\subsubsection{Logout Menu and Confirmation (U3 -- AccountUI)}
+
+Figure~\ref{fig:ui-05} illustrates both the header account menu and the post-logout confirmation state handled by \texttt{AccountUI.handleLogout}. The dropdown displays only the signed-in user's identity, verified MFA role badge, and the \textbf{Log out} action, omitting out-of-scope profile editing or saved-card settings. Even if server-side token revocation returns \texttt{UNRESOLVED}, the client unconditionally clears local \texttt{AuthContext} state, locks protected routes, and redirects to the Login Form (Section~4.4.1.3).
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_05_logout.png}}
+    \caption{Logout Menu and Confirmation (U3 -- \texttt{AccountUI}): session termination with guaranteed local \texttt{AuthContext} clearing.}
+    \label{fig:ui-05}
+\end{figure}
+
+\subsubsection{Escrow Workspace List View (U4 -- EscrowUI)}
+
+Figure~\ref{fig:ui-06} presents the Buyer and Seller workspace landing view rendered by \texttt{EscrowUI}. It provides an \texttt{EscrowFilter} bar over \texttt{role} (All, Buyer, Seller), lifecycle \texttt{status}, and \texttt{transactionType} (\texttt{GOODS} or \texttt{SERVICES}), alongside a \textbf{+ Create Escrow} button. The paginated table displays \texttt{EscrowSummary} records with whole integer \texttt{VND} amounts, current lifecycle states, and a \textbf{View Detail} navigation control for each agreement.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_06_escrow_list.png}}
+    \caption{Escrow Workspace List View (U4 -- \texttt{EscrowUI}): filterable \texttt{EscrowSummary} table in whole integer \texttt{VND}.}
+    \label{fig:ui-06}
+\end{figure}
+
+\subsubsection{Create Escrow Form (B1 -- EscrowUI)}
+
+Figure~\ref{fig:ui-07} shows the escrow creation form where a Buyer submits \texttt{EscrowCreatePayload} containing \texttt{sellerIdentifier}, \texttt{transactionType} (\texttt{GOODS} or \texttt{SERVICES}), whole integer \texttt{amountVnd} ($> 0$), \texttt{deliverable}, and \texttt{acceptanceCriteria}. An adjacent summary card displays the active policy flags (\texttt{goodsEvidenceRequired} and \texttt{servicesEvidenceRequired}) that are copied into the escrow's immutable \texttt{policySnapshot} at creation, insulated from future Admin policy updates (A2). Guardrail notes enforce whole \texttt{VND} amounts, single full-amount settlement without milestones, and initial entry into \texttt{AWAITING\_SELLER}.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_07_create_escrow.png}}
+    \caption{Create Escrow Form (B1 -- \texttt{EscrowUI}): \texttt{EscrowCreatePayload} entry with immutable active policy snapshot preview.}
+    \label{fig:ui-07}
+\end{figure}
+
+\subsubsection{Escrow Detail: Terms Review and Cancel (U4, S1, B2 -- EscrowUI)}
+
+Figure~\ref{fig:ui-08} displays the \texttt{EscrowSnapshot} detail view for an escrow in \texttt{AWAITING\_SELLER}, presenting locked terms, whole \texttt{VND} amount, and the captured \texttt{policySnapshot}. Role-appropriate controls are driven dynamically by \texttt{EscrowSnapshot.allowedActions}: the Seller sees S1 controls to \textbf{Accept Terms} (transitioning to \texttt{AWAITING\_FUNDING}) or \textbf{Reject Terms} with a mandatory \texttt{reason} (terminating the unfunded escrow), whereas the Buyer sees the B2 control to \textbf{Cancel Unfunded Escrow} (transitioning to \texttt{CANCELLED}). Both action panels are illustrated side by side in the wireframe to document the runtime role split.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_08_terms_cancel.png}}
+    \caption{Escrow Detail: Terms Review and Cancel (U4, S1, B2 -- \texttt{EscrowUI}): immutable terms and role-gated \texttt{allowedActions}.}
+    \label{fig:ui-08}
+\end{figure}
+
+\subsubsection{Escrow Detail: Fund Escrow (B3 -- EscrowUI)}
+
+Figure~\ref{fig:ui-09} depicts the Buyer funding screen for an agreement in \texttt{AWAITING\_FUNDING}. The Buyer reviews the accepted terms and selects one of two simulated payment rails---\texttt{Partner Bank (mock)} or \texttt{Payment Gateway (mock)}---to fund the full whole-\texttt{VND} amount without storing card or bank credentials inside EPS. Once initiated, the interface displays the asynchronous \texttt{FUNDING\_PENDING} banner and \texttt{attempt.reference}, clarifying that the escrow will not enter \texttt{HELD} until \texttt{PaymentBoundary} receives verified P1 settlement confirmation.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_09_fund_escrow.png}}
+    \caption{Escrow Detail: Fund Escrow (B3 -- \texttt{EscrowUI}): simulated payment rail selection and \texttt{FUNDING\_PENDING} state banner.}
+    \label{fig:ui-09}
+\end{figure}
+
+\subsubsection{Escrow Detail: Delivery and Confirm Release (S2, B4 -- EscrowUI)}
+
+Figure~\ref{fig:ui-10} illustrates the two sequential settlement review panels for funded escrows. In the \texttt{HELD} Seller view (S2), the Seller submits \texttt{EvidenceUploadPayload} (\texttt{noteOrStatement} and required attachment \texttt{files} when mandated by \texttt{policySnapshot}) to transition the escrow to \texttt{DELIVERED} for the full deliverable without partial deliveries. In the \texttt{DELIVERED} Buyer view (B4), the Buyer inspects the Seller's delivery proof and triggers \textbf{Confirm Acceptance \& Request Release}, placing the escrow in \texttt{RELEASE\_PENDING} with its \texttt{attempt.reference} until Partner Bank mock confirmation (P2) completes \texttt{RELEASED}.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_10_delivery_release.png}}
+    \caption{Escrow Detail: Delivery and Confirm Release (S2, B4 -- \texttt{EscrowUI}): Seller delivery proof submission and Buyer \texttt{RELEASE\_PENDING} transition.}
+    \label{fig:ui-10}
+\end{figure}
+
+\subsubsection{Escrow Detail: Full-Refund Proposal (U7, U8 -- EscrowUI)}
+
+Figure~\ref{fig:ui-11} shows the mutual full-refund proposal workflow available while an escrow is in \texttt{HELD} or \texttt{DELIVERED}. The Proposer panel (U7) allows either participant to submit a mandatory \texttt{reason} for a 100\% full refund to the original funding source or withdraw an active \texttt{PENDING} proposal, while the Counterparty panel (U8) enables \textbf{Accept Full Refund} or \textbf{Reject Proposal}. While a proposal is \texttt{PENDING}, a prominent freeze banner indicates that S2 delivery recording and B4 Buyer release are blocked; acceptance transitions the escrow to \texttt{REFUND\_PENDING} with its \texttt{attempt.reference} until P3 provider confirmation yields \texttt{REFUNDED}.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_11_refund_proposal.png}}
+    \caption{Escrow Detail: Full-Refund Proposal (U7, U8 -- \texttt{EscrowUI}): active proposal freeze, U7/U8 controls, and \texttt{REFUND\_PENDING} state.}
+    \label{fig:ui-11}
+\end{figure}
+
+\subsubsection{Escrow Detail: Dispute and Evidence (U5, U6 -- EscrowUI)}
+
+Figure~\ref{fig:ui-12} presents the dispute opening and append-only evidence submission view inside \texttt{EscrowUI}. While in \texttt{HELD} or \texttt{DELIVERED}, either party may open a dispute (U5) with a \texttt{reason}, which transitions the escrow to \texttt{DISPUTED} (\texttt{OPEN}), locks ordinary S2 delivery and B4 release actions, and allows only full release or full refund by Admin decision (A1). Both parties can submit \texttt{EvidenceUploadPayload} (\texttt{noteOrStatement} and \texttt{files}) under U6, appending immutable, timestamped revisions to the chronological evidence history.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_12_dispute_evidence.png}}
+    \caption{Escrow Detail: Dispute and Evidence (U5, U6 -- \texttt{EscrowUI}): \texttt{OPEN} dispute lock and append-only evidence revision log.}
+    \label{fig:ui-12}
+\end{figure}
+
+\subsubsection{Admin Dispute Resolution (A1 -- AdminUI)}
+
+Figure~\ref{fig:ui-13} shows the Administrator dispute resolution workspace rendered by \texttt{AdminUI}. The left pane lists the \texttt{OPEN} disputes queue with transaction type, whole \texttt{VND} amount, and latest evidence revision, while the right pane displays the immutable \texttt{EscrowSnapshot}, captured policy snapshot, and read-only evidence revisions. The Administrator submits \texttt{DisputeResolvePayload} by choosing strictly between \textbf{Full Release to Seller} and \textbf{Full Refund to Original Source} with a mandatory \texttt{rationale}, moving the escrow to \texttt{RELEASE\_PENDING} or \texttt{REFUND\_PENDING} until P2 or P3 settles.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_13_admin_disputes.png}}
+    \caption{Admin Dispute Resolution (A1 -- \texttt{AdminUI}): \texttt{OPEN} dispute queue, read-only evidence review, and full-amount decision.}
+    \label{fig:ui-13}
+\end{figure}
+
+\subsubsection{Escrow Policy Configuration (A2 -- AdminUI)}
+
+Figure~\ref{fig:ui-14} depicts the policy versioning screen rendered by \texttt{AdminUI}. It displays the currently active \texttt{PolicyVersion} parameters alongside the \texttt{PolicyUpdatePayload} form containing toggles for \texttt{goodsEvidenceRequired} and \texttt{servicesEvidenceRequired} and a required audit-logged \texttt{reason}. A notice and read-only version history table emphasize that publishing a new version affects only newly created escrows, leaving existing escrows' captured \texttt{policySnapshot} records unchanged.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_14_admin_policy.png}}
+    \caption{Escrow Policy Configuration (A2 -- \texttt{AdminUI}): publishing new \texttt{PolicyVersion} flags for future escrows only.}
+    \label{fig:ui-14}
+\end{figure}
+
+\subsubsection{Basic Analytics Dashboard (A3 -- AdminUI)}
+
+Figure~\ref{fig:ui-15} presents the read-only analytics dashboard clearly labeled \texttt{SIMULATED DATA - ACADEMIC MVP (VND)}. Administrators filter recorded states using \texttt{AnalyticsFilter} (date range and transaction type \texttt{ALL}, \texttt{GOODS}, or \texttt{SERVICES}) and inspect aggregate counts and whole-\texttt{VND} totals across \texttt{HELD}, \texttt{RELEASED}, and \texttt{REFUNDED} plus a breakdown table by transaction type. A dedicated \texttt{unresolvedAttemptCount} card surfaces \texttt{PENDING}, \texttt{UNKNOWN}, and \texttt{FAILED} payment attempts with a direct link to the Reconciliation Console (A5).
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_15_admin_analytics.png}}
+    \caption{Basic Analytics Dashboard (A3 -- \texttt{AdminUI}): simulated whole-\texttt{VND} state aggregates and unresolved attempt counter.}
+    \label{fig:ui-15}
+\end{figure}
+
+\subsubsection{Audit Trail Viewer (A4 -- AdminUI)}
+
+Figure~\ref{fig:ui-16} illustrates the immutable, read-only audit trail viewer rendered by \texttt{AdminUI}. Administrators query events via \texttt{AuditFilter} (reference ID, UTC date range, and event type) and view paginated chronological rows showing UTC timestamp, event type, reference, masked actor, and masked event details. Sensitive fields such as emails, bank account numbers, and session tokens are masked, and no edit or delete controls exist on the screen.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_16_admin_audit.png}}
+    \caption{Audit Trail Viewer (A4 -- \texttt{AdminUI}): filterable, masked, append-only event log with zero mutation actions.}
+    \label{fig:ui-16}
+\end{figure}
+
+\subsubsection{Payment Reconciliation and Retry Console (A5 -- AdminUI)}
+
+Figure~\ref{fig:ui-17} shows the payment reconciliation and same-direction retry console rendered by \texttt{AdminUI}. Filter chips segment unresolved \texttt{PaymentAttempt} records across \texttt{PENDING}, \texttt{UNKNOWN}, \texttt{FAILED}, and discrepancy-flagged items, pairing each row with its only permitted action: \textbf{Query Provider Status} for \texttt{PENDING} or \texttt{UNKNOWN} attempts, and \textbf{Retry Same-Direction Payout} strictly for confirmed \texttt{FAILED} \texttt{RELEASE} or \texttt{REFUND} attempts where no money moved. Manual settlement overrides (such as marking an attempt succeeded without provider confirmation) are strictly disabled, and every query or retry generates an audit trail record.
+
+\begin{figure}[H]
+    \centering
+    \fboxsep=0pt\fbox{\includegraphics[width=0.96\textwidth]{figures/ui_17_admin_reconciliation.png}}
+    \caption{Payment Reconciliation and Retry Console (A5 -- \texttt{AdminUI}): provider status querying and restricted same-direction retry.}
+    \label{fig:ui-17}
+\end{figure}

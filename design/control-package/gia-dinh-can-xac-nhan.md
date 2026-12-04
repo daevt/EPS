@@ -3,6 +3,24 @@
 Người soạn: Hiền (Control package). Ngày 01/12/2026.
 Bản đặc tả 9 lớp đã viết theo Section 4.1. Ở những chỗ sequence diagram (mục 3.4) khác Section 4.1, thiết kế lớp theo Section 4.1 và cần mọi người xác nhận các điểm dưới đây. Nếu ai không đồng ý, báo lại để Hiền sửa trước khi ghép báo cáo.
 
+## Trạng thái xác nhận (cập nhật 04/12/2026)
+
+| Mã | Trạng thái | Còn chờ |
+|---|---|---|
+| A1 | Chưa xác nhận | An |
+| A2 | Vinh đã đồng ý (04/12) | An |
+| A3 | Chưa xác nhận | An |
+| A4 | Vinh đã đồng ý (04/12) | An |
+| A5 | Vinh đã đồng ý (04/12) | Phong |
+| A6 | Chưa xác nhận | An |
+| A7 | Chưa xác nhận | An |
+| A8 | Đã xác nhận: Vinh đồng ý (04/12), Model package 4.2.1 dùng đúng các tên này | Không |
+| A9 | Chưa xác nhận | An |
+| A10 | Vinh đã đồng ý (04/12) | Phong |
+| MFA challenge (M4 của Vinh) | Chưa chốt: thêm lớp/bảng (ví dụ LoginChallenge) hay giữ trong bộ nhớ ngắn hạn | An, Hiền |
+
+Đã thêm theo M8 của Vinh: `AccessControl.lockDuration: Duration` (truyền cho `Account.registerFailedLogin`) và `ClientAccess.blockDuration: Duration` (truyền cho `MerchantClient.registerFailedAuth`).
+
 ## 1. Giả định cần xác nhận
 
 | Mã | Giả định đã dùng | Lý do | Cần ai xác nhận | Nếu đồng ý thì cần sửa gì |
@@ -64,3 +82,18 @@ Dùng để Phong (View) và Minh (interface spec) ghi đúng tên phương th�
 | P3 Execute and Confirm Refund | PaymentBoundary.onRefundCallback (+ sendTransferInstruction) | PaymentControl.instructRefund, confirmRefund → EscrowControl.applyTransition |
 
 Kiểm tra: đủ 22 use case cùng B1.API và U4.API; mỗi dòng có ít nhất một phương thức public.
+
+## 4. Đối chiếu tên enum với Model package (M9 của Vinh, 04/12/2026)
+
+Nguồn: `design/model-package/4.2.1-Model-Package-Class-Specification.md` trên nhánh `model-package` (commit 4975f1a), mục Enumerations.
+
+Không có enum nào trùng tên mà khác giá trị. Ba enum AccountRole, PartyRole, DisputeDecision chỉ định nghĩa ở 4.2.3 và Model dùng lại đúng giá trị; bốn enum trạng thái giống nhau ở cả hai bên. Có ba chỗ trùng ý nghĩa và một chỗ dễ nhầm tên:
+
+| Enum Model (4.2.1) | Chỗ tương ứng ở Control (4.2.3) | Vấn đề | Đề xuất |
+|---|---|---|---|
+| ActorType (GUEST, ORDINARY, ADMIN, MERCHANT_CLIENT, PROVIDER, SYSTEM) | Trường `AuthContext.actorType` (HUMAN, MERCHANT_CLIENT) | Cùng chữ "actorType" nhưng hai tập giá trị khác nhau. Người đọc dễ hiểu nhầm là cùng một enum. | Control đổi tên trường thành `AuthContext.callerType` với enum mới `CallerType` (HUMAN, MERCHANT_CLIENT). Khi ghi audit, Control chuyển sang ActorType (HUMAN + role ORDINARY/ADMIN thì ra ORDINARY/ADMIN). |
+| PaymentProvider (BANK, GATEWAY) | `FundingMethod` (BANK, GATEWAY), dùng ở `EscrowControl.initiateFunding` và `PaymentControl.requestFunding` | Hai enum khác tên, cùng giá trị. | Bỏ FundingMethod, tham số `method` dùng kiểu PaymentProvider. |
+| PaymentDirection (FUND, RELEASE, REFUND) | `ProviderResult.operation` (FUND, RELEASE, REFUND), chưa đặt tên kiểu | Cùng giá trị, Control chưa đặt tên kiểu. | Ghi kiểu của `ProviderResult.operation` là PaymentDirection. |
+| TransactionType (GOODS, SERVICES) | `EscrowRequest.transactionType`, `AnalyticsFilter.transactionType` (GOODS, SERVICES), chưa đặt tên kiểu | Cùng giá trị, Control chưa đặt tên kiểu. | Ghi kiểu của hai trường này là TransactionType. |
+
+Chưa sửa đặc tả Control theo bốn đề xuất trên vì chúng đổi chữ ký phương thức (initiateFunding, requestFunding) và tên trường của AuthContext. Vinh và Hiền đồng ý thì Hiền sửa đặc tả và sơ đồ trong cùng PR này.

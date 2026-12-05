@@ -18,6 +18,7 @@ Bản đặc tả 9 lớp đã viết theo Section 4.1. Ở những chỗ sequen
 | A9 | Đã xác nhận: An đồng ý (05/12) | Không |
 | A10 | Đã xác nhận: Vinh (04/12), An (05/12); View package của Phong truyền AuthContext cho Control | Không |
 | Đổi tên enum (mục 4) | Đã xác nhận: Vinh đồng ý (05/12), đã sửa đặc tả và sơ đồ | Không |
+| Ai gọi authorizeRequest | Đã chốt (05/12): Boundary gọi, Control nhận ctx; đã bỏ thuộc tính accessControl ở 6 lớp Control | Không |
 | MFA challenge (M4 của Vinh) | Chưa chốt: thêm lớp/bảng (ví dụ LoginChallenge) hay giữ trong bộ nhớ ngắn hạn | An, Hiền |
 
 Đã thêm theo M8 của Vinh: `AccessControl.lockDuration: Duration` (truyền cho `Account.registerFailedLogin`) và `ClientAccess.blockDuration: Duration` (truyền cho `MerchantClient.registerFailedAuth`).
@@ -28,7 +29,7 @@ Bản đặc tả 9 lớp đã viết theo Section 4.1. Ở những chỗ sequen
 |---|---|---|---|---|
 | A1 | Nạp tiền (B3) đi qua PaymentControl: `EscrowControl.initiateFunding` gọi `PaymentControl.requestFunding`, PaymentControl gửi lệnh qua PaymentBoundary. | Luật 4.1: chỉ PaymentControl ra lệnh cho nhà cung cấp, qua PaymentBoundary. SD_B3_funding đang vẽ EscrowControl gọi thẳng "Selected Funding Mock". | An | Sửa SD_B3_funding: thêm lifeline Payment Control + Payment Boundary |
 | A2 | Các Control ghi audit thẳng vào entity AuditTrail trong cùng giao dịch; AuditControl chỉ đọc (A4). | Khớp 25 sequence và câu "only AuditControl reads it" của 4.1. Hình 4 vẽ mũi tên "logs" tới AuditControl nhưng AuditControl không có hàm ghi. | An, Vinh | Hình 4: đổi mũi tên "logs" thành phụ thuộc tới entity AuditTrail. Vinh: AuditTrail cần phương thức thêm bản ghi (ví dụ `append`) |
-| A3 | Thêm `AccessControl.authorizeRequest(sessionToken, requiredRole): AuthContext`, mọi Control khác gọi trước khi đụng entity. | Luật 4.1 yêu cầu kiểm tra phiên, MFA, vai trò cho mọi thao tác nhưng chưa có hàm nào làm việc này. | An | Thêm vào Hình 4 |
+| A3 | Thêm `AccessControl.authorizeRequest(sessionToken, requiredRole): AuthContext`, Boundary gọi trước khi gọi Control và truyền `AuthContext` (ctx) cho Control; Control không giữ tham chiếu AccessControl (chốt 05/12 cùng Phong, khớp 4.2.2). | Luật 4.1 yêu cầu kiểm tra phiên, MFA, vai trò cho mọi thao tác nhưng chưa có hàm nào làm việc này. | An | Thêm vào Hình 4 |
 | A4 | `EscrowControl.applyTransition(escrow, trigger, actor)` là nơi duy nhất ghi Escrow.status. DisputeControl (A1) và PaymentControl (P1–P3, A5) gọi hàm này. | 4.1 giao state guard cho EscrowControl, nhưng SD_A1_outcomes cho DisputeControl tự ghi trạng thái. | An, Vinh | Vinh: Escrow chỉ cần thuộc tính status, không cần tự kiểm tra chuyển trạng thái |
 | A5 | Tên lớp giữ như Section 4.1, không thêm tiền tố `C_` như báo cáo mẫu. | Khớp tên lifeline và 4.1. | Cả nhóm (Vinh, Phong cùng cách) | Nếu nhóm chọn tiền tố thì cả 3 package cùng đổi |
 | A6 | Tách hoặc thêm phương thức so với Hình 4 (danh sách mục 2). | Sequence có các bước Hình 4 chưa có. | An | Cập nhật Hình 4 |

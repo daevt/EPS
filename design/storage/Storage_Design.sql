@@ -16,6 +16,8 @@ CREATE TABLE `accounts`(
     `updated_at` TIMESTAMP NOT NULL,
     PRIMARY KEY(`account_id`)
 );
+ALTER TABLE
+    `accounts` ADD UNIQUE `accounts_login_identifier_unique`(`login_identifier`);
 CREATE TABLE `sessions`(
     `session_id` CHAR(36) NOT NULL,
     `account_id` CHAR(36) NOT NULL,

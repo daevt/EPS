@@ -3,20 +3,21 @@
 Người soạn: Hiền (Control package). Ngày 01/12/2026.
 Bản đặc tả 9 lớp đã viết theo Section 4.1. Ở những chỗ sequence diagram (mục 3.4) khác Section 4.1, thiết kế lớp theo Section 4.1 và cần mọi người xác nhận các điểm dưới đây. Nếu ai không đồng ý, báo lại để Hiền sửa trước khi ghép báo cáo.
 
-## Trạng thái xác nhận (cập nhật 04/12/2026)
+## Trạng thái xác nhận (cập nhật 05/12/2026)
 
 | Mã | Trạng thái | Còn chờ |
 |---|---|---|
-| A1 | Chưa xác nhận | An |
-| A2 | Vinh đã đồng ý (04/12) | An |
-| A3 | Chưa xác nhận | An |
-| A4 | Vinh đã đồng ý (04/12) | An |
-| A5 | Vinh đã đồng ý (04/12) | Phong |
-| A6 | Chưa xác nhận | An |
-| A7 | Chưa xác nhận | An |
+| A1 | Đã xác nhận: An đồng ý (05/12) | Không |
+| A2 | Đã xác nhận: Vinh (04/12), An (05/12) | Không |
+| A3 | Đã xác nhận: An đồng ý (05/12) | Không |
+| A4 | Đã xác nhận: Vinh (04/12), An (05/12) | Không |
+| A5 | Đã xác nhận: Vinh (04/12), An (05/12); Phong dùng tên không tiền tố trong View package | Không |
+| A6 | Đã xác nhận: An đồng ý (05/12) | Không |
+| A7 | Đã xác nhận: An đồng ý (05/12) | Không |
 | A8 | Đã xác nhận: Vinh đồng ý (04/12), Model package 4.2.1 dùng đúng các tên này | Không |
-| A9 | Chưa xác nhận | An |
-| A10 | Vinh đã đồng ý (04/12) | Phong |
+| A9 | Đã xác nhận: An đồng ý (05/12) | Không |
+| A10 | Đã xác nhận: Vinh (04/12), An (05/12); View package của Phong truyền AuthContext cho Control | Không |
+| Đổi tên enum (mục 4) | Đã xác nhận: Vinh đồng ý (05/12), đã sửa đặc tả và sơ đồ | Không |
 | MFA challenge (M4 của Vinh) | Chưa chốt: thêm lớp/bảng (ví dụ LoginChallenge) hay giữ trong bộ nhớ ngắn hạn | An, Hiền |
 
 Đã thêm theo M8 của Vinh: `AccessControl.lockDuration: Duration` (truyền cho `Account.registerFailedLogin`) và `ClientAccess.blockDuration: Duration` (truyền cho `MerchantClient.registerFailedAuth`).
@@ -96,4 +97,4 @@ Không có enum nào trùng tên mà khác giá trị. Ba enum AccountRole, Part
 | PaymentDirection (FUND, RELEASE, REFUND) | `ProviderResult.operation` (FUND, RELEASE, REFUND), chưa đặt tên kiểu | Cùng giá trị, Control chưa đặt tên kiểu. | Ghi kiểu của `ProviderResult.operation` là PaymentDirection. |
 | TransactionType (GOODS, SERVICES) | `EscrowRequest.transactionType`, `AnalyticsFilter.transactionType` (GOODS, SERVICES), chưa đặt tên kiểu | Cùng giá trị, Control chưa đặt tên kiểu. | Ghi kiểu của hai trường này là TransactionType. |
 
-Chưa sửa đặc tả Control theo bốn đề xuất trên vì chúng đổi chữ ký phương thức (initiateFunding, requestFunding) và tên trường của AuthContext. Vinh và Hiền đồng ý thì Hiền sửa đặc tả và sơ đồ trong cùng PR này.
+Vinh đồng ý cả bốn đề xuất (05/12). Đã sửa đặc tả và sơ đồ: `FundingMethod` bỏ, `initiateFunding` và `requestFunding` nhận `method: PaymentProvider`; `ProviderResult.operation` có kiểu PaymentDirection; `EscrowRequest.transactionType` và `AnalyticsFilter.transactionType` có kiểu TransactionType; `AuthContext.actorType` đổi thành `callerType: CallerType` (HUMAN, MERCHANT_CLIENT), khi ghi audit Control chuyển sang ActorType.

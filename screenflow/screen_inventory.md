@@ -1,98 +1,85 @@
-# EPS screen flow design
+# EPS screen flow
 
-Proposed home: a new section of Chapter 4, English only. Sections 4.2 (Class Specification Design) and 4.3 (Data Storage Design) are already taken by Section 4.1, so use the next free number or insert it and renumber. It builds on the BCE packages of Section 4.1: AccountUI, LoginUI, EscrowUI and AdminUI are the human screens; MerchantBoundary has no screens (API only); PaymentBoundary is represented only by the mock provider page SC-15.
-
-## Scope and assumptions
-
-- Responsive, mobile-first: one layout that reflows; Admin tables become cards on small screens.
-- One workspace shell for Buyer and Seller with a role filter on SC-10; a separate Admin shell. Roles are per escrow, never per account.
-- Funding redirects to a simulated Bank or Gateway page (SC-15) with selectable outcomes: Success, Failed, Pending, Unknown. Returning from it never creates HELD.
-- Actions on SC-12 are derived from escrow state, the viewer's role and the refund-proposal and dispute overlays. Every submit is rechecked server-side.
-- Evidence is text and file-name or note metadata only. Status updates are manual refresh; no live push.
-- Notifications are in-app (the Needs action filter on SC-10), not email.
+Section 4.5. Screen names, order and numbering follow Section 4.4 User Interface Design (screens 4.4.1.1 to 4.4.1.17). MerchantBoundary has no screens; PaymentBoundary is represented only by the mock provider, which has no screen.
 
 ## Screen inventory
 
-| ID | Screen | Area | Boundary | Use cases | Entry from | Exits to | Wireframe |
+| ID | Screen | Area | Boundary | Use cases | Entered from | Exits to | 4.4 section |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SC-01 | Login | Public | LoginUI | U2 | Start; SC-05; logout | SC-02 | WF_public.drawio |
-| SC-02 | MFA Challenge | Public | LoginUI | U2 | SC-01 | SC-10 or SC-30 | WF_public.drawio |
-| SC-03 | Register | Public | AccountUI | U1 | SC-01 link | SC-04 | WF_public.drawio |
-| SC-04 | MFA Enrollment | Public | AccountUI | U1 | SC-03 | SC-05 | WF_public.drawio |
-| SC-05 | Registration Success | Public | AccountUI | U1 | SC-04 | SC-01 | WF_public.drawio |
-| SC-10 | My Escrows | Workspace | EscrowUI | U4 | SC-02; navigation | SC-11, SC-12 | WF_user.drawio |
-| SC-11 | Create Escrow | Workspace (Buyer) | EscrowUI | B1 | SC-10 | SC-12 | WF_user.drawio |
-| SC-12 | Escrow Detail | Workspace | EscrowUI | U4 hub for B2, B3, B4, S1, S2, U5, U7 | SC-10; notifications; provider return | SC-13 to SC-25 | WF_user.drawio |
-| SC-13 | Review Proposed Terms | Workspace (Seller) | EscrowUI | S1 | SC-12 | SC-12 | WF_user.drawio |
-| SC-14 | Fund Escrow | Workspace (Buyer) | EscrowUI | B3 | SC-12 | SC-15, or SC-12 if blocked | WF_user.drawio |
-| SC-15 | Mock Provider Page | External mock | PaymentBoundary (simulated) | B3, P1 | SC-14 | SC-16 | WF_user.drawio |
-| SC-16 | Funding Status | Workspace | EscrowUI | B3, U4, P1 | SC-15 return; SC-12 | SC-12 | WF_user.drawio |
-| SC-17 | Record Delivery or Completion | Workspace (Seller) | EscrowUI | S2 | SC-12 | SC-12 | WF_user.drawio |
-| SC-18 | Review and Confirm Acceptance | Workspace (Buyer) | EscrowUI | B4 | SC-12 | SC-19 | WF_user.drawio |
-| SC-19 | Payment Status | Workspace | EscrowUI | U4, P2, P3 | SC-18, SC-22, SC-32; SC-12 | SC-12 | WF_user.drawio |
-| SC-20 | Confirm Cancellation | Workspace (Buyer, modal) | EscrowUI | B2 | SC-12 | SC-12 | WF_user.drawio |
-| SC-21 | Propose Full Refund | Workspace | EscrowUI | U7 | SC-12 | SC-12 | WF_user.drawio |
-| SC-22 | Refund Proposal Response | Workspace (counterparty) | EscrowUI | U8 | SC-12; notification | SC-12, SC-19 | WF_user.drawio |
-| SC-23 | Open Dispute | Workspace | EscrowUI | U5 | SC-12 | SC-24 | WF_user.drawio |
-| SC-24 | Dispute Room | Workspace | EscrowUI | U5, U6 | SC-23; SC-12 | SC-25, SC-12 | WF_user.drawio |
-| SC-25 | Submit Evidence | Workspace | EscrowUI | U6 | SC-24 | SC-24 | WF_user.drawio |
-| SC-30 | Admin Dashboard | Admin | AdminUI | A3 | SC-02 | SC-31, SC-33, SC-34, SC-35 | WF_admin.drawio |
-| SC-31 | Dispute Queue | Admin | AdminUI | A1 | SC-30 | SC-32 | WF_admin.drawio |
-| SC-32 | Dispute Review and Decision | Admin | AdminUI | A1 | SC-31 | SC-19 | WF_admin.drawio |
-| SC-33 | Policy Configuration | Admin | AdminUI | A2 | SC-30 | SC-30 | WF_admin.drawio |
-| SC-34 | Audit Trail | Admin | AdminUI | A4 | SC-30 | SC-30 | WF_admin.drawio |
-| SC-35 | Reconciliation Queue | Admin | AdminUI | A5 | SC-30; SC-32 | SC-36 | WF_admin.drawio |
-| SC-36 | Attempt Detail and Retry | Admin | AdminUI | A5 | SC-35 | SC-35, SC-19 | WF_admin.drawio |
+| SC-01 | Register Form | Public | AccountUI | U1 | SC-03 Register link | SC-02 | 4.4.1.1 |
+| SC-02 | MFA Enrollment | Public | AccountUI | U1 | SC-01 | SC-06 (account active, session created) | 4.4.1.2 |
+| SC-03 | Login Form | Public | LoginUI | U2 | Start; SC-05; SC-01 link | SC-04 | 4.4.1.3 |
+| SC-04 | MFA Challenge Form | Public | LoginUI | U2 | SC-03 | SC-06 or SC-13 by role | 4.4.1.4 |
+| SC-05 | Logout Menu and Confirmation | Account menu | AccountUI | U3 | Account menu (SC-06 to SC-12); sidebar (SC-13 to SC-17) | SC-03 | 4.4.1.5 |
+| SC-06 | Escrow Workspace List View | Workspace | EscrowUI | U4 | SC-02; SC-04; SC-07 back | SC-07; SC-08 to SC-12 by state | 4.4.1.6 |
+| SC-07 | Create Escrow Form | Workspace (Buyer) | EscrowUI | B1 | SC-06 | SC-08 | 4.4.1.7 |
+| SC-08 | Escrow Detail: Terms Review and Cancel | Workspace | EscrowUI | U4, S1, B2 | SC-06; SC-07 | SC-09 (accepted); CANCELLED | 4.4.1.8 |
+| SC-09 | Escrow Detail: Fund Escrow | Workspace (Buyer) | EscrowUI | B3, P1 | SC-06 (AWAITING_FUNDING) | SC-10 (HELD) | 4.4.1.9 |
+| SC-10 | Escrow Detail: Delivery and Confirm Release | Workspace | EscrowUI | S2, B4, P2 | SC-06 (HELD or DELIVERED) | SC-11, SC-12 as alternatives; RELEASED | 4.4.1.10 |
+| SC-11 | Escrow Detail: Full-Refund Proposal | Workspace | EscrowUI | U7, U8, P3 | SC-06 (HELD or DELIVERED) | SC-10; REFUNDED | 4.4.1.11 |
+| SC-12 | Escrow Detail: Dispute and Evidence | Workspace | EscrowUI | U5, U6 | SC-06 (HELD or DELIVERED) | SC-13 (Admin decision) | 4.4.1.12 |
+| SC-13 | Admin Dispute Resolution | Admin | AdminUI | A1 | SC-04 (Admin landing); sidebar | SC-14 to SC-17 by sidebar | 4.4.1.13 |
+| SC-14 | Escrow Policy Configuration | Admin | AdminUI | A2 | Sidebar | Sidebar | 4.4.1.14 |
+| SC-15 | Basic Analytics Dashboard | Admin | AdminUI | A3 | Sidebar | SC-17 (unresolved attempts link) | 4.4.1.15 |
+| SC-16 | Audit Trail Viewer | Admin | AdminUI | A4 | Sidebar | Sidebar | 4.4.1.16 |
+| SC-17 | Payment Reconciliation and Retry Console | Admin | AdminUI | A5 | Sidebar; SC-15 | Sidebar | 4.4.1.17 |
 
-28 screens: 5 public, 16 workspace (including the mock provider page), 7 admin.
+17 screens: 5 account and login, 7 escrow workspace, 5 admin.
 
-## SC-12 Escrow Detail: actions by state
+## Use case to screen matching
+
+| Use case | Name | Screens |
+| --- | --- | --- |
+| U1 | Register | SC-01, SC-02 |
+| U2 | Login with MFA | SC-03, SC-04 |
+| U3 | Logout | SC-05 |
+| U4 | View/Track Escrows | SC-06, SC-08 |
+| U4.API | View/Track Escrows (Merchant API) | Merchant API only; no screen (MerchantBoundary) |
+| U5 | Open Dispute | SC-12 |
+| U6 | Submit Dispute Evidence | SC-12 |
+| U7 | Propose/Withdraw Full Refund | SC-11 |
+| U8 | Accept/Reject Refund Proposal | SC-11 |
+| B1 | Create Escrow | SC-07 |
+| B1.API | Create Escrow (Merchant API) | Merchant API only; no screen (MerchantBoundary) |
+| B2 | Cancel Unfunded Escrow | SC-08 |
+| B3 | Fund Escrow | SC-09 |
+| B4 | Confirm Acceptance and Request Release | SC-10 |
+| S1 | Accept/Reject Escrow Terms | SC-08 |
+| S2 | Record Delivery/Service Completion | SC-10 |
+| A1 | Review and Resolve Dispute | SC-13 |
+| A2 | Configure Escrow Policy Parameters | SC-14 |
+| A3 | View Basic Analytics | SC-15 |
+| A4 | View Audit Trail | SC-16 |
+| A5 | Reconcile Pending Transactions/Retry Confirmed-Failed Transfers | SC-17 |
+| P1 | Confirm Funding | SC-09 |
+| P2 | Execute and Confirm Release | SC-10 |
+| P3 | Execute and Confirm Refund | SC-11 |
+
+## Screen availability by escrow state
 
 | State or overlay | Buyer | Seller | Admin |
 | --- | --- | --- | --- |
-| AWAITING_SELLER | View; Cancel (SC-20) | Accept or reject terms (SC-13) | None |
-| AWAITING_FUNDING | Fund (SC-14); Cancel (SC-20) | View | None |
-| FUNDING_PENDING | View; Refresh. Fund and Cancel disabled | View; Refresh | Query the same attempt (SC-36) |
-| HELD | Propose refund; Open dispute | Record delivery (SC-17); Propose refund; Open dispute | None |
-| DELIVERED | Confirm acceptance (SC-18); Propose refund; Open dispute | Propose refund; Open dispute | None |
-| Overlay: refund proposal PENDING | Proposer: Withdraw. Counterparty: Accept or Reject (SC-22). Both: Open dispute. Delivery recording and release disabled | Same as Buyer, by proposer or counterparty role | None |
-| Overlay: dispute OPEN | Submit evidence (SC-25); all other actions disabled | Submit evidence (SC-25); all other actions disabled | Review and decide (SC-32) |
-| RELEASE_PENDING | View; Refresh (SC-19). No refund, dispute or cancel | View; Refresh (SC-19) | Query; Retry only after confirmed failure (SC-36) |
-| REFUND_PENDING | View; Refresh (SC-19). No release, dispute or cancel | View; Refresh (SC-19) | Query; Retry only after confirmed failure (SC-36) |
+| AWAITING_SELLER | View; Cancel (SC-08) | Accept or reject terms (SC-08) | None |
+| AWAITING_FUNDING | Fund (SC-09); Cancel (SC-08) | View | None |
+| FUNDING_PENDING | View; Fund and Cancel disabled (SC-09 banner) | View | Query the same attempt (SC-17) |
+| HELD | Propose refund (SC-11); Open dispute (SC-12) | Record delivery (SC-10); Propose refund (SC-11); Open dispute (SC-12) | None |
+| DELIVERED | Confirm acceptance (SC-10); Propose refund (SC-11); Open dispute (SC-12) | Propose refund (SC-11); Open dispute (SC-12) | None |
+| Overlay: refund proposal PENDING | Proposer: Withdraw. Counterparty: Accept or Reject (SC-11). Delivery recording and release disabled | Same, by proposer or counterparty role | None |
+| Overlay: dispute OPEN | Submit evidence (SC-12); other actions disabled | Submit evidence (SC-12); other actions disabled | Review and decide (SC-13) |
+| RELEASE_PENDING | View (SC-10 banner); no refund, dispute or cancel | View (SC-10 banner) | Query; Retry only after confirmed failure (SC-17) |
+| REFUND_PENDING | View (SC-11 banner); no release, dispute or cancel | View (SC-11 banner) | Query; Retry only after confirmed failure (SC-17) |
 | RELEASED, REFUNDED, CANCELLED | View only | View only | None |
-
-Disabled actions stay visible with the reason, so the user sees why an action is unavailable.
-
-## Status and error messages
-
-| Situation | Where | Message |
-| --- | --- | --- |
-| Funding PENDING | SC-12, SC-16 | Funding submitted. Waiting for the provider to confirm. Funds are not held yet. |
-| Funding UNKNOWN | SC-12, SC-16 | Result unclear. Funding is not confirmed. You cannot fund again or cancel while it is unresolved. Reference: FA-77. |
-| Funding confirmed failure | SC-12, SC-16 | The provider confirmed the payment failed and no money was taken. You can fund again or cancel. |
-| Funds held | SC-12, SC-16 | Funds are held. Waiting for the seller to record delivery. |
-| Payout PENDING or UNKNOWN | SC-12, SC-19 | Not confirmed yet. The amount stays reserved and no opposite payout can start. |
-| Payout confirmed failure | SC-19, SC-36 | The provider confirmed no money moved. An Admin can retry in the same direction. |
-| Refund proposal pending | SC-12 | Refund proposal pending. Delivery recording and release are paused. |
-| Dispute open | SC-12, SC-24 | Dispute open. Release, refund and delivery are paused until an Admin decides. |
-| Stale action | Any form | This escrow changed while you were on this page. Showing the current state. |
-| Not found or not permitted | SC-12 | Escrow not found. (Same message for both, so nothing is disclosed.) |
 
 ## Flow diagrams
 
-- `diagrams/SF_00_Overview.drawio`: Areas and entry points
-- `diagrams/SF_01_Access.drawio`: Register, login with MFA, logout
-- `diagrams/SF_02_Escrow_Journey.drawio`: Create, accept, fund, deliver, accept, release
-- `diagrams/SF_03_Funding.drawio`: Funding through a mock provider, all P1 outcomes
-- `diagrams/SF_04_Refund_Dispute.drawio`: Refund proposal and dispute
-- `diagrams/SF_05_Admin.drawio`: Dashboard, dispute decision, policy, audit
-- `diagrams/SF_06_Reconciliation.drawio`: Reconcile and retry
-
-## Wireframes
-
-- `wireframes/WF_public.drawio`: SC-01 to SC-05
-- `wireframes/WF_user.drawio`: SC-10 to SC-25, with SC-12 shown in five states
-- `wireframes/WF_admin.drawio`: SC-30 to SC-36
-
-Each file has one draw.io page per screen. Pages use mobile width; SC-10, SC-12e and the admin pages also show desktop.
-
+- `diagrams/SF_00_Overview.drawio` (4.5.1): Navigation overview
+- `diagrams/SF_01_Registration.drawio` (4.5.2.1): Registration (U1)
+- `diagrams/SF_02_Login_Logout.drawio` (4.5.2.2): Login with MFA and logout (U2, U3)
+- `diagrams/SF_03_Creation_Terms.drawio` (4.5.2.3): Escrow creation and terms (B1, S1, B2)
+- `diagrams/SF_04_Funding.drawio` (4.5.2.4): Funding (B3, P1)
+- `diagrams/SF_05_Release.drawio` (4.5.2.5): Delivery, acceptance and release (S2, B4, P2)
+- `diagrams/SF_06_Refund.drawio` (4.5.2.6): Full-refund proposal (U7, U8, P3)
+- `diagrams/SF_07_Dispute.drawio` (4.5.2.7): Dispute and evidence (U5, U6)
+- `diagrams/SF_08_Admin_Console.drawio` (4.5.2.8): Admin console navigation (A2, A3, A4)
+- `diagrams/SF_09_Admin_Dispute.drawio` (4.5.2.9): Admin dispute resolution (A1)
+- `diagrams/SF_10_Reconciliation.drawio` (4.5.2.10): Reconciliation and retry (A5)

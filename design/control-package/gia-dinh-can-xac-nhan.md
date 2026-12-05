@@ -19,7 +19,7 @@ Bản đặc tả 9 lớp đã viết theo Section 4.1. Ở những chỗ sequen
 | A10 | Đã xác nhận: Vinh (04/12), An (05/12); View package của Phong truyền AuthContext cho Control | Không |
 | Đổi tên enum (mục 4) | Đã xác nhận: Vinh đồng ý (05/12), đã sửa đặc tả và sơ đồ | Không |
 | Ai gọi authorizeRequest | Đã chốt (05/12): Boundary gọi, Control nhận ctx; đã bỏ thuộc tính accessControl ở 6 lớp Control | Không |
-| MFA challenge (M4 của Vinh) | Chưa chốt: thêm lớp/bảng (ví dụ LoginChallenge) hay giữ trong bộ nhớ ngắn hạn | An, Hiền |
+| MFA challenge (M4 của Vinh) | Đã chốt (05/12, An và Hiền): chỉ giữ trong bộ nhớ ngắn hạn của AccessControl, không có lớp Model hay bảng `login_challenges` | Không |
 
 Đã thêm theo M8 của Vinh: `AccessControl.lockDuration: Duration` (truyền cho `Account.registerFailedLogin`) và `ClientAccess.blockDuration: Duration` (truyền cho `MerchantClient.registerFailedAuth`).
 

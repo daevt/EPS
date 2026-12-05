@@ -1,0 +1,378 @@
+% Source: UIDes, sys/overleaf_ui_design/sections/4_4_2_specifications.tex.
+\subsection{Interface Specification}
+
+This section provides the detailed four-part specification (\textbf{Interface}, \textbf{Content}, \textbf{Condition}, and \textbf{Complexity}) for each of the 17 user-facing screens prototyped in Section~4.4.1, maintaining a strict one-to-one mapping with \texttt{AccountUI}, \texttt{LoginUI}, \texttt{EscrowUI}, and \texttt{AdminUI} from Section~4.2.2. Across all interfaces, monetary values are restricted to whole integer \texttt{VND}, asynchronous provider settlements (\texttt{P1}--\texttt{P3}) remain explicitly in \texttt{PENDING} states until confirmed, and out-of-scope features (password reset, profile editing, in-app messaging, saved cards, milestones, partial payouts, and manual settlement overrides) are omitted.
+
+\subsubsection{Register Form}
+
+Table~\ref{tab:spec-01} specifies the Register Form interface illustrated in Figure~\ref{fig:ui-01}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Register Form.}
+\label{tab:spec-01}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Register Form} (\texttt{AccountUI}; Use Case \texttt{U1}; 4.2.2 methods: \texttt{AccountUI.\allowbreak{}renderRegisterPage}, \texttt{AccountUI.\allowbreak{}handleRegisterSubmit}). \\
+\midrule
+\textbf{Content} & Centered authentication card displaying the system header (\texttt{ESCROW PAYMENT SYSTEM (EPS)}, \texttt{AccountUI}), title (\texttt{Create Standard User Account}), subtitle stating that mandatory TOTP MFA enrollment follows immediately, and \texttt{RegistrationForm} input fields: \texttt{identifier} (required email or username), \texttt{displayName} (required display name), \texttt{password} (required, minimum 12 characters), and \texttt{confirmPassword} (required confirmation). Includes an inline scope note stating that only ordinary Buyer/Seller accounts can self-register (no Admin or Merchant role selector), a primary \texttt{Register} button, and a \texttt{Sign in (LoginUI)} link. \\
+\midrule
+\textbf{Condition} & Accessible to unauthenticated guests (\texttt{AuthContext} is \texttt{null}) navigating via the \texttt{Register} link on the Login Form (\texttt{LoginUI}). On valid submission, \texttt{AccountControl.\allowbreak{}createOrdinaryAccount} (which invokes private \texttt{validateRegistration} and \texttt{runMfaEnrollment}) provisions a standard ordinary account only and transitions directly to MFA Enrollment (Figure~\ref{fig:ui-02}); duplicate identifiers or policy violations render validation feedback without activating the account. \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{MFA Enrollment}
+
+Table~\ref{tab:spec-02} specifies the MFA Enrollment interface illustrated in Figure~\ref{fig:ui-02}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for MFA Enrollment.}
+\label{tab:spec-02}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{MFA Enrollment} (\texttt{AccountUI}; Use Case \texttt{U1}; 4.2.2 method: \texttt{AccountUI.\allowbreak{}handleCompleteMfa}). \\
+\midrule
+\textbf{Content} & Centered \texttt{Complete MFA Enrollment} card under \texttt{AccountUI} containing a TOTP setup panel with a QR code placeholder, provisioning string \texttt{otpauthUri}, and temporary enrollment reference badge \texttt{currentEnrollmentRef} (e.g., \texttt{ENR-2026-8F4A2C}). Below the setup panel are the required 6-digit \texttt{MfaSubmitForm.\allowbreak{}otpCode} input field, primary \texttt{Verify \& Activate Account} button, and an activation notice confirming that sign-in is blocked until a valid TOTP code activates the account. \\
+\midrule
+\textbf{Condition} & Reached immediately after successful \texttt{RegistrationForm} submission in \texttt{U1} with an active temporary \texttt{currentEnrollmentRef}. Only accounts awaiting initial MFA activation may complete this step; upon TOTP verification by \texttt{AccountControl.\allowbreak{}completeMfaEnrollment}, the account is activated, an authenticated \texttt{Session} (\texttt{AuthContext}) is created, and the user is routed to \texttt{EscrowUI}. \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Login Form}
+
+Table~\ref{tab:spec-03} specifies the Login Form interface illustrated in Figure~\ref{fig:ui-03}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Login Form.}
+\label{tab:spec-03}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Login Form} (\texttt{LoginUI}; Use Case \texttt{U2}; 4.2.2 methods: \texttt{LoginUI.\allowbreak{}renderLoginPage}, \texttt{LoginUI.\allowbreak{}handlePrimaryLogin}). \\
+\midrule
+\textbf{Content} & Brand header (\texttt{Escrow Payment System (EPS)}, \texttt{Academic Escrow Simulation}, \texttt{VND}, \texttt{MFA Protected}) and centered \texttt{Login} card containing \texttt{LoginForm} inputs: \texttt{identifier} (email or username) and masked \texttt{password}, primary \texttt{Continue to MFA Verification} button, a security note explaining the two-step authentication flow and generic authentication error banner (never revealing whether an identifier exists), and a footer \texttt{Register} link to \texttt{AccountUI}. Explicitly omits any Forgot or Reset Password link. \\
+\midrule
+\textbf{Condition} & Default entry screen for unauthenticated users (\texttt{AuthContext} is \texttt{null}), expired sessions, or post-logout redirects from \texttt{U3}. Valid primary credentials verified by \texttt{AccessControl.\allowbreak{}verifyCredentials} create a short-lived MFA challenge and navigate to MFA Challenge Form (Figure~\ref{fig:ui-04}). \\
+\midrule
+\textbf{Complexity} & Simple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{MFA Challenge Form}
+
+Table~\ref{tab:spec-04} specifies the MFA Challenge Form interface illustrated in Figure~\ref{fig:ui-04}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for MFA Challenge Form.}
+\label{tab:spec-04}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{MFA Challenge Form} (\texttt{LoginUI}; Use Case \texttt{U2}; 4.2.2 method: \texttt{LoginUI.\allowbreak{}handleMfaChallenge}). \\
+\midrule
+\textbf{Content} & Centered \texttt{MFA Verification Challenge} card displaying a countdown expiration indicator for \texttt{challengeExpiresAt}, required 6-digit \texttt{MfaSubmitForm.\allowbreak{}otpCode} input box, primary \texttt{Verify MFA \& Sign In} button, generic error notice for invalid or expired OTP codes, a post-authentication role-routing note, and a \texttt{Return to Login Form} link. \\
+\midrule
+\textbf{Condition} & Accessible only after \texttt{LoginUI.\allowbreak{}handlePrimaryLogin} succeeds and an unexpired MFA challenge (\texttt{challengeExpiresAt} in the future) exists for an MFA-enrolled account. Upon valid TOTP verification by \texttt{AccessControl.\allowbreak{}verifyMfaChallenge} (calling private \texttt{createSession}), an authenticated \texttt{Session} (\texttt{AuthContext}) is granted and the UI routes Buyer/Seller accounts to \texttt{EscrowUI} (\texttt{My Escrows}) or Admin accounts to \texttt{AdminUI} (\texttt{Disputes A1}). \\
+\midrule
+\textbf{Complexity} & Simple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Logout Menu and Confirmation}
+
+Table~\ref{tab:spec-05} specifies the Logout Menu and Confirmation interface illustrated in Figure~\ref{fig:ui-05}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Logout Menu and Confirmation.}
+\label{tab:spec-05}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Logout Menu and Confirmation} (\texttt{AccountUI}; Use Case \texttt{U3}; 4.2.2 method: \texttt{AccountUI.\allowbreak{}handleLogout}). \\
+\midrule
+\textbf{Content} & Persistent \texttt{Account / Log out} dropdown menu in the authenticated header showing the user's display name, email, verified role pill, and the single \texttt{Log out} (\texttt{U3}) menu action (no Update Profile or Saved Cards entries). Also presents the post-logout confirmation banner (\texttt{Signed Out --- Local Session Cleared}, tagged \texttt{AccountUI.handleLogout()}) with a \texttt{Revocation Notice} explaining that local \texttt{AuthContext} and session state are cleared unconditionally even if server-side revocation returns \texttt{UNRESOLVED}, plus a \texttt{Return to Login (LoginUI)} button. \\
+\midrule
+\textbf{Condition} & Available from the top navigation bar (\texttt{EscrowUI}) or sidebar (\texttt{AdminUI}) whenever an authenticated MFA \texttt{Session} (\texttt{AuthContext} non-null) is active. Invoking \texttt{Log out} calls \texttt{AccessControl.\allowbreak{}revokeSession} (retrying with the same session token on retry), clears client \texttt{AuthContext} immediately, locks protected routes, and redirects to the Login Form (Figure~\ref{fig:ui-03}). \\
+\midrule
+\textbf{Complexity} & Simple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Workspace List View}
+
+Table~\ref{tab:spec-06} specifies the Escrow Workspace List View interface illustrated in Figure~\ref{fig:ui-06}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Workspace List View.}
+\label{tab:spec-06}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Workspace List View} (\texttt{EscrowUI}; Use Case \texttt{U4}; 4.2.2 method: \texttt{EscrowUI.\allowbreak{}renderEscrowList}). \\
+\midrule
+\textbf{Content} & Top navigation bar (\texttt{My Escrows}, \texttt{+ Create Escrow}, \texttt{Account / Log out}), page header with \texttt{+ Create Escrow} button, \texttt{EscrowFilter} bar (\texttt{role}: All/Buyer/Seller; \texttt{status}: All Statuses or lifecycle state; \texttt{transactionType}: All/\texttt{GOODS}/\texttt{SERVICES}; and \texttt{Apply Filter} button), and paginated \texttt{EscrowSummary} table displaying \texttt{Escrow ID}, \texttt{Role}, \texttt{Counterparty}, \texttt{Type} badge, \texttt{Amount (VND)} in whole integer \texttt{VND} only, \texttt{Lifecycle Status} badge (e.g., \texttt{AWAITING\_SELLER}, \texttt{AWAITING\_FUNDING}, \texttt{HELD}, \texttt{DELIVERED}, \texttt{DISPUTED}), and per-row \texttt{View Detail} action. \\
+\midrule
+\textbf{Condition} & Default landing workspace after MFA login for authenticated Buyer/Seller users (\texttt{AuthContext} verified via \texttt{AccessControl.\allowbreak{}authorizeRequest}; Admin role excluded from Buyer/Seller workspace). \texttt{EscrowControl.\allowbreak{}listEscrows} enforces participant scoping so only escrows where the signed-in account is Buyer or Seller are returned. \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Create Escrow Form}
+
+Table~\ref{tab:spec-07} specifies the Create Escrow Form interface illustrated in Figure~\ref{fig:ui-07}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Create Escrow Form.}
+\label{tab:spec-07}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Create Escrow Form} (\texttt{EscrowUI}; Use Case \texttt{B1}; 4.2.2 method: \texttt{EscrowUI.\allowbreak{}handleCreateEscrow}). \\
+\midrule
+\textbf{Content} & \texttt{EscrowUI} top navigation, header with \texttt{Back to My Escrows} link, and two-column form layout. Left column renders \texttt{EscrowCreatePayload} fields: \texttt{sellerIdentifier} (required counterparty account), \texttt{transactionType} radio group (\texttt{GOODS} or \texttt{SERVICES}), \texttt{amountVnd} (whole integer \texttt{VND} $> 0$ with fixed \texttt{VND} badge and no foreign currency selector), \texttt{deliverable}, \texttt{acceptanceCriteria}, plus \texttt{Cancel} and \texttt{Create Escrow} buttons. Right sidebar shows the \texttt{Active Policy Snapshot} preview (\texttt{goodsEvidenceRequired} and \texttt{servicesEvidenceRequired} flags of the current \texttt{PolicyVersion}) and \texttt{Escrow Terms Guardrails} (single full-amount settlement; no milestones or partial payouts). \\
+\midrule
+\textbf{Condition} & Reached via \texttt{+ Create Escrow} in \texttt{EscrowUI} by an MFA-authenticated standard user (\texttt{AuthContext} verified via \texttt{AccessControl.\allowbreak{}authorizeRequest}, non-Admin). \texttt{EscrowControl.\allowbreak{}createEscrow} verifies that \texttt{sellerIdentifier} resolves to a distinct standard account (Buyer $\neq$ Seller), locks terms, captures an immutable \texttt{policySnapshot}, and calls \texttt{EscrowControl.applyTransition(CREATE)} to initialize status to \texttt{AWAITING\_SELLER}. \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Detail: Terms Review and Cancel}
+
+Table~\ref{tab:spec-08} specifies the Escrow Detail: Terms Review and Cancel interface illustrated in Figure~\ref{fig:ui-08}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Detail: Terms Review and Cancel.}
+\label{tab:spec-08}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Detail: Terms Review and Cancel} (\texttt{EscrowUI}; Use Cases \texttt{U4}, \texttt{S1}, \texttt{B2}; 4.2.2 methods: \texttt{EscrowUI.\allowbreak{}renderEscrowDetail}, \texttt{EscrowUI.\allowbreak{}handleRespondTerms}, \texttt{EscrowUI.\allowbreak{}handleCancelEscrow}). \\
+\midrule
+\textbf{Content} & Detail header displaying escrow ID, \texttt{AWAITING\_SELLER} and type badges, and \texttt{Back to My Escrows} button. Left column renders the immutable \texttt{EscrowSnapshot} card (Buyer, Seller, whole-\texttt{VND} amount, creation timestamp, \texttt{Deliverable}, \texttt{Acceptance Criteria}, and captured \texttt{policySnapshot}). Right column renders role-specific action panels driven by \texttt{EscrowSnapshot.\allowbreak{}allowedActions}: Seller Actions (\texttt{S1}) with \texttt{reason} input (required on rejection), \texttt{Accept Terms} button, and \texttt{Reject Terms} button; and Buyer Actions (\texttt{B2}) with the \texttt{Cancel Unfunded Escrow} button. \\
+\midrule
+\textbf{Condition} & Opened via \texttt{View Detail} by an MFA-authenticated participant (\texttt{AccessControl.\allowbreak{}authorizeRequest} followed by \texttt{EscrowControl.\allowbreak{}getEscrowDetails}). \texttt{EscrowSnapshot.\allowbreak{}allowedActions} enables \texttt{S1} (\texttt{EscrowControl.\allowbreak{}acceptOrRejectTerms} applying \texttt{SELLER\_ACCEPT} or \texttt{SELLER\_REJECT}) solely for the Seller while status is \texttt{AWAITING\_SELLER}, and \texttt{B2} (\texttt{EscrowControl.\allowbreak{}cancelUnfundedEscrow} applying \texttt{BUYER\_CANCEL}) solely for the Buyer while unfunded (\texttt{AWAITING\_SELLER} or \texttt{AWAITING\_FUNDING}). \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Detail: Fund Escrow}
+
+Table~\ref{tab:spec-09} specifies the Escrow Detail: Fund Escrow interface illustrated in Figure~\ref{fig:ui-09}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Detail: Fund Escrow.}
+\label{tab:spec-09}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Detail: Fund Escrow} (\texttt{EscrowUI}; Use Case \texttt{B3}; 4.2.2 method: \texttt{EscrowUI.\allowbreak{}handleInitiateFunding}). \\
+\midrule
+\textbf{Content} & Detail header showing escrow ID, state transition badge (\texttt{AWAITING\_FUNDING} $\rightarrow$ \texttt{FUNDING\_PENDING}), and \texttt{Back to My Escrows} button. Left summary card displays accepted \texttt{EscrowSnapshot} terms, full whole-\texttt{VND} funding amount, and captured \texttt{policySnapshot}. Right panel (\texttt{Initiate Escrow Funding}) presents simulated payment rail radio options (\texttt{Partner Bank (mock)} and \texttt{Payment Gateway (mock)}, with no saved cards or stored credentials), primary \texttt{Fund Full VND Amount} button, and the asynchronous \texttt{FUNDING\_PENDING} banner displaying \texttt{attempt.\allowbreak{}reference}, selected rail, whole-\texttt{VND} amount, and a warning that status will not become \texttt{HELD} until \texttt{PaymentBoundary} receives verified \texttt{P1} settlement confirmation. \\
+\midrule
+\textbf{Condition} & Available solely to the MFA-authenticated Buyer participant (\texttt{AccessControl.\allowbreak{}authorizeRequest}) when \texttt{EscrowSnapshot.\allowbreak{}status} is \texttt{AWAITING\_FUNDING} and \texttt{allowedActions} permits \texttt{B3}. Submitting funding invokes \texttt{EscrowControl.\allowbreak{}initiateFunding} (\texttt{applyTransition(FUND\_REQUESTED)}), delegates to \texttt{PaymentControl.\allowbreak{}requestFunding} and \texttt{PaymentBoundary.\allowbreak{}sendTransferInstruction}, sets \texttt{FUNDING\_PENDING}, and disables duplicate funding or cancellation until \texttt{PaymentBoundary.\allowbreak{}onFundingCallback} triggers \texttt{PaymentControl.\allowbreak{}confirmFunding} (calling \texttt{matchProviderResult}) for \texttt{FUNDING\_CONFIRMED} (\texttt{HELD}) or \texttt{FUNDING\_FAILED} (\texttt{AWAITING\_FUNDING}). \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Detail: Delivery and Confirm Release}
+
+Table~\ref{tab:spec-10} specifies the Escrow Detail: Delivery and Confirm Release interface illustrated in Figure~\ref{fig:ui-10}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Detail: Delivery and Confirm Release.}
+\label{tab:spec-10}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Detail: Delivery and Confirm Release} (\texttt{EscrowUI}; Use Cases \texttt{S2}, \texttt{B4}; 4.2.2 methods: \texttt{EscrowUI.\allowbreak{}handleRecordDelivery}, \texttt{EscrowUI.\allowbreak{}handleConfirmRelease}). \\
+\midrule
+\textbf{Content} & Top \texttt{EscrowSnapshotHeader} displaying escrow ID, transaction type badge, \texttt{HELD} $\rightarrow$ \texttt{DELIVERED} context, full whole-\texttt{VND} amount, participant identifiers, and captured \texttt{policySnapshot} evidence flag. Split action panels render the two sequential participant views: (1) Seller \texttt{HELD} panel (\texttt{S2}) containing \texttt{EvidenceUploadPayload} inputs (\texttt{noteOrStatement}, required \texttt{files} uploader when mandated by \texttt{policySnapshot}, removable file attachments) and \texttt{Record Delivery/Completion} button (full deliverable only); (2) Buyer \texttt{DELIVERED} panel (\texttt{B4}) displaying Seller delivery proof revision, full payout amount in whole \texttt{VND}, \texttt{Confirm Acceptance \& Request Release} button, and the asynchronous \texttt{RELEASE\_PENDING} banner with \texttt{attempt.\allowbreak{}reference} stating that \texttt{RELEASED} requires Partner Bank mock confirmation (\texttt{P2}). \\
+\midrule
+\textbf{Condition} & Participant-authenticated (\texttt{AccessControl.\allowbreak{}authorizeRequest}) and gated by \texttt{EscrowSnapshot.\allowbreak{}allowedActions}. Seller \texttt{S2} (\texttt{EscrowControl.\allowbreak{}recordDelivery} applying \texttt{DELIVERY\_RECORDED}) is enabled only when status is \texttt{HELD} with no \texttt{OPEN} dispute and no \texttt{PENDING} refund proposal; Buyer \texttt{B4} (\texttt{EscrowControl.\allowbreak{}confirmAcceptance} applying \texttt{BUYER\_RELEASE}) is enabled only when status is \texttt{DELIVERED} with no \texttt{OPEN} dispute and no \texttt{PENDING} refund proposal. Confirming \texttt{B4} reserves \texttt{RELEASE\_PENDING}, invokes \texttt{PaymentControl.\allowbreak{}instructRelease} and \texttt{PaymentBoundary.\allowbreak{}sendTransferInstruction}, and awaits \texttt{PaymentControl.\allowbreak{}confirmRelease} (\texttt{RELEASE\_CONFIRMED}). \\
+\midrule
+\textbf{Complexity} & Complex \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Detail: Full-Refund Proposal}
+
+Table~\ref{tab:spec-11} specifies the Escrow Detail: Full-Refund Proposal interface illustrated in Figure~\ref{fig:ui-11}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Detail: Full-Refund Proposal.}
+\label{tab:spec-11}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Detail: Full-Refund Proposal} (\texttt{EscrowUI}; Use Cases \texttt{U7}, \texttt{U8}; 4.2.2 methods: \texttt{EscrowUI.\allowbreak{}handleProposeRefund}, \texttt{EscrowUI.\allowbreak{}handleWithdrawRefund}, \texttt{EscrowUI.\allowbreak{}handleRespondRefund}). \\
+\midrule
+\textbf{Content} & \texttt{EscrowSnapshotHeader} displaying escrow ID, \texttt{HELD / DELIVERED} status, \texttt{PROPOSAL: PENDING} badge, whole-\texttt{VND} amount, and \texttt{100\% Full Refund to Original Funding Source Only} notice. Below sits the \texttt{FREEZE ACTIVE} banner explaining that a \texttt{PENDING} proposal locks new delivery (\texttt{S2}) and ordinary Buyer release (\texttt{B4}). Split panels display: (1) Proposer controls (\texttt{U7}) with required \texttt{reason} field, active proposal card (\texttt{PENDING}), \texttt{Propose Full Refund} button, and \texttt{Withdraw Proposal} button; (2) Counterparty controls (\texttt{U8}) showing proposer identity, 100\% whole-\texttt{VND} refund amount, proposal reason, \texttt{Accept Full Refund} and \texttt{Reject Proposal} buttons, plus the asynchronous \texttt{REFUND\_PENDING} banner with \texttt{attempt.\allowbreak{}reference} awaiting provider settlement (\texttt{P3}). \\
+\midrule
+\textbf{Condition} & Accessible to MFA-authenticated Buyer or Seller (\texttt{AccessControl.\allowbreak{}authorizeRequest}) when \texttt{EscrowSnapshot.\allowbreak{}status} is \texttt{HELD} or \texttt{DELIVERED} without an \texttt{OPEN} dispute or active payout reservation. At most one \texttt{PENDING} \texttt{RefundProposal} is permitted at a time: \texttt{EscrowControl.\allowbreak{}proposeRefund} creates it and only the proposer receives \texttt{EscrowControl.\allowbreak{}withdrawRefund} (\texttt{U7}), whereas only the counterpart receives \texttt{EscrowControl.\allowbreak{}respondRefundProposal} (\texttt{U8}), whose acceptance applies \texttt{REFUND\_AGREED} and invokes \texttt{PaymentControl.\allowbreak{}instructRefund} and \texttt{PaymentBoundary.\allowbreak{}sendTransferInstruction} until \texttt{PaymentControl.\allowbreak{}confirmRefund} (\texttt{REFUND\_CONFIRMED}). \\
+\midrule
+\textbf{Complexity} & Complex \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Detail: Dispute and Evidence}
+
+Table~\ref{tab:spec-12} specifies the Escrow Detail: Dispute and Evidence interface illustrated in Figure~\ref{fig:ui-12}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Detail: Dispute and Evidence.}
+\label{tab:spec-12}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Detail: Dispute and Evidence} (\texttt{EscrowUI}; Use Cases \texttt{U5}, \texttt{U6}; 4.2.2 methods: \texttt{EscrowUI.\allowbreak{}handleOpenDispute}, \texttt{EscrowUI.\allowbreak{}handleSubmitEvidence}). \\
+\midrule
+\textbf{Content} & \texttt{EscrowSnapshotHeader} displaying escrow ID, \texttt{STATE: DISPUTED (OPEN)} and dispute ID badges, whole-\texttt{VND} amount, and Admin binary resolution notice (full release or full refund only). A \texttt{DISPUTE OPEN} banner states that \texttt{S2} delivery and \texttt{B4} ordinary release are blocked. Left column provides: (1) \texttt{U5 Open Dispute} form with \texttt{reason} input and \texttt{Open Dispute} button; (2) \texttt{U6 Submit Dispute Evidence} form matching \texttt{EvidenceUploadPayload} (\texttt{noteOrStatement} and \texttt{files} attachment uploader/list) with \texttt{Submit Dispute Evidence} button. Right column displays the append-only \texttt{Chronological Evidence Revisions} timeline (\texttt{Revision \#1}, \texttt{\#2}, \texttt{\#3 (Latest)}) with author, UTC timestamp, text statement, and attached files. \\
+\midrule
+\textbf{Condition} & Restricted to MFA-authenticated Buyer or Seller participants (\texttt{AccessControl.\allowbreak{}authorizeRequest}). \texttt{EscrowControl.\allowbreak{}openDispute} (\texttt{U5}) is permitted in \texttt{HELD} or \texttt{DELIVERED} before any payout reservation and automatically invalidates any \texttt{PENDING} refund proposal; \texttt{DisputeControl.\allowbreak{}intakeEvidence} (\texttt{U6}) is permitted for either participant only while the \texttt{Dispute} remains \texttt{OPEN}. \\
+\midrule
+\textbf{Complexity} & Complex \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Admin Dispute Resolution}
+
+Table~\ref{tab:spec-13} specifies the Admin Dispute Resolution interface illustrated in Figure~\ref{fig:ui-13}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Admin Dispute Resolution.}
+\label{tab:spec-13}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Admin Dispute Resolution} (\texttt{AdminUI}; Use Case \texttt{A1}; 4.2.2 methods: \texttt{AdminUI.\allowbreak{}renderDisputeDashboard}, \texttt{AdminUI.\allowbreak{}renderDisputeReview}, \texttt{AdminUI.\allowbreak{}handleResolveDispute}). \\
+\midrule
+\textbf{Content} & Persistent \texttt{AdminUI} left sidebar (\texttt{Disputes (A1)}, \texttt{Escrow Policy (A2)}, \texttt{Analytics (A3)}, \texttt{Audit Trail (A4)}, \texttt{Reconciliation (A5)}, \texttt{Log out}) and header showing open dispute count. Left queue lists \texttt{OPEN} disputes (escrow ID, type, whole-\texttt{VND} amount, latest revision tag). Right review panel displays the immutable \texttt{EscrowSnapshot} (parties, whole-\texttt{VND} amount, deliverable, acceptance criteria, captured \texttt{policySnapshot}), read-only \texttt{Evidence Revisions} stamped \texttt{Reviewed Revision \#N}, and \texttt{DisputeResolvePayload} decision form with binary radio options (\texttt{Full Release to Seller} or \texttt{Full Refund to Original Source} --- no split payouts), required \texttt{rationale} input, and \texttt{Commit Final Decision} button noting transition to \texttt{RELEASE\_PENDING} or \texttt{REFUND\_PENDING} until \texttt{P2}/\texttt{P3} settles. \\
+\midrule
+\textbf{Condition} & Restricted to pre-provisioned Admin accounts with an MFA-verified \texttt{Session} (\texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{AuthContext.role == ADMIN}); dashboard and review load via \texttt{DisputeControl.\allowbreak{}listOpenDisputes} and \texttt{DisputeControl.\allowbreak{}reviewLatestEvidence}. Resolution requires the selected \texttt{Dispute} to be \texttt{OPEN} and the escrow in \texttt{DISPUTED} with no active payout reservation; \texttt{DisputeControl.\allowbreak{}resolveDispute} applies \texttt{DISPUTE\_RELEASE} or \texttt{DISPUTE\_REFUND}, sets the dispute to \texttt{RESOLVED}, and hands off to \texttt{PaymentControl.\allowbreak{}instructRelease} or \texttt{PaymentControl.\allowbreak{}instructRefund}. \\
+\midrule
+\textbf{Complexity} & Complex \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Escrow Policy Configuration}
+
+Table~\ref{tab:spec-14} specifies the Escrow Policy Configuration interface illustrated in Figure~\ref{fig:ui-14}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Escrow Policy Configuration.}
+\label{tab:spec-14}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Escrow Policy Configuration} (\texttt{AdminUI}; Use Case \texttt{A2}; 4.2.2 methods: \texttt{AdminUI.\allowbreak{}renderPolicyPage}, \texttt{AdminUI.\allowbreak{}handlePublishPolicy}). \\
+\midrule
+\textbf{Content} & \texttt{AdminUI} sidebar layout with header badge (\texttt{Active Policy Version \#3}) and forward-only notice (\texttt{Applies to newly created escrows only; existing snapshots remain unchanged}). Displays current active \texttt{PolicyVersion} summary (\texttt{goodsEvidenceRequired}, \texttt{servicesEvidenceRequired}, effective timestamp, publisher), the \texttt{PolicyUpdatePayload} form containing two boolean toggles (\texttt{Require Evidence for GOODS} / \texttt{goodsEvidenceRequired} and \texttt{Require Evidence for SERVICES} / \texttt{servicesEvidenceRequired}), required \texttt{reason} field logged to the audit trail, and \texttt{Publish New Policy Version} button, plus a read-only history list of recent policy versions. \\
+\midrule
+\textbf{Condition} & Restricted to MFA-authenticated Admin accounts (\texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{AuthContext.role == ADMIN}). Initial view loads \texttt{PolicyControl.\allowbreak{}getActivePolicyVersion}; invoking \texttt{Publish New Policy Version} calls \texttt{PolicyControl.\allowbreak{}publishNewPolicyVersion} to append a new \texttt{PolicyVersion} for future escrows without altering any existing escrow's captured \texttt{policySnapshot}. \\
+\midrule
+\textbf{Complexity} & Simple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Basic Analytics Dashboard}
+
+Table~\ref{tab:spec-15} specifies the Basic Analytics Dashboard interface illustrated in Figure~\ref{fig:ui-15}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Basic Analytics Dashboard.}
+\label{tab:spec-15}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Basic Analytics Dashboard} (\texttt{AdminUI}; Use Case \texttt{A3}; 4.2.2 method: \texttt{AdminUI.\allowbreak{}renderAnalyticsDashboard}). \\
+\midrule
+\textbf{Content} & \texttt{AdminUI} sidebar layout featuring a prominent \texttt{SIMULATED DATA - ACADEMIC MVP (VND)} label, \texttt{AnalyticsFilter} bar (\texttt{From} date, \texttt{To} date, \texttt{Type} selector \texttt{ALL}/\texttt{GOODS}/\texttt{SERVICES}, and \texttt{Apply} button) paired with \texttt{refreshedAt} timestamp, three KPI cards showing escrow counts and whole-\texttt{VND} totals for \texttt{HELD}, \texttt{RELEASED}, and \texttt{REFUNDED}, an alert banner displaying \texttt{unresolvedAttemptCount} (\texttt{PENDING / UNKNOWN / FAILED} attempts) with an \texttt{Open Reconciliation (A5)} link, and an aggregated breakdown table by transaction type (\texttt{GOODS}, \texttt{SERVICES}, \texttt{TOTAL}). \\
+\midrule
+\textbf{Condition} & Restricted to MFA-authenticated Admin accounts (\texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{AuthContext.role == ADMIN}). \texttt{AnalyticsControl.\allowbreak{}aggregateRecordedStates} validates \texttt{AnalyticsFilter} parameters and computes read-only counts and whole-\texttt{VND} sums strictly from recorded \texttt{Escrow}, \texttt{Dispute}, and \texttt{PaymentAttempt} states. \\
+\midrule
+\textbf{Complexity} & Medium \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Audit Trail Viewer}
+
+Table~\ref{tab:spec-16} specifies the Audit Trail Viewer interface illustrated in Figure~\ref{fig:ui-16}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Audit Trail Viewer.}
+\label{tab:spec-16}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Audit Trail Viewer} (\texttt{AdminUI}; Use Case \texttt{A4}; 4.2.2 method: \texttt{AdminUI.\allowbreak{}renderAuditTrail}). \\
+\midrule
+\textbf{Content} & \texttt{AdminUI} sidebar layout with \texttt{READ-ONLY / IMMUTABLE LOG} badge, \texttt{AuditFilter} bar (\texttt{Ref} escrow or attempt ID, date range, \texttt{Event} type selector, \texttt{Filter} and \texttt{Reset} buttons), and a paginated chronological read-only event table (\texttt{Timestamp (UTC)}, \texttt{Event Type}, \texttt{Reference}, \texttt{Actor (Masked)}, and \texttt{Masked Event Details}). All sensitive attributes (emails, bank accounts, tokens, hashes) are masked, and no create, edit, or delete controls exist. \\
+\midrule
+\textbf{Condition} & Restricted to MFA-authenticated Admin accounts (\texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{AuthContext.role == ADMIN}). \texttt{AuditControl.\allowbreak{}queryMaskedReadOnlyEvents} queries the append-only \texttt{AuditTrail} log and returns strictly read-only, server-masked event records without exposing secrets. \\
+\midrule
+\textbf{Complexity} & Simple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Payment Reconciliation and Retry Console}
+
+Table~\ref{tab:spec-17} specifies the Payment Reconciliation and Retry Console interface illustrated in Figure~\ref{fig:ui-17}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Interface specification for Payment Reconciliation and Retry Console.}
+\label{tab:spec-17}
+\begin{tabularx}{\textwidth}{@{} U{2.6cm} Z @{}}
+\toprule
+\textbf{Interface} & \textbf{Payment Reconciliation and Retry Console} (\texttt{AdminUI}; Use Case \texttt{A5}; 4.2.2 methods: \texttt{AdminUI.\allowbreak{}renderReconciliationDashboard}, \texttt{AdminUI.\allowbreak{}handleReconcileAttempt}, \texttt{AdminUI.\allowbreak{}handleRetryTransfer}). \\
+\midrule
+\textbf{Content} & \texttt{AdminUI} sidebar layout with unresolved attempt counter badge, explicit guardrail banner (query provider status for \texttt{PENDING}/\texttt{UNKNOWN}; retry enabled solely on confirmed \texttt{FAILED} \texttt{RELEASE}/\texttt{REFUND} attempts with no funds moved; manual settlement override strictly disabled), status filter tabs (\texttt{All Unresolved}, \texttt{PENDING}, \texttt{UNKNOWN}, \texttt{FAILED}, \texttt{Discrepancy Flagged}), and table of unresolved \texttt{PaymentAttempt} records (\texttt{Attempt / Escrow}, \texttt{Direction} \texttt{P1}/\texttt{P2}/\texttt{P3} and whole-\texttt{VND} amount, \texttt{Status} badge, \texttt{Discrepancy / Provider Check}, and \texttt{Allowed Action}). Rows show only valid actions: \texttt{Query Provider Status} for \texttt{PENDING}/\texttt{UNKNOWN}, or \texttt{Retry Same-Direction Payout} for confirmed \texttt{FAILED} payouts; no manual ``Mark Success'' button is provided. \\
+\midrule
+\textbf{Condition} & Restricted to MFA-authenticated Admin accounts (\texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{AuthContext.role == ADMIN}); unresolved attempts load via \texttt{PaymentControl.\allowbreak{}listAttemptsForReconciliation}. \texttt{PaymentControl.\allowbreak{}reconcileAttempt} queries the original provider attempt via \texttt{PaymentBoundary.\allowbreak{}queryAttemptStatus} without initiating a duplicate transfer (applying \texttt{FUNDING\_FAILED} if confirmed failed), whereas \texttt{PaymentControl.\allowbreak{}retryFailedTransfer} is enabled only after confirmed \texttt{FAILED} payout status with zero funds moved, calling \texttt{PaymentBoundary.\allowbreak{}sendTransferInstruction} with the exact amount, direction, and beneficiary. \\
+\midrule
+\textbf{Complexity} & Complex \\
+\bottomrule
+\end{tabularx}
+\end{table}

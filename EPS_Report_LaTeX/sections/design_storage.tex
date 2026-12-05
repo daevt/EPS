@@ -1,0 +1,33 @@
+% ERD overview drawn from the Model specification and storage design.
+\section{Data Storage Design}\label{sec:data-storage}
+
+\subsection{Overview}
+
+EPS stores its data in PostgreSQL. The relational schema links each escrow to its parties and policy snapshot, its delivery and refund records, its dispute evidence, and its payment attempts and audit events. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute, and payment-attempt tables.
+
+\epslandscapefigure{diagrams/design/storage/Storage_design.pdf}{EPS relational storage overview}{fig:design-storage}
+
+{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.06\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|}
+\caption{Data storage table catalogue}\label{tab:design-storage}\\
+\hline
+\textbf{Index} & \textbf{Table name} & \textbf{Entity class} & \textbf{Description} \\\hline
+\endfirsthead
+\multicolumn{4}{|l|}{\textit{Data storage table catalogue (continued)}}\\\hline
+\textbf{Index} & \textbf{Table name} & \textbf{Entity class} & \textbf{Description} \\\hline
+\endhead
+\endfoot\endlastfoot
+1 & \texttt{accounts} & Account & Login identifier, role, password hash, MFA enrollment state \\\hline
+2 & \texttt{sessions} & Session & Human sessions with expiry and revocation \\\hline
+3 & \texttt{merchant\_clients} & MerchantClient & API clients for Merchant / Marketplace and their Seller binding \\\hline
+4 & \texttt{policy\_versions} & PolicyVersion & Evidence-required flags for GOODS and SERVICES, per version \\\hline
+5 & \texttt{escrows} & Escrow, Terms & Buyer, Seller, originating client, type, whole-VND amount, terms, policy snapshot, funding source, lifecycle status \\\hline
+6 & \texttt{deliveries} & Delivery & Delivery or service-completion record and evidence \\\hline
+7 & \texttt{refund\_proposals} & RefundProposal & Full-refund proposals and their status \\\hline
+8 & \texttt{disputes} & Dispute & OPEN or RESOLVED disputes, Admin decision and reason \\\hline
+9 & \texttt{dispute\_evidences} & Evidence & Evidence with author, time and revision \\\hline
+10 & \texttt{payment\_attempts} & PaymentAttempt & Funding, release and refund attempts, provider references, status, retry links \\\hline
+11 & \texttt{audit\_trails} & AuditTrail & Append-only event log without secrets \\\hline
+\end{longtable}}
+
+\subsection{Detailed Data Storage Design}

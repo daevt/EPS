@@ -97,6 +97,9 @@ def pack(files):
         if path.suffix in {'.tex', '.pdf', '.py', '.json', '.md', '.png', '.svg', '.drawio'}:
             allowed.add(path)
     assert (PROJECT / 'source' / 'Introduction_Planning.pdf') in allowed
+    assert (PROJECT / 'source' / 'Introduction_Planning_EPS.pdf') in allowed
+    assert (PROJECT / 'sections' / 'design.tex') in allowed
+    assert (PROJECT / 'diagrams' / 'design' / 'storage' / 'Storage_design.drawio') in allowed
     assert (PROJECT / 'EPS_Sequence_Diagrams.tex') in allowed
     assert (PROJECT / 'sections' / 'sequence.tex') in allowed
     output = ROOT / 'EPS_Report_Source_and_Diagrams.zip'

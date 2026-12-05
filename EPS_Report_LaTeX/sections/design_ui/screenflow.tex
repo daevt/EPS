@@ -1,0 +1,56 @@
+% Source: screenflow, screenflow/screen_inventory.md and committed diagram exports.
+\subsection{Screen Flow}
+
+The screen flow identifies the entry points and transitions for public access, the shared Buyer and Seller workspace, and the Administrator console. The simulated Bank or Gateway page is identified as SC-15. The Merchant Boundary is API-only. The screen identifiers below refer to the screen flow diagrams.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} U{1.35cm} U{4.05cm} U{2.5cm} U{3.1cm} U{\dimexpr\textwidth-8\tabcolsep-11cm\relax} @{}}
+\caption{Screen flow inventory and navigation.}\label{tab:ui-flow-inventory}\\
+\toprule
+\textbf{ID} & \textbf{Screen} & \textbf{Use cases} & \textbf{Entry from} & \textbf{Exits to} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Screen} & \textbf{Use cases} & \textbf{Entry from} & \textbf{Exits to} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+SC-01 & Login & U2 & Start; SC-05; logout & SC-02 \\
+SC-02 & MFA Challenge & U2 & SC-01 & SC-10 or SC-30 \\
+SC-03 & Register & U1 & SC-01 link & SC-04 \\
+SC-04 & MFA Enrollment & U1 & SC-03 & SC-05 \\
+SC-05 & Registration Success & U1 & SC-04 & SC-01 \\
+SC-10 & My Escrows & U4 & SC-02; navigation & SC-11, SC-12 \\
+SC-11 & Create Escrow & B1 & SC-10 & SC-12 \\
+SC-12 & Escrow Detail & U4 hub for B2, B3, B4, S1, S2, U5, U7 & SC-10; notifications; provider return & SC-13 to SC-25 \\
+SC-13 & Review Proposed Terms & S1 & SC-12 & SC-12 \\
+SC-14 & Fund Escrow & B3 & SC-12 & SC-15, or SC-12 if blocked \\
+SC-15 & Mock Provider Page & B3, P1 & SC-14 & SC-16 \\
+SC-16 & Funding Status & B3, U4, P1 & SC-15 return; SC-12 & SC-12 \\
+SC-17 & Record Delivery or Completion & S2 & SC-12 & SC-12 \\
+SC-18 & Review and Confirm Acceptance & B4 & SC-12 & SC-19 \\
+SC-19 & Payment Status & U4, P2, P3 & SC-18, SC-22, SC-32; SC-12 & SC-12 \\
+SC-20 & Confirm Cancellation & B2 & SC-12 & SC-12 \\
+SC-21 & Propose Full Refund & U7 & SC-12 & SC-12 \\
+SC-22 & Refund Proposal Response & U8 & SC-12; notification & SC-12, SC-19 \\
+SC-23 & Open Dispute & U5 & SC-12 & SC-24 \\
+SC-24 & Dispute Room & U5, U6 & SC-23; SC-12 & SC-25, SC-12 \\
+SC-25 & Submit Evidence & U6 & SC-24 & SC-24 \\
+SC-30 & Admin Dashboard & A3 & SC-02 & SC-31, SC-33, SC-34, SC-35 \\
+SC-31 & Dispute Queue & A1 & SC-30 & SC-32 \\
+SC-32 & Dispute Review and Decision & A1 & SC-31 & SC-19 \\
+SC-33 & Policy Configuration & A2 & SC-30 & SC-30 \\
+SC-34 & Audit Trail & A4 & SC-30 & SC-30 \\
+SC-35 & Reconciliation Queue & A5 & SC-30; SC-32 & SC-36 \\
+SC-36 & Attempt Detail and Retry & A5 & SC-35 & SC-35, SC-19 \\
+\end{longtable}}
+
+\epsfirstfigure{diagrams/design/screenflow/SF_00_Overview.png}{Overview of interface areas and entry points}{fig:ui-flow-overview}
+\epsfigure{diagrams/design/screenflow/SF_01_Access.png}{Registration, two-step login, and logout}{fig:ui-flow-access}
+\epsfigure{diagrams/design/screenflow/SF_02_Escrow_Journey.png}{Buyer and Seller escrow journey}{fig:ui-flow-escrow-journey}
+\epsfigure{diagrams/design/screenflow/SF_03_Funding.png}{Funding through a mock provider and P1 outcomes}{fig:ui-flow-funding}
+\epsfigure{diagrams/design/screenflow/SF_04_Refund_Dispute.png}{Refund proposal and dispute navigation}{fig:ui-flow-refund-dispute}
+\epsfigure{diagrams/design/screenflow/SF_05_Admin.png}{Administrator dashboard, dispute decision, policy, and audit}{fig:ui-flow-admin}
+\epsfigure{diagrams/design/screenflow/SF_06_Reconciliation.png}{Payment reconciliation and retry navigation}{fig:ui-flow-reconciliation}

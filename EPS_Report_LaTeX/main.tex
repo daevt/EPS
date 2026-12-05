@@ -5,9 +5,16 @@
 \usepackage[margin=25mm]{geometry}
 \usepackage[table]{xcolor}
 \usepackage{graphicx,pdfpages,longtable,array,booktabs,enumitem,pdflscape,fancyhdr}
+\usepackage{float,tabularx}
 \usepackage{hyperref}
+\graphicspath{{./}{../analysis/}}
 \definecolor{epsblue}{HTML}{1764A0}
-\hypersetup{colorlinks=true,linkcolor=epsblue,urlcolor=epsblue,pdftitle={EPS Report - Analysis MVP},pdfauthor={Group 1}}
+\hypersetup{colorlinks=true,linkcolor=epsblue,urlcolor=epsblue,pdfauthor={Group 1}}
+\ifdefined\AnalysisOnly
+\hypersetup{pdftitle={EPS Report - Analysis MVP}}
+\else
+\hypersetup{pdftitle={EPS Report - Analysis and Design}}
+\fi
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{4pt}
 \setlength{\headheight}{15pt}
@@ -16,17 +23,55 @@
 \setlist[itemize]{nosep,leftmargin=*}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{Systems Analysis and Design - IT3120E}
-\fancyhead[R]{EPS Final Report}
+\newcommand{\epslefthead}{Systems Analysis and Design - IT3120E}
+\newcommand{\epsrighthead}{EPS Final Report}
+\fancyhead[L]{\epslefthead}
+\fancyhead[R]{\epsrighthead}
 \fancyfoot[C]{\thepage}
 \newcommand{\epsfigure}[3]{\clearpage\begin{figure}[p]\centering\includegraphics[width=\textwidth,height=0.87\textheight,keepaspectratio,clip]{#1}\caption{#2}\label{#3}\end{figure}\clearpage}
 \newlength{\epsavailable}
 \newcommand{\epsfirstfigure}[3]{\par\setlength{\epsavailable}{\dimexpr\textheight-\pagetotal-70pt\relax}\ifdim\epsavailable<0.48\textheight\clearpage\setlength{\epsavailable}{0.87\textheight}\fi\ifdim\epsavailable>0.87\textheight\setlength{\epsavailable}{0.87\textheight}\fi\begin{figure}[!ht]\centering\includegraphics[width=\textwidth,height=\epsavailable,keepaspectratio,clip]{#1}\caption{#2}\label{#3}\end{figure}\clearpage}
+\newcommand{\epslandscapefigure}[3]{%
+  \begin{landscape}
+    % Page styles are applied outside the rotated body, so set the
+    % landscape running header and footer in the body margins instead.
+    \thispagestyle{empty}%
+    \vbox to \textheight{%
+      \vbox to 0pt{%
+        \vss
+        \hbox to \linewidth{\normalfont\normalsize\strut\epslefthead\hfil\epsrighthead}%
+        \kern 1pt
+        \hrule height \headrulewidth
+        \kern\headsep
+      }%
+      \vfil
+      \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth,height=0.84\textheight,keepaspectratio]{#1}
+        \caption{#2}\label{#3}
+      \end{figure}
+      \vfil
+      \nointerlineskip
+      \vbox to 0pt{%
+        \kern\dimexpr\footskip-\ht\strutbox\relax
+        \hbox to \linewidth{\normalfont\normalsize\hfil\strut\thepage\hfil}%
+        \vss
+      }%
+    }%
+  \end{landscape}%
+}
 \begin{document}
 \ifdefined\AnalysisOnly\else
-\includepdf[pages=-,pagecommand={},fitpaper=true]{source/Introduction_Planning.pdf}
+\includepdf[pages=-,pagecommand={},fitpaper=true]{source/Introduction_Planning_EPS.pdf}
 \fi
 \setcounter{page}{15}
 \setcounter{chapter}{2}
 \input{sections/analysis.tex}
+\ifdefined\AnalysisOnly\else
+\setcounter{secnumdepth}{3}
+\input{sections/design.tex}
+\input{sections/design_classes.tex}
+\input{sections/design_storage.tex}
+\input{sections/design_ui.tex}
+\fi
 \end{document}

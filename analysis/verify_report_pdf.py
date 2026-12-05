@@ -46,7 +46,9 @@ def main():
     analysis = pdfium.PdfDocument(PROJECT / 'EPS_Analysis.pdf')
     sequence = pdfium.PdfDocument(PROJECT / 'EPS_Sequence_Diagrams.pdf')
     full = pdfium.PdfDocument(PROJECT / 'EPS_Report.pdf')
-    original = pdfium.PdfDocument(PROJECT / 'source' / 'Introduction_Planning.pdf')
+    original = pdfium.PdfDocument(PROJECT / 'source' / 'Introduction_Planning_EPS.pdf')
+    design_start = len(original) + len(analysis)
+    design_pages = len(full) - design_start
     texts = []
     thumbnails = []
     for i in range(len(analysis)):
@@ -91,7 +93,7 @@ def main():
         assert len(hits)==1, f'Expected exactly one B3 caption {target}, found {hits}'
         return hits[0]
     views=json.loads((HERE/'sequence_models.json').read_text(encoding='utf-8-sig'))['diagrams']
-    expected_report_figures=6+22+len(views)
+    expected_report_figures=7+22+len(views)
     log = (PROJECT / 'EPS_Analysis.log').read_text(encoding='utf-8',errors='replace')
     # Render contact sheets for all three deliverables and preserve the B3 proof page from each.
     extra_review = {}
@@ -125,7 +127,8 @@ def main():
         'analysis_physical_pages':len(analysis), 'full_report_physical_pages':len(full),
         'original_physical_pages':len(original),
         'original_pages_render_comparison':old_page_comparisons,
-        'expected_total_page_relation':len(full)==len(analysis)+len(original),
+        'design_physical_pages':design_pages,
+        'expected_total_page_relation':design_pages > 0 and 'Chapter 4' in page_text(full[design_start]),
         'figure_labels':len(set(labels)), 'expected_figures':expected_report_figures, 'sequence_physical_pages':len(sequence), 'shared_sequence_source':(PROJECT/'sections/sequence.tex').is_file(), 'visual_review':extra_review,
         'eight_field_uc_specs':joined.count('Activation Event'),
         'unresolved_latex_references':'undefined references' in log or 'undefined on input line' in log,

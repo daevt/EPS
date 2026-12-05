@@ -1,6 +1,6 @@
-# EPS — Analysis report and diagram library
+# EPS — Analysis and Design report and diagram library
 
-Project analysis reports, editable draw.io diagrams, exported figures, and the LaTeX sources used to build the reports.
+Project reports, editable draw.io diagrams, exported figures, and the LaTeX sources used to build the reports.
 
 - [Full report](EPS_Report_LaTeX/EPS_Report.pdf)
 - [Analysis report](EPS_Report_LaTeX/EPS_Analysis.pdf)

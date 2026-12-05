@@ -1,32 +1,328 @@
-\documentclass[12pt,a4paper]{report}
-\usepackage[T1]{fontenc}
+% ============================================================================
+%  Escrow Payment System (EPS)
+%  Section 4.3: Storage Design
+%
+%  Biên dịch:  pdflatex main.tex     (chạy 2 lần để mục lục cập nhật đúng)
+%  Hình 4.3.1: đặt ảnh vào thư mục figures/ rồi sửa \erdimage bên dưới nếu đổi tên
+% ============================================================================
+\documentclass[12pt]{report}
+
+% ---------------------------------------------------------------------------
+%  Gói cơ bản
+% ---------------------------------------------------------------------------
 \usepackage[utf8]{inputenc}
-\usepackage{mathptmx}
-\usepackage[margin=25mm]{geometry}
-\usepackage[table]{xcolor}
-\usepackage{graphicx,pdfpages,longtable,array,booktabs,enumitem,pdflscape,fancyhdr}
-\usepackage{hyperref}
-\definecolor{epsblue}{HTML}{1764A0}
-\hypersetup{colorlinks=true,linkcolor=epsblue,urlcolor=epsblue,pdftitle={EPS Report - Analysis MVP},pdfauthor={Group 1}}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{4pt}
-\setlength{\headheight}{15pt}
-\setlength{\emergencystretch}{3em}
-\renewcommand{\arraystretch}{1.18}
-\setlist[itemize]{nosep,leftmargin=*}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{Systems Analysis and Design - IT3120E}
-\fancyhead[R]{EPS Final Report}
-\fancyfoot[C]{\thepage}
-\newcommand{\epsfigure}[3]{\clearpage\begin{figure}[p]\centering\includegraphics[width=\textwidth,height=0.87\textheight,keepaspectratio,clip]{#1}\caption{#2}\label{#3}\end{figure}\clearpage}
-\newlength{\epsavailable}
-\newcommand{\epsfirstfigure}[3]{\par\setlength{\epsavailable}{\dimexpr\textheight-\pagetotal-70pt\relax}\ifdim\epsavailable<0.48\textheight\clearpage\setlength{\epsavailable}{0.87\textheight}\fi\ifdim\epsavailable>0.87\textheight\setlength{\epsavailable}{0.87\textheight}\fi\begin{figure}[!ht]\centering\includegraphics[width=\textwidth,height=\epsavailable,keepaspectratio,clip]{#1}\caption{#2}\label{#3}\end{figure}\clearpage}
-\begin{document}
-\ifdefined\AnalysisOnly\else
-\includepdf[pages=-,pagecommand={},fitpaper=true]{source/Introduction_Planning.pdf}
-\fi
-\setcounter{page}{15}
-\setcounter{chapter}{2}
-\input{sections/analysis.tex}
-\end{document}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}  % đổi letterpaper -> a4paper nếu cần
+\usepackage{graphicx}
+\usepackage{float}   % cho phép [H]: hình nằm đúng chỗ khai báo
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,
+pdftitle={Escrow Payment System (EPS) -- Section 4.3: Storage Design},
+pdfauthor={EPS Team}]{hyperref}
+
+% ---------------------------------------------------------------------------
+%  Đánh số: file này là mục 4.3 của báo cáo lớn.
+%  (Khi ghép vào báo cáo tổng: xóa 2 dòng \setcounter và dùng \chapter/\section thật.)
+% ---------------------------------------------------------------------------
+\setcounter{chapter}{4}
+\setcounter{section}{2}
+
+% Tiêu đề mục dạng "4.3." / "4.3.1." (có dấu chấm sau số)
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% Mục lục: có dấu chấm sau số mục, và nằm cùng trang với tiêu đề (không ngắt trang)
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\setlength{\cftsecindent}{0em}
+\setlength{\cftsecnumwidth}{2.6em}
+\setlength{\cftsubsecindent}{1em}
+\setlength{\cftsubsecnumwidth}{3.4em}
+\makeatletter
+\renewcommand{\tableofcontents}{\section*{\contentsname}\@starttoc{toc}}
+\makeatother
+
+% Cho phép ngắt dòng sau dấu gạch dưới (tên cột dài như services_evidence_required)
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+% ---------------------------------------------------------------------------
+%  Hình 4.3.1 -- đường dẫn ảnh. Nếu chưa có file, trang sẽ hiện khung giữ chỗ.
+% ---------------------------------------------------------------------------
+\newcommand{\erdimage}{figures/storage_design.jpg}
+
+% ---------------------------------------------------------------------------
+%  Định nghĩa bảng
+% ---------------------------------------------------------------------------
+\newcommand{\cw}[1]{\dimexpr#1\textwidth-2\tabcolsep\relax}  % chiều rộng cột theo tỉ lệ
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{0pt}
+
+% Kiểu cột: L = căn trái (tự xuống dòng), C = căn giữa
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Bảng tổng quan (Index | Table Name | Description)
+\newenvironment{overviewtable}{%
+	\small\setlength{\tabcolsep}{5pt}\setlength{\LTpre}{\bigskipamount}%
+	\begin{longtable}{|C{\cw{0.09}}|C{\cw{0.27}}|L{\cw{0.635}}|}
+		\hline
+		\multicolumn{1}{|c|}{\textbf{Index}} & \multicolumn{1}{c|}{\textbf{Table Name}} &
+		\multicolumn{1}{c|}{\textbf{Description}} \\ \hline
+		\endhead
+	}{%
+	\end{longtable}
+}
+
+% Bảng chi tiết của từng table: \begin{fieldtable}{ten_bang}
+	%   Index | Field Name | Datatype | Nullable | Constraint | Description
+	%   Tiêu đề Table "ten_bang" nằm trong dòng đầu của longtable nên không bao giờ bị tách khỏi bảng.
+	\newcommand{\fieldhead}{\hline
+		\multicolumn{1}{|c|}{\textbf{Index}} & \multicolumn{1}{c|}{\textbf{Field Name}} &
+		\multicolumn{1}{c|}{\textbf{Datatype}} & \multicolumn{1}{c|}{\textbf{Nullable}} &
+		\multicolumn{1}{c|}{\textbf{Constraint}} & \multicolumn{1}{c|}{\textbf{Description}} \\ \hline}
+	\newenvironment{fieldtable}[1]{%
+		\small\setlength{\tabcolsep}{4pt}\setlength{\LTpre}{\bigskipamount}%
+		\begin{longtable}{|C{\cw{0.085}}|L{\cw{0.22}}|L{\cw{0.15}}|C{\cw{0.12}}|L{\cw{0.15}}|L{\cw{0.269}}|}
+			\multicolumn{6}{@{}l@{}}{\normalsize\textbf{Table ``#1''}} \\[0.6ex]
+			\fieldhead
+			\endfirsthead
+			\fieldhead
+			\endhead
+		}{%
+		\end{longtable}
+	}
+	
+	% ============================================================================
+	\begin{document}
+		
+		% ---------------------------------------------------------------------------
+		%  Trang đầu: tiêu đề + mục lục
+		% ---------------------------------------------------------------------------
+		\begin{center}
+			\vspace*{1.5em}
+			{\fontsize{28}{34}\selectfont Escrow Payment System (EPS)\par}
+			\vspace{1em}
+			{\large Section 4.3: Storage Design\par}
+			\vspace{2.5em}
+			{\large EPS Team\par}
+			\vspace{2.5em}
+			{\large December 5, 2026\par}
+		\end{center}
+		\vspace{3em}
+		
+		\tableofcontents
+		\clearpage
+		
+		% ============================================================================
+		\section{Data Storage Design}
+		
+		% ----------------------------------------------------------------------------
+		\subsection{Overview}
+		
+		The thirteen classes of the Entity package are mapped to eleven tables, listed below: each class becomes one table and each attribute one column, named in snake\_case (for example, amountVnd becomes amount\_vnd). Two classes have no table of their own. Terms is kept in the terms\_* columns of escrows, since every escrow has exactly one Terms, and AnalyticsView is calculated from escrows, disputes and payment\_attempts when an Admin opens the dashboard. Primary keys are uuid (except event\_id of audit\_trails, a bigint sequence that fixes the order of events), times are timestamptz, amounts are whole VND in bigint with no currency column, and enumerations are text columns with a CHECK constraint. The design also carries the main lifecycle rules: the policy flags are copied into each escrow at creation so a later policy version never changes it, every payment attempt is stored before the provider is called so reconciliation can resume after an interruption, and audit\_trails is append-only and holds no secrets.
+		
+		% --- Hình: sơ đồ lược đồ CSDL (bạn bổ sung ảnh vào figures/ sau) -------------
+		\begin{figure}[H]
+			\centering
+			\IfFileExists{\erdimage}{%
+				\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{\erdimage}%
+			}{%
+				\fbox{\parbox[c][0.55\textheight][c]{0.9\linewidth}{\centering
+						{\large [Figure missing --- add the database schema image here]}\\[0.8em]
+						\small\texttt{\detokenize\expandafter{\erdimage}}}}%
+			}
+			\caption{Database schema of the EPS storage design.}
+			\label{figures:storage_design}
+		\end{figure}
+		
+		% --- Bảng liệt kê 11 table ------------------------------------------------------
+		\begin{overviewtable}
+			1  & accounts           & Human accounts (ordinary and Admin) with MFA enrollment state and login lock \\ \hline
+			2  & sessions           & Authenticated human session, revoked on logout \\ \hline
+			3  & merchant\_clients  & Separately authenticated API client bound to one Seller \\ \hline
+			4  & policy\_versions   & Numbered evidence-required flags for GOODS and SERVICES \\ \hline
+			5  & escrows            & The agreement, parties, full VND amount, captured policy, funding source and status \\ \hline
+			6  & deliveries         & Seller's record of delivery or completion and its evidence \\ \hline
+			7  & refund\_proposals  & Full-refund proposal and its status \\ \hline
+			8  & disputes           & The one dispute of an escrow and the Admin's final decision \\ \hline
+			9  & dispute\_evidences & Dispute evidence with author, time and revision \\ \hline
+			10 & payment\_attempts  & One call to the Bank or Gateway mock, with references, status and retry link \\ \hline
+			11 & audit\_trails      & Append-only record of events without secrets \\ \hline
+		\end{overviewtable}
+		
+		% ----------------------------------------------------------------------------
+		\subsection{Detailed Data Storage Design}
+		
+		\begin{fieldtable}{accounts}
+			1  & account\_id             & uuid               & No  & Primary key & Unique identifier of the account. \\ \hline
+			2  & login\_identifier       & text               & No  & Unique      & E-mail-like name used to log in. \\ \hline
+			3  & display\_name           & text               & No  &             & Name shown to the counterpart and the Admin. \\ \hline
+			4  & password\_hash          & text               & No  &             & Salted one-way hash of the password. \\ \hline
+			5  & role                    & text (enum, CHECK) & No  &             & Role of the account. Values: ORDINARY, ADMIN. \\ \hline
+			6  & active                  & boolean            & No  &             & Whether the account is activated and enabled. \\ \hline
+			7  & mfa\_enrolled           & boolean            & No  &             & True once the first one-time code has been verified. \\ \hline
+			8  & mfa\_secret             & text               & No  &             & Encrypted MFA (TOTP) secret. \\ \hline
+			9  & enrollment\_ref         & text               & Yes &             & Reference of the pending MFA enrollment. \\ \hline
+			10 & enrollment\_expires\_at & timestamptz        & Yes &             & Expiry time of the pending MFA enrollment. \\ \hline
+			11 & failed\_login\_count    & integer            & No  &             & Consecutive failed logins since the last successful login. \\ \hline
+			12 & locked\_until           & timestamptz        & Yes &             & End of the temporary lock after repeated failed logins. \\ \hline
+			13 & payout\_account\_ref    & text               & No  &             & Simulated bank account of the user, used for payouts and Bank funding. \\ \hline
+			14 & created\_at             & timestamptz        & No  &             & Time the account was created. \\ \hline
+			15 & updated\_at             & timestamptz        & No  &             & Time the account was last changed. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{sessions}
+			1 & session\_id & uuid        & No  & Primary key & Identifier of the session. \\ \hline
+			2 & account\_id & uuid        & No  & Foreign key (accounts. account\_id)  & Account that owns the session. \\ \hline
+			3 & token\_hash & text        & No  & Unique      & Hash of the session token held by the client. \\ \hline
+			4 & created\_at & timestamptz & No  &             & Time the login completed. \\ \hline
+			5 & expires\_at & timestamptz & No  &             & Time the session expires. \\ \hline
+			6 & revoked\_at & timestamptz & Yes &             & Time the session was revoked by logout or forced revocation. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{merchant\_clients}
+			1 & merchant\_client\_id & uuid        & No  & Primary key, Unique & Internal identifier of the Merchant client. \\ \hline
+			2 & client\_id           & text        & No  & Unique              & Public identifier sent with each API request. \\ \hline
+			3 & secret\_hash         & text        & No  &                     & Salted one-way hash of the client secret. \\ \hline
+			4 & name                 & text        & No  &                     & Display name of the Merchant / Marketplace. \\ \hline
+			5 & bound\_seller\_id    & uuid        & No  & Foreign key (accounts. account\_id)        & Seller account the client acts for. \\ \hline
+			6 & active               & boolean     & No  &                     & Whether the client is enabled and may authenticate. \\ \hline
+			7 & failed\_auth\_count  & integer     & No  &                     & Consecutive failed authentications since the last success. \\ \hline
+			8 & blocked\_until       & timestamptz & Yes &                     & End of the temporary block after repeated failed authentications. \\ \hline
+			9 & created\_at          & timestamptz & No  &                     & Time the client was provisioned. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{policy\_versions}
+			1 & policy\_version\_id          & uuid        & No  & Primary key, Unique & Identifier of the policy version. \\ \hline
+			2 & version\_number              & integer     & No  & Unique              & Sequential number of the version. \\ \hline
+			3 & goods\_evidence\_required    & boolean     & No  &                     & Whether a GOODS delivery must include evidence. \\ \hline
+			4 & services\_evidence\_required & boolean     & No  &                     & Whether a SERVICES completion must include evidence. \\ \hline
+			5 & change\_reason               & text        & No  &                     & Reason the Admin gave for publishing the version. \\ \hline
+			6 & created\_by                  & uuid        & Yes &   Foreign key (accounts. account\_id)       & Admin who published the version. \\ \hline
+			7 & published\_at                & timestamptz & No  &                     & Time the version was published. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{escrows}
+			1  & escrow\_id                   & uuid               & No  & Primary key, Unique & Identifier of the escrow. \\ \hline
+			2  & reference                    & text               & No  & Unique              & Human-readable reference shown to users and Merchant clients. \\ \hline
+			3  & buyer\_id                    & uuid               & No  & Foreign key (accounts. account\_id)        & Buyer account of the escrow. \\ \hline
+			4  & seller\_id                   & uuid               & No  & Foreign key (accounts. account\_id)        & Seller account of the escrow. \\ \hline
+			5  & merchant\_client\_id         & uuid               & No  & Foreign key  (merchant\_clients. merchant\_client\_id)       & Merchant client that created the escrow through the API. \\ \hline
+			6  & transaction\_type            & text (enum, CHECK) & No  &                     & Whether the escrow covers goods or services. Values: GOODS, SERVICES. \\ \hline
+			7  & amount\_vnd                  & bigint             & No  &                     & Full escrow amount in VND. \\ \hline
+			8  & policy\_version\_id          & uuid               & No  & Foreign key (policy\_versions. policy\_version\_id)        & Policy version in force when the escrow was created. \\ \hline
+			9  & goods\_evidence\_required    & boolean            & No  &                     & GOODS evidence flag copied from the policy at creation. \\ \hline
+			10 & services\_evidence\_required & boolean            & No  &                     & SERVICES evidence flag copied from the policy at creation. \\ \hline
+			11 & seller\_destination\_ref     & text               & No  &                     & Seller's payout account copied at creation; destination of the release. \\ \hline
+			12 & funding\_provider            & text (enum, CHECK) & Yes  &                     & Provider that confirmed the funding; the refund goes back through it. Values: BANK, GATEWAY. \\ \hline
+			13 & funding\_source\_ref         & text               & Yes  &                     & Provider-confirmed source of the funds; destination of a refund. \\ \hline
+			14 & status                       & text (enum, CHECK) & No  &                     & Current lifecycle status of the escrow. Values: AWAITING\_SELLER, AWAITING\_FUNDING, FUNDING\_PENDING, HELD, DELIVERED, RELEASE\_PENDING, REFUND\_PENDING, RELEASED, REFUNDED, CANCELLED.	 \\ \hline
+			15 & cancel\_reason               & text               & Yes &                     & Reason the escrow was cancelled. \\ \hline
+			16 & cancelled\_by                & text (enum, CHECK) & Yes &                     & Party (Buyer or Seller) that caused the cancellation. Values: BUYER, SELLER. \\ \hline
+			17 & version                      & integer            & No  &                     & Counter increased on each status change, used to detect concurrent updates. \\ \hline
+			18 & created\_at                  & timestamptz        & No  &                     & Time the escrow was created. \\ \hline
+			19 & held\_at                     & timestamptz        & Yes &                     & Time funding was confirmed and the money became held. \\ \hline
+			20 & delivered\_at                & timestamptz        & Yes &                     & Time the delivery was recorded. \\ \hline
+			21 & closed\_at                   & timestamptz        & Yes &                     & Time the escrow reached a terminal status. \\ \hline
+			22 & updated\_at                  & timestamptz        & No  &                     & Time of the last change. \\ \hline
+			23 & terms\_deliverable           & text               & No  &                     & Description of the goods or service to be delivered. \\ \hline
+			24 & terms\_acceptance\_criteria  & text               & No  &                     & Criteria the Buyer applies when confirming acceptance. \\ \hline
+			25 & terms\_locked                & boolean            & No  &                     & Whether the terms are locked after the Seller accepts. \\ \hline
+			26 & terms\_locked\_at            & timestamptz        & Yes &                     & Time the terms were locked. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{deliveries}
+			1 & delivery\_id     & uuid        & No  & Primary key, Unique & Identifier of the delivery record. \\ \hline
+			2 & escrow\_id       & uuid        & Yes  & Unique, Foreign key (escrows. escrow\_id)        & Escrow the delivery belongs to. \\ \hline
+			3 & recorded\_by     & uuid        & No  &  Foreign key (accounts. account\_id)         & Seller who recorded the delivery. \\ \hline
+			4 & completion\_note & text        & No  &                     & Seller's description of what was delivered or completed. \\ \hline
+			5 & evidence\_ref    & text        & Yes &                     & Reference to the attached evidence files (name, type, size, hash). \\ \hline
+			6 & recorded\_at     & timestamptz & No  &                     & Time the delivery was recorded. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{refund\_proposals}
+			1 & proposal\_id   & uuid               & No  & Primary key, Unique & Identifier of the refund proposal. \\ \hline
+			2 & escrow\_id     & uuid               & No  & Foreign key (escrows. escrow\_id)        & Escrow the proposal concerns. \\ \hline
+			3 & proposer\_id   & uuid               & No  & Foreign key (accounts. account\_id)        & Account that made the proposal. \\ \hline
+			4 & proposer\_role & text (enum, CHECK) & No  &                     & Whether the proposer is the Buyer or the Seller. Values: BUYER, SELLER. \\ \hline
+			5 & reason         & text               & No  &                     & Reason given by the proposer. \\ \hline
+			6 & status         & text (enum, CHECK) & No  &                     & Current status of the proposal. Values: PENDING, WITHDRAWN, APPROVED, REJECTED, INVALIDATED. \\ \hline
+			7 & responder\_id  & uuid               & Yes & Foreign key (accounts. account\_id)        & Counterpart who accepted or rejected the proposal. \\ \hline
+			8 & responded\_at  & timestamptz        & Yes &                     & Time the proposal was accepted, rejected, withdrawn or invalidated. \\ \hline
+			9 & created\_at    & timestamptz        & No  &                     & Time the proposal was made. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{disputes}
+			1  & dispute\_id        & uuid               & No  & Primary key, Unique & Identifier of the dispute. \\ \hline
+			2  & escrow\_id         & uuid               & Yes  & Unique, Foreign key (escrows. escrow\_id)        & Escrow under dispute. \\ \hline
+			3  & opened\_by         & uuid               & No  &  Foreign key (accounts. account\_id)        & Account that opened the dispute. \\ \hline
+			4  & opener\_role       & text (enum, CHECK) & No  &                     & Whether the opener is the Buyer or the Seller. Values: BUYER, SELLER. \\ \hline
+			5  & reason             & text               & No  &                     & Reason given when the dispute was opened. \\ \hline
+			6  & status             & text (enum, CHECK) & No  &                     & Current status of the dispute. Values: OPEN, RESOLVED. \\ \hline
+			7  & latest\_revision   & integer            & No  &                     & Revision number of the newest evidence. \\ \hline
+			8  & admin\_decision    & text (enum, CHECK) & Yes &                     & Admin's final decision: release to the Seller or refund to the Buyer. Values: RELEASE, REFUND. \\ \hline
+			9  & decision\_reason   & text               & Yes &                     & Admin's rationale for the decision. \\ \hline
+			10 & decided\_by        & uuid               & Yes &   Foreign key (accounts. account\_id)       & Admin who made the decision. \\ \hline
+			11 & reviewed\_revision & integer            & Yes &                     & Evidence revision the Admin had reviewed when deciding. \\ \hline
+			12 & opened\_at         & timestamptz        & No  &                     & Time the dispute was opened. \\ \hline
+			13 & resolved\_at       & timestamptz        & Yes &                     & Time the dispute was resolved. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{dispute\_evidences}
+			1 & evidence\_id  & uuid               & No  & Primary key, Unique & Identifier of the evidence. \\ \hline
+			2 & dispute\_id   & uuid               & No  & Unique, Foreign key (disputes. dispute\_id)        & Dispute the evidence belongs to. \\ \hline
+			3 & author\_id    & uuid               & No  & Foreign key (accounts. account\_id)        & Account that submitted the evidence. \\ \hline
+			4 & author\_role  & text (enum, CHECK) & No  &                     & Whether the author is the Buyer or the Seller. Values: BUYER, SELLER. \\ \hline
+			5 & statement     & text               & No  &                     & Explanation written by the author. \\ \hline
+			6 & evidence\_ref & text               & Yes &                     & Reference to the attached files (name, type, size, hash). \\ \hline
+			7 & revision      & integer            & No  &  Unique             & Revision number of this evidence within the dispute. \\ \hline
+			8 & submitted\_at & timestamptz        & No  &                     & Time the evidence was submitted. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{payment\_attempts}
+			1  & attempt\_id                 & uuid               & No  & Primary key, Unique & Identifier of the payment attempt. \\ \hline
+			2  & reference                   & text               & No  & Unique              & EPS reference sent to the provider and shown to users as the query reference. \\ \hline
+			3  & escrow\_id                  & uuid               & No  & Foreign key (escrows. escrow\_id)        & Escrow the attempt belongs to. \\ \hline
+			4  & direction                   & text (enum, CHECK) & No  &                     & Money flow of the attempt: funding, release or refund. Values: FUND, RELEASE, REFUND. \\ \hline
+			5  & provider                    & text (enum, CHECK) & No  &                     & Provider used: Partner Bank or Payment Gateway mock. Values: BANK, GATEWAY. \\ \hline
+			6  & amount\_vnd                 & bigint             & No  &                     & Amount of the attempt in VND. \\ \hline
+			7  & counterparty\_ref           & text               & Yes &                     & Destination of a release or refund, or the Buyer's debit account for a Bank funding. \\ \hline
+			8  & status                      & text (enum, CHECK) & No  &                     & Current status of the attempt. Values: PENDING, UNKNOWN, SUCCEEDED, FAILED. \\ \hline
+			9  & provider\_ref               & text               & Yes &                     & Reference returned by the provider when it accepts the instruction. \\ \hline
+			10 & confirmed\_source\_ref      & text               & Yes  &                     & Source of funds confirmed by the provider for a successful funding. \\ \hline
+			11 & retry\_of\_attempt\_id      & uuid               & Yes & Foreign key (payment\_attempts. attempt\_id)        & Failed attempt that this attempt retries. \\ \hline
+			12 & retry\_reason               & text               & Yes  &                     & Admin's reason for the retry. \\ \hline
+			13 & initiated\_by               & uuid               & Yes &  Foreign key (accounts. account\_id)       & Account that triggered the attempt. \\ \hline
+			14 & last\_provider\_message\_id & text               & Yes  &                     & Identifier of the last provider message applied, used to detect duplicate callbacks. \\ \hline
+			15 & discrepancy\_flag           & boolean            & No  &                     & Whether a provider result did not match the attempt; shown for reconciliation (A5). \\ \hline
+			16 & failure\_code               & text               & Yes &                     & Provider's failure code for a failed attempt. \\ \hline
+			17 & created\_at                 & timestamptz        & No  &                     & Time the attempt was recorded. \\ \hline
+			18 & dispatched\_at              & timestamptz        & Yes &                     & Time the instruction was sent to the provider. \\ \hline
+			19 & finalized\_at               & timestamptz        & Yes &                     & Time the final result was recorded. \\ \hline
+		\end{fieldtable}
+		
+		\begin{fieldtable}{audit\_trails}
+			1  & event\_id       & bigint             & No  & Primary key & Sequence number giving the chronological order of events. \\ \hline
+			2  & occurred\_at    & timestamptz        & No  &             & Time the event occurred. \\ \hline
+			3  & actor\_type     & text (enum, CHECK) & No  &             & Kind of actor that caused the event. Values: GUEST, ORDINARY, ADMIN, MERCHANT\_CLIENT, PROVIDER, SYSTEM. \\ \hline
+			4  & actor\_id       & text               & Yes &             & Identifier of the actor. \\ \hline
+			5  & action          & text               & No  &             & Event type, e.g. ESCROW\_CREATED or LOGIN\_FAILED. \\ \hline
+			6  & target\_type    & text               & No  &             & Kind of object affected, e.g. escrow or session. \\ \hline
+			7  & target\_id      & text               & No  &             & Identifier of the affected object. \\ \hline
+			8  & escrow\_id      & uuid               & No & Foreign key (escrows. escrow\_id) & Escrow the event relates to. \\ \hline
+			9  & previous\_state & text               & Yes &             & State before the change. \\ \hline
+			10 & new\_state      & text               & Yes &             & State after the change. \\ \hline
+			11 & reason          & text               & Yes &             & Reason given by the actor or the rule that applied. \\ \hline
+			12 & correlation\_id & text               & No  &             & Operation or attempt reference that links related events. \\ \hline
+			13 & details         & text               & No  &             & Sanitized extra data about the event, without secrets. \\ \hline
+		\end{fieldtable}
+		
+	\end{document}

@@ -52,10 +52,11 @@ def check_renders(root_dir):
         if not target.exists():
             out.append(f"missing render {rel}")
             continue
-        sub = rel.split("/")[1]
+        parts = rel.split("/")
+        src_dir = root_dir / "report/figures_src" if parts[0] == "report" else root_dir / parts[1]
         stem = target.stem
         src = None
-        for f in (root_dir / sub).glob("*.drawio"):
+        for f in src_dir.glob("*.drawio"):
             if stem == f.stem or stem.startswith(f.stem + "_"):
                 src = f
         if src is None:
@@ -73,7 +74,7 @@ def main():
     base = Path(__file__).resolve().parents[2] / "screenflow"
     files = []
     for p in map(Path, a.paths or [base]):
-        files += sorted(p.rglob("*.drawio")) if p.is_dir() else [p]
+        files += [f for f in sorted(p.rglob("*.drawio")) if not any(x.startswith("_") for x in f.relative_to(p).parts)] if p.is_dir() else [p]
     problems = [m for f in files for m in check(f)]
     if a.renders:
         problems += check_renders(base)

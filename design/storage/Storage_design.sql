@@ -54,7 +54,7 @@ CREATE TABLE `policy_versions`(
     PRIMARY KEY(`policy_version_id`)
 );
 CREATE TABLE `escrows`(
-    `escrow_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `escrow_id` CHAR(36) NOT NULL,
     `reference` TEXT NOT NULL,
     `buyer_id` CHAR(36) NOT NULL,
     `seller_id` CHAR(36) NOT NULL,
@@ -79,10 +79,15 @@ CREATE TABLE `escrows`(
     `terms_deliverable` TEXT NOT NULL,
     `terms_acceptance_criteria` TEXT NOT NULL,
     `terms_locked` BOOLEAN NOT NULL,
-    `terms_locked_at` TIMESTAMP NULL COMMENT 'Time the terms were locked; null before'
+    `terms_locked_at` TIMESTAMP NULL COMMENT 'Time the terms were locked; null before',
+    PRIMARY KEY(`escrow_id`)
 );
 ALTER TABLE
     `escrows` ADD UNIQUE `escrows_reference_unique`(`reference`);
+ALTER TABLE
+    `escrows` ADD UNIQUE `escrows_funding_provider_unique`(`funding_provider`);
+ALTER TABLE
+    `escrows` ADD UNIQUE `escrows_funding_source_ref_unique`(`funding_source_ref`);
 CREATE TABLE `deliveries`(
     `delivery_id` CHAR(36) NOT NULL,
     `escrow_id` CHAR(36) NOT NULL,
@@ -129,7 +134,6 @@ CREATE TABLE `dispute_evidences`(
     `evidence_ref` TEXT NULL COMMENT 'null when none',
     `revision` INT NOT NULL AUTO_INCREMENT,
     `submitted_at` TIMESTAMP NOT NULL,
-    `new_column` BIGINT NOT NULL,
     PRIMARY KEY(`evidence_id`)
 );
 CREATE TABLE `payment_attempts`(
@@ -142,11 +146,11 @@ CREATE TABLE `payment_attempts`(
     `counterparty_ref` TEXT NULL COMMENT 'null for a Gateway funding',
     `status` TEXT NOT NULL DEFAULT 'PENDING, UNKNOWN, SUCCEEDED or FAILED',
     `provider_ref` TEXT NULL COMMENT 'null before',
-    `confirmed_source_ref` TEXT NOT NULL,
+    `confirmed_source_ref` TEXT NULL,
     `retry_of_attempt_id` CHAR(36) NULL COMMENT 'Failed attempt this one retries; null for an original attempt.',
-    `retry_reason` TEXT NOT NULL,
+    `retry_reason` TEXT NULL,
     `initiated_by` CHAR(36) NULL COMMENT 'Account that triggered the attempt; null when the system did',
-    `last_provider_message_id` TEXT NOT NULL,
+    `last_provider_message_id` TEXT NULL,
     `discrepancy_flag` BOOLEAN NOT NULL,
     `failure_code` TEXT NULL COMMENT 'Provider\'s failure code for a FAILED attempt; null otherwise',
     `created_at` TIMESTAMP NOT NULL,
@@ -167,20 +171,20 @@ CREATE TABLE `audit_trails`(
     `target_type` TEXT NOT NULL,
     `target_id` TEXT NOT NULL,
     `escrow_id` CHAR(36) NULL,
-    `previsous_state` TEXT NULL,
+    `previous_state` TEXT NULL,
     `new_state` TEXT NULL,
     `reason` TEXT NULL,
     `correlation_id` TEXT NOT NULL,
     `details` TEXT NOT NULL
 );
 ALTER TABLE
-    `audit_trails` ADD UNIQUE `audit_trails_escrow_id_unique`(`escrow_id`);
-ALTER TABLE
     `payment_attempts` ADD CONSTRAINT `payment_attempts_escrow_id_foreign` FOREIGN KEY(`escrow_id`) REFERENCES `escrows`(`escrow_id`);
 ALTER TABLE
     `escrows` ADD CONSTRAINT `escrows_merchant_client_id_foreign` FOREIGN KEY(`merchant_client_id`) REFERENCES `merchant_clients`(`merchant_client_id`);
 ALTER TABLE
     `escrows` ADD CONSTRAINT `escrows_buyer_id_foreign` FOREIGN KEY(`buyer_id`) REFERENCES `accounts`(`account_id`);
+ALTER TABLE
+    `policy_versions` ADD CONSTRAINT `policy_versions_created_by_foreign` FOREIGN KEY(`created_by`) REFERENCES `accounts`(`account_id`);
 ALTER TABLE
     `sessions` ADD CONSTRAINT `sessions_account_id_foreign` FOREIGN KEY(`account_id`) REFERENCES `accounts`(`account_id`);
 ALTER TABLE

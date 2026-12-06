@@ -1,6 +1,6 @@
 {
-  "analysis_physical_pages": 98,
-  "full_report_physical_pages": 213,
+  "analysis_physical_pages": 99,
+  "full_report_physical_pages": 221,
   "original_physical_pages": 11,
   "original_pages_render_comparison": [
     {
@@ -48,7 +48,7 @@
       "render_pixels_unchanged": true
     }
   ],
-  "design_physical_pages": 104,
+  "design_physical_pages": 111,
   "expected_total_page_relation": true,
   "figure_labels": 86,
   "expected_figures": 86,
@@ -56,24 +56,24 @@
   "shared_sequence_source": true,
   "visual_review": {
     "EPS_Report": {
-      "b3_physical_page": 79,
+      "b3_physical_page": 80,
       "b3_diagram_body_min_font_pt": 9.103,
       "native_14px_body_glyph_count": 656,
-      "accepted_proof_glyph_counts_match": true,
+      "accepted_proof_body_and_header_counts_match": true,
       "b3_outside_page_chars": 0
     },
     "EPS_Analysis": {
-      "b3_physical_page": 68,
+      "b3_physical_page": 69,
       "b3_diagram_body_min_font_pt": 9.103,
       "native_14px_body_glyph_count": 656,
-      "accepted_proof_glyph_counts_match": true,
+      "accepted_proof_body_and_header_counts_match": true,
       "b3_outside_page_chars": 0
     },
     "EPS_Sequence_Diagrams": {
       "b3_physical_page": 28,
       "b3_diagram_body_min_font_pt": 9.103,
       "native_14px_body_glyph_count": 656,
-      "accepted_proof_glyph_counts_match": true,
+      "accepted_proof_body_and_header_counts_match": true,
       "b3_outside_page_chars": 0
     }
   },
@@ -88,16 +88,16 @@
       "invalid_targets": []
     },
     "EPS_Report.pdf": {
-      "internal_link_count": 69,
+      "internal_link_count": 78,
       "invalid_targets": []
     }
   },
   "pdf_hashes": {
-    "EPS_Report.pdf": "6701028810b15f8d360a07192d930a5c28bb95219f18c49440c6911d14076f67",
-    "EPS_Analysis.pdf": "5403ed3d0e9ad854d434d71995d6273192282ee58d2e3287c79bbc0805218e9f",
-    "EPS_Sequence_Diagrams.pdf": "e7b1b179877a0bf33a0284d637984e1be2bac353f3d79f182d845544a32b69fc"
+    "EPS_Report.pdf": "8728092fd669a61b75f6ada2c022b6039a15bd1342495c59bc7cf50a9532483e",
+    "EPS_Analysis.pdf": "277ef6c2b20519a0dc50c7d5809133bcc80970429e2753024e8bffda9c63817f",
+    "EPS_Sequence_Diagrams.pdf": "f53d804cf2d7415ab4c877c2b009db542cd4c66c8902c2e0d64bdda32f5a11d5"
   },
-  "source_pdf_sha256": "1cf077ae8e1794a04857f9e48fe70f965f5d57c56b2384854cf8e112d74b7435",
+  "source_pdf_sha256": "156e884c7d7e803766bf135ca22ee137708d0aa08315b7eeef137e9151999ef6",
   "sequence_figure_labels": {
     "fig:sequence-u1": "3.30",
     "fig:sequence-u1-enrollment": "3.31",

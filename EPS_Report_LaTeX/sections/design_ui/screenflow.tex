@@ -1,7 +1,7 @@
 % Source: screenflow, screenflow/screen_inventory.md and committed diagram exports.
 \subsection{Screen Flow}
 
-The screen flow identifies the entry points and transitions for public access, the shared Buyer and Seller workspace, and the Administrator console. The simulated Bank or Gateway page is identified as SC-15. The Merchant Boundary is API-only. The screen identifiers below refer to the screen flow diagrams.
+Figure~\ref{fig:ui-flow-overview} shows public access, the shared Buyer and Seller workspace, and the separate Administrator console. Table~\ref{tab:ui-flow-inventory} uses the diagram identifiers for both screens and intermediate steps. These identifiers complement the interface prototypes in Section~4.4.1. The Bank and Gateway mocks process funding externally and return results through the Payment Boundary. The Merchant Boundary is API-only.
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -18,17 +18,16 @@ The screen flow identifies the entry points and transitions for public access, t
 \bottomrule
 \endlastfoot
 SC-01 & Login & U2 & Start; SC-05; logout & SC-02 \\
-SC-02 & MFA Challenge & U2 & SC-01 & SC-10 or SC-30 \\
+SC-02 & MFA Challenge & U2 & SC-01 & SC-10 or SC-31 \\
 SC-03 & Register & U1 & SC-01 link & SC-04 \\
 SC-04 & MFA Enrollment & U1 & SC-03 & SC-05 \\
 SC-05 & Registration Success & U1 & SC-04 & SC-01 \\
 SC-10 & My Escrows & U4 & SC-02; navigation & SC-11, SC-12 \\
 SC-11 & Create Escrow & B1 & SC-10 & SC-12 \\
-SC-12 & Escrow Detail & U4 hub for B2, B3, B4, S1, S2, U5, U7 & SC-10; notifications; provider return & SC-13 to SC-25 \\
+SC-12 & Escrow Detail & U4 hub for B2, B3, B4, S1, S2, U5, U7 & SC-10; notifications; status updates & SC-13, SC-14, SC-16 to SC-25 \\
 SC-13 & Review Proposed Terms & S1 & SC-12 & SC-12 \\
-SC-14 & Fund Escrow & B3 & SC-12 & SC-15, or SC-12 if blocked \\
-SC-15 & Mock Provider Page & B3, P1 & SC-14 & SC-16 \\
-SC-16 & Funding Status & B3, U4, P1 & SC-15 return; SC-12 & SC-12 \\
+SC-14 & Fund Escrow & B3 & SC-12 & SC-16 in the same view \\
+SC-16 & Funding Status & B3, U4, P1 & SC-14; P1 status update & SC-12 \\
 SC-17 & Record Delivery or Completion & S2 & SC-12 & SC-12 \\
 SC-18 & Review and Confirm Acceptance & B4 & SC-12 & SC-19 \\
 SC-19 & Payment Status & U4, P2, P3 & SC-18, SC-22, SC-32; SC-12 & SC-12 \\
@@ -38,19 +37,29 @@ SC-22 & Refund Proposal Response & U8 & SC-12; notification & SC-12, SC-19 \\
 SC-23 & Open Dispute & U5 & SC-12 & SC-24 \\
 SC-24 & Dispute Room & U5, U6 & SC-23; SC-12 & SC-25, SC-12 \\
 SC-25 & Submit Evidence & U6 & SC-24 & SC-24 \\
-SC-30 & Admin Dashboard & A3 & SC-02 & SC-31, SC-33, SC-34, SC-35 \\
-SC-31 & Dispute Queue & A1 & SC-30 & SC-32 \\
+SC-30 & Admin Dashboard & A3 & Admin sidebar & SC-35; Admin sidebar \\
+SC-31 & Dispute Queue & A1 & SC-02 after Admin MFA; sidebar & SC-32; Admin sidebar \\
 SC-32 & Dispute Review and Decision & A1 & SC-31 & SC-19 \\
-SC-33 & Policy Configuration & A2 & SC-30 & SC-30 \\
-SC-34 & Audit Trail & A4 & SC-30 & SC-30 \\
-SC-35 & Reconciliation Queue & A5 & SC-30; SC-32 & SC-36 \\
+SC-33 & Policy Configuration & A2 & Admin sidebar & Admin sidebar \\
+SC-34 & Audit Trail & A4 & Admin sidebar & Admin sidebar \\
+SC-35 & Reconciliation Queue & A5 & Admin sidebar; SC-30; SC-32 & SC-36 \\
 SC-36 & Attempt Detail and Retry & A5 & SC-35 & SC-35, SC-19 \\
 \end{longtable}}
+
+\paragraph{Navigation and outcomes}
+\begin{itemize}
+  \item \textbf{Account access (Figure~\ref{fig:ui-flow-access}).} Registration reaches SC-05 after successful MFA enrollment and continues to a separate login at SC-01. Invalid credentials produce a generic error, and an expired or invalid MFA challenge prevents session creation. Logout clears local access and returns to SC-01. If server confirmation is unavailable, the interface shows revocation as pending and retries revoking the original session when the connection returns.
+  \item \textbf{Escrow workspace (Figure~\ref{fig:ui-flow-escrow-journey}).} SC-12 presents actions according to the participant's role, the current escrow state, and any pending proposal or open dispute. EPS rechecks eligibility when an action is submitted. Seller acceptance enables funding. The Buyer can cancel an unfunded escrow while no funding attempt remains unresolved. In \texttt{DELIVERED}, Buyer acceptance reserves release when eligible and opens SC-19 with the attempt reference. Only verified P2 settlement sets \texttt{RELEASED}.
+  \item \textbf{Funding (Figure~\ref{fig:ui-flow-funding}).} The Buyer selects a mock provider and submits the full VND amount in SC-14. EPS saves the attempt and shows SC-16 in the same funding view while the provider processes the request through the Payment Boundary. SC-16 shows the original attempt reference while confirmation is pending or unknown. Cancellation and duplicate funding remain blocked during that period. A verified P1 receipt advances to \texttt{HELD}. Verified failure without receipt restores \texttt{AWAITING\_FUNDING} and allows the Buyer to fund again or cancel.
+  \item \textbf{Refund and dispute (Figure~\ref{fig:ui-flow-refund-dispute}).} The proposer can withdraw from SC-12, and the counterparty responds at SC-22. Withdrawal or rejection restores otherwise eligible actions and preserves saved delivery. Acceptance opens SC-19 with \texttt{REFUND\_PENDING}. Opening a dispute invalidates a pending proposal. Parties add evidence from SC-24 while the dispute is open.
+  \item \textbf{Administrator console (Figure~\ref{fig:ui-flow-admin}).} Admin MFA opens Disputes (SC-31), the entry point to the interface in Section~4.4.1.13. The sidebar links to analytics, policy, audit and reconciliation. In SC-32, the Admin reviews the latest evidence and supplies a rationale. A changed evidence revision requires another review. A saved decision reserves one payout and shows its progress in SC-19. The policy view publishes settings for future escrows, and the audit view presents masked, read-only events.
+  \item \textbf{Reconciliation (Figure~\ref{fig:ui-flow-reconciliation}).} SC-36 queries the original provider attempt. Pending or unknown results keep the status unresolved. A retry is available only for a verified failed payout with no funds moved. It creates a linked attempt with the same amount, beneficiary, and direction, and shows the new reference in SC-19.
+\end{itemize}
 
 \epsfirstfigure{diagrams/design/screenflow/SF_00_Overview.png}{Overview of interface areas and entry points}{fig:ui-flow-overview}
 \epsfigure{diagrams/design/screenflow/SF_01_Access.png}{Registration, two-step login, and logout}{fig:ui-flow-access}
 \epsfigure{diagrams/design/screenflow/SF_02_Escrow_Journey.png}{Buyer and Seller escrow journey}{fig:ui-flow-escrow-journey}
-\epsfigure{diagrams/design/screenflow/SF_03_Funding.png}{Funding through a mock provider and P1 outcomes}{fig:ui-flow-funding}
+\epsfigure{diagrams/design/screenflow/SF_03_Funding.png}{In-place funding and P1 provider outcomes}{fig:ui-flow-funding}
 \epsfigure{diagrams/design/screenflow/SF_04_Refund_Dispute.png}{Refund proposal and dispute navigation}{fig:ui-flow-refund-dispute}
 \epsfigure{diagrams/design/screenflow/SF_05_Admin.png}{Administrator dashboard, dispute decision, policy, and audit}{fig:ui-flow-admin}
 \epsfigure{diagrams/design/screenflow/SF_06_Reconciliation.png}{Payment reconciliation and retry navigation}{fig:ui-flow-reconciliation}

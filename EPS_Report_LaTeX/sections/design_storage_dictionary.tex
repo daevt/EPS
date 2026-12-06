@@ -1,0 +1,185 @@
+% Field definitions from model-package at 03e4476fd650c7014979e4d873b609508dd30e44.
+% Foreign-key targets and enum values checked against storage-design at f09867d.
+% Nullability and cardinalities follow the EPS lifecycle and Model specification.
+\begingroup
+\fontsize{10}{12.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\newcommand{\epsstoragefk}[1]{FK to \texttt{#1}}
+\newcommand{\epsstoragefieldheader}{%
+  \textbf{No.} & \textbf{Field name} & \textbf{Data type} & \textbf{Nullable} & \textbf{Constraint} & \textbf{Description}\\\hline}
+\newenvironment{epsstoragefields}[1]{%
+  \begin{longtable}{|>{\centering\arraybackslash}p{0.055\linewidth}|>{\raggedright\arraybackslash}p{0.236\linewidth}|>{\raggedright\arraybackslash}p{0.13\linewidth}|>{\centering\arraybackslash}p{0.101\linewidth}|>{\raggedright\arraybackslash}p{0.133\linewidth}|>{\raggedright\arraybackslash}p{0.256\linewidth}|}
+  \caption{Fields in \texttt{#1}}\\\hline
+  \epsstoragefieldheader
+  \endfirsthead
+  \hline
+  \multicolumn{6}{|l|}{\texttt{#1} (continued)}\\\hline
+  \epsstoragefieldheader
+  \endhead
+  \endfoot\endlastfoot
+}{\end{longtable}}
+
+\begin{epsstoragefields}{accounts}
+1 & \texttt{account\_\allowbreak{}id} & uuid & No & Primary key & Unique identifier of the account. \\ \hline
+2 & \texttt{login\_\allowbreak{}identifier} & text & No & Unique & E-mail-like name used to log in, unique without regard to case. \\ \hline
+3 & \texttt{display\_\allowbreak{}name} & text & No &  & Name shown to the counterpart and the Admin. \\ \hline
+4 & \texttt{password\_\allowbreak{}hash} & text & No &  & Salted one-way hash of the password. \\ \hline
+5 & \texttt{role} & text (enum, CHECK) & No &  & Role of the account: ORDINARY or ADMIN. \\ \hline
+6 & \texttt{active} & boolean & No &  & Whether the account is activated and enabled. \\ \hline
+7 & \texttt{mfa\_\allowbreak{}enrolled} & boolean & No &  & True once the first one-time code has been verified. \\ \hline
+8 & \texttt{mfa\_\allowbreak{}secret} & text & No &  & Encrypted MFA (TOTP) secret. \\ \hline
+9 & \texttt{enrollment\_\allowbreak{}ref} & text & Yes &  & Reference of the pending MFA enrollment. \\ \hline
+10 & \texttt{enrollment\_\allowbreak{}expires\_\allowbreak{}at} & timestamptz & Yes &  & Expiry time of the pending MFA enrollment. \\ \hline
+11 & \texttt{failed\_\allowbreak{}login\_\allowbreak{}count} & integer & No &  & Consecutive failed logins since the last successful login. \\ \hline
+12 & \texttt{locked\_\allowbreak{}until} & timestamptz & Yes &  & End of the temporary lock after repeated failed logins. \\ \hline
+13 & \texttt{payout\_\allowbreak{}account\_\allowbreak{}ref} & text & No &  & Simulated bank account of the user, used for payouts and Bank funding. \\ \hline
+14 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the account was created. \\ \hline
+15 & \texttt{updated\_\allowbreak{}at} & timestamptz & No &  & Time the account was last changed. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{sessions}
+1 & \texttt{session\_\allowbreak{}id} & uuid & No & Primary key & Identifier of the session. \\ \hline
+2 & \texttt{account\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Account that owns the session. \\ \hline
+3 & \texttt{token\_\allowbreak{}hash} & text & No & Unique & Hash of the session token held by the client. \\ \hline
+4 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the login completed. \\ \hline
+5 & \texttt{expires\_\allowbreak{}at} & timestamptz & No &  & Time the session expires. \\ \hline
+6 & \texttt{revoked\_\allowbreak{}at} & timestamptz & Yes &  & Time the session was revoked by logout or forced revocation. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{merchant\_clients}
+1 & \texttt{merchant\_\allowbreak{}client\_\allowbreak{}id} & uuid & No & Primary key, Unique & Internal identifier of the Merchant client. \\ \hline
+2 & \texttt{client\_\allowbreak{}id} & text & No & Unique & Public identifier sent with each API request. \\ \hline
+3 & \texttt{secret\_\allowbreak{}hash} & text & No &  & Salted one-way hash of the client secret. \\ \hline
+4 & \texttt{name} & text & No &  & Display name of the Merchant / Marketplace. \\ \hline
+5 & \texttt{bound\_\allowbreak{}seller\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Seller account the client acts for. \\ \hline
+6 & \texttt{active} & boolean & No &  & Whether the client is enabled and may authenticate. \\ \hline
+7 & \texttt{failed\_\allowbreak{}auth\_\allowbreak{}count} & integer & No &  & Consecutive failed authentications since the last success. \\ \hline
+8 & \texttt{blocked\_\allowbreak{}until} & timestamptz & Yes &  & End of the temporary block after repeated failed authentications. \\ \hline
+9 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the client was provisioned. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{policy\_versions}
+1 & \texttt{policy\_\allowbreak{}version\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the policy version. \\ \hline
+2 & \texttt{version\_\allowbreak{}number} & integer & No & Unique & Sequential number of the version. \\ \hline
+3 & \texttt{goods\_\allowbreak{}evidence\_\allowbreak{}required} & boolean & No &  & Whether a GOODS delivery must include evidence. \\ \hline
+4 & \texttt{services\_\allowbreak{}evidence\_\allowbreak{}required} & boolean & No &  & Whether a SERVICES completion must include evidence. \\ \hline
+5 & \texttt{change\_\allowbreak{}reason} & text & No &  & Reason the Admin gave for publishing the version. \\ \hline
+6 & \texttt{created\_\allowbreak{}by} & uuid & Yes & \epsstoragefk{accounts} & Admin who published the version. Null for the initial version. \\ \hline
+7 & \texttt{published\_\allowbreak{}at} & timestamptz & No &  & Time the version was published. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{escrows}
+1 & \texttt{escrow\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the escrow. \\ \hline
+2 & \texttt{reference} & text & No & Unique & Human-readable reference shown to users and Merchant clients. \\ \hline
+3 & \texttt{buyer\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Buyer account of the escrow. \\ \hline
+4 & \texttt{seller\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Seller account of the escrow. \\ \hline
+5 & \texttt{merchant\_\allowbreak{}client\_\allowbreak{}id} & uuid & Yes & \epsstoragefk{merchant\_\allowbreak{}clients} & Merchant client that created the escrow through the API. Null for an escrow created by a human user. \\ \hline
+6 & \texttt{transaction\_\allowbreak{}type} & text (enum, CHECK) & No &  & Type of escrow, either GOODS or SERVICES. \\ \hline
+7 & \texttt{amount\_\allowbreak{}vnd} & bigint & No &  & Full escrow amount in VND. \\ \hline
+8 & \texttt{policy\_\allowbreak{}version\_\allowbreak{}id} & uuid & No & \epsstoragefk{policy\_\allowbreak{}versions} & Policy version in force when the escrow was created. \\ \hline
+9 & \texttt{goods\_\allowbreak{}evidence\_\allowbreak{}required} & boolean & No &  & GOODS evidence flag copied from the policy at creation. \\ \hline
+10 & \texttt{services\_\allowbreak{}evidence\_\allowbreak{}required} & boolean & No &  & SERVICES evidence flag copied from the policy at creation. \\ \hline
+11 & \texttt{seller\_\allowbreak{}destination\_\allowbreak{}ref} & text & No &  & Seller's payout account copied at creation; destination of the release. \\ \hline
+12 & \texttt{funding\_\allowbreak{}provider} & text (enum, CHECK) & Yes &  & BANK or GATEWAY once funding is confirmed. Refunds go back through this provider. \\ \hline
+13 & \texttt{funding\_\allowbreak{}source\_\allowbreak{}ref} & text & Yes &  & Provider-confirmed source of funds and destination of a refund. Null until funding is confirmed. \\ \hline
+14 & \texttt{status} & text (enum, CHECK) & No &  & Current escrow status from the lifecycle in Table~\ref{tab:design-escrow-transitions}. \\ \hline
+15 & \texttt{cancel\_\allowbreak{}reason} & text & Yes &  & Reason the escrow was cancelled. \\ \hline
+16 & \texttt{cancelled\_\allowbreak{}by} & text (enum, CHECK) & Yes &  & Party that cancelled the escrow, either BUYER or SELLER. \\ \hline
+17 & \texttt{version} & integer & No &  & Counter increased on each status change, used to detect concurrent updates. \\ \hline
+18 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the escrow was created. \\ \hline
+19 & \texttt{held\_\allowbreak{}at} & timestamptz & Yes &  & Time funding was confirmed and the money became held. \\ \hline
+20 & \texttt{delivered\_\allowbreak{}at} & timestamptz & Yes &  & Time the delivery was recorded. \\ \hline
+21 & \texttt{closed\_\allowbreak{}at} & timestamptz & Yes &  & Time the escrow reached a terminal status. \\ \hline
+22 & \texttt{updated\_\allowbreak{}at} & timestamptz & No &  & Time of the last change. \\ \hline
+23 & \texttt{terms\_\allowbreak{}deliverable} & text & No &  & Description of the goods or service to be delivered. \\ \hline
+24 & \texttt{terms\_\allowbreak{}acceptance\_\allowbreak{}criteria} & text & No &  & Criteria the Buyer applies when confirming acceptance. \\ \hline
+25 & \texttt{terms\_\allowbreak{}locked} & boolean & No &  & Whether the terms are locked after the Seller accepts. \\ \hline
+26 & \texttt{terms\_\allowbreak{}locked\_\allowbreak{}at} & timestamptz & Yes &  & Time the terms were locked. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{deliveries}
+1 & \texttt{delivery\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the delivery record. \\ \hline
+2 & \texttt{escrow\_\allowbreak{}id} & uuid & No & Unique, \epsstoragefk{escrows} & Escrow the delivery belongs to. \\ \hline
+3 & \texttt{recorded\_\allowbreak{}by} & uuid & No & \epsstoragefk{accounts} & Seller who recorded the delivery. \\ \hline
+4 & \texttt{completion\_\allowbreak{}note} & text & No &  & Seller's description of what was delivered or completed. \\ \hline
+5 & \texttt{evidence\_\allowbreak{}ref} & text & Yes &  & Reference to the attached evidence files (name, type, size, hash). \\ \hline
+6 & \texttt{recorded\_\allowbreak{}at} & timestamptz & No &  & Time the delivery was recorded. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{refund\_proposals}
+1 & \texttt{proposal\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the refund proposal. \\ \hline
+2 & \texttt{escrow\_\allowbreak{}id} & uuid & No & \epsstoragefk{escrows} & Escrow the proposal concerns. \\ \hline
+3 & \texttt{proposer\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Account that made the proposal. \\ \hline
+4 & \texttt{proposer\_\allowbreak{}role} & text (enum, CHECK) & No &  & Role of the proposer, either BUYER or SELLER. \\ \hline
+5 & \texttt{reason} & text & No &  & Reason given by the proposer. \\ \hline
+6 & \texttt{status} & text (enum, CHECK) & No &  & PENDING, WITHDRAWN, APPROVED, REJECTED, or INVALIDATED. \\ \hline
+7 & \texttt{responder\_\allowbreak{}id} & uuid & Yes & \epsstoragefk{accounts} & Counterpart who accepted or rejected the proposal. \\ \hline
+8 & \texttt{responded\_\allowbreak{}at} & timestamptz & Yes &  & Time the proposal was accepted, rejected, withdrawn or invalidated. \\ \hline
+9 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the proposal was made. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{disputes}
+1 & \texttt{dispute\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the dispute. \\ \hline
+2 & \texttt{escrow\_\allowbreak{}id} & uuid & No & Unique, \epsstoragefk{escrows} & Escrow under dispute. \\ \hline
+3 & \texttt{opened\_\allowbreak{}by} & uuid & No & \epsstoragefk{accounts} & Account that opened the dispute. \\ \hline
+4 & \texttt{opener\_\allowbreak{}role} & text (enum, CHECK) & No &  & Role of the account opening the dispute, either BUYER or SELLER. \\ \hline
+5 & \texttt{reason} & text & No &  & Reason given when the dispute was opened. \\ \hline
+6 & \texttt{status} & text (enum, CHECK) & No &  & OPEN or RESOLVED. \\ \hline
+7 & \texttt{latest\_\allowbreak{}revision} & integer & No &  & Revision number of the newest evidence. \\ \hline
+8 & \texttt{admin\_\allowbreak{}decision} & text (enum, CHECK) & Yes &  & RELEASE to the Seller or REFUND to the Buyer. \\ \hline
+9 & \texttt{decision\_\allowbreak{}reason} & text & Yes &  & Admin's rationale for the decision. \\ \hline
+10 & \texttt{decided\_\allowbreak{}by} & uuid & Yes & \epsstoragefk{accounts} & Admin who made the decision. \\ \hline
+11 & \texttt{reviewed\_\allowbreak{}revision} & integer & Yes &  & Evidence revision the Admin had reviewed when deciding. \\ \hline
+12 & \texttt{opened\_\allowbreak{}at} & timestamptz & No &  & Time the dispute was opened. \\ \hline
+13 & \texttt{resolved\_\allowbreak{}at} & timestamptz & Yes &  & Time the dispute was resolved. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{dispute\_evidences}
+1 & \texttt{evidence\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the evidence. \\ \hline
+2 & \texttt{dispute\_\allowbreak{}id} & uuid & No & \epsstoragefk{disputes} & Dispute the evidence belongs to. \\ \hline
+3 & \texttt{author\_\allowbreak{}id} & uuid & No & \epsstoragefk{accounts} & Account that submitted the evidence. \\ \hline
+4 & \texttt{author\_\allowbreak{}role} & text (enum, CHECK) & No &  & Role of the evidence author, either BUYER or SELLER. \\ \hline
+5 & \texttt{statement} & text & No &  & Explanation written by the author. \\ \hline
+6 & \texttt{evidence\_\allowbreak{}ref} & text & Yes &  & Reference to the attached files (name, type, size, hash). \\ \hline
+7 & \texttt{revision} & integer & No &  & Revision number of this evidence within the dispute. \\ \hline
+8 & \texttt{submitted\_\allowbreak{}at} & timestamptz & No &  & Time the evidence was submitted. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{payment\_attempts}
+1 & \texttt{attempt\_\allowbreak{}id} & uuid & No & Primary key, Unique & Identifier of the payment attempt. \\ \hline
+2 & \texttt{reference} & text & No & Unique & EPS reference sent to the provider and shown to users as the query reference. \\ \hline
+3 & \texttt{escrow\_\allowbreak{}id} & uuid & No & \epsstoragefk{escrows} & Escrow the attempt belongs to. \\ \hline
+4 & \texttt{direction} & text (enum, CHECK) & No &  & FUND, RELEASE, or REFUND. \\ \hline
+5 & \texttt{provider} & text (enum, CHECK) & No &  & BANK or GATEWAY, representing the two simulated providers. \\ \hline
+6 & \texttt{amount\_\allowbreak{}vnd} & bigint & No &  & Amount of the attempt in VND. \\ \hline
+7 & \texttt{counterparty\_\allowbreak{}ref} & text & Yes &  & Destination of a release or refund, or the Buyer's debit account for a Bank funding. \\ \hline
+8 & \texttt{status} & text (enum, CHECK) & No &  & PENDING, UNKNOWN, SUCCEEDED, or FAILED. \\ \hline
+9 & \texttt{provider\_\allowbreak{}ref} & text & Yes &  & Reference returned by the provider when it accepts the instruction. \\ \hline
+10 & \texttt{confirmed\_\allowbreak{}source\_\allowbreak{}ref} & text & Yes &  & Source of funds confirmed by the provider. Set only for a successful funding attempt. \\ \hline
+11 & \texttt{retry\_\allowbreak{}of\_\allowbreak{}attempt\_\allowbreak{}id} & uuid & Yes & Unique, \epsstoragefk{payment\_\allowbreak{}attempts} & Failed attempt that this attempt retries. \\ \hline
+12 & \texttt{retry\_\allowbreak{}reason} & text & Yes &  & Admin's reason for the retry. Null for an original attempt. \\ \hline
+13 & \texttt{initiated\_\allowbreak{}by} & uuid & Yes & \epsstoragefk{accounts} & Account that triggered the attempt. \\ \hline
+14 & \texttt{last\_\allowbreak{}provider\_\allowbreak{}message\_\allowbreak{}id} & text & Yes &  & Identifier of the last applied provider message. Null before the first message is applied. \\ \hline
+15 & \texttt{discrepancy\_\allowbreak{}flag} & boolean & No &  & Whether a provider result did not match the attempt; shown for reconciliation (A5). \\ \hline
+16 & \texttt{failure\_\allowbreak{}code} & text & Yes &  & Provider's failure code for a failed attempt. \\ \hline
+17 & \texttt{created\_\allowbreak{}at} & timestamptz & No &  & Time the attempt was recorded. \\ \hline
+18 & \texttt{dispatched\_\allowbreak{}at} & timestamptz & Yes &  & Time the instruction was sent to the provider. \\ \hline
+19 & \texttt{finalized\_\allowbreak{}at} & timestamptz & Yes &  & Time the final result was recorded. \\ \hline
+\end{epsstoragefields}
+
+\begin{epsstoragefields}{audit\_trails}
+1 & \texttt{event\_\allowbreak{}id} & bigint & No & Primary key & Sequence number giving the chronological order of events. \\ \hline
+2 & \texttt{occurred\_\allowbreak{}at} & timestamptz & No &  & Time the event occurred. \\ \hline
+3 & \texttt{actor\_\allowbreak{}type} & text (enum, CHECK) & No &  & GUEST, ORDINARY, ADMIN, MERCHANT\_\allowbreak{}CLIENT, PROVIDER, or SYSTEM. \\ \hline
+4 & \texttt{actor\_\allowbreak{}id} & text & Yes &  & Identifier of the actor. \\ \hline
+5 & \texttt{action} & text & No &  & Event type, e.g. ESCROW\_CREATED or LOGIN\_FAILED. \\ \hline
+6 & \texttt{target\_\allowbreak{}type} & text & No &  & Kind of object affected, e.g. escrow or session. \\ \hline
+7 & \texttt{target\_\allowbreak{}id} & text & No &  & Identifier of the affected object. \\ \hline
+8 & \texttt{escrow\_\allowbreak{}id} & uuid & Yes & \epsstoragefk{escrows} & Escrow the event relates to. Null for events such as login. \\ \hline
+9 & \texttt{previous\_\allowbreak{}state} & text & Yes &  & State before the change. \\ \hline
+10 & \texttt{new\_\allowbreak{}state} & text & Yes &  & State after the change. \\ \hline
+11 & \texttt{reason} & text & Yes &  & Reason given by the actor or the rule that applied. \\ \hline
+12 & \texttt{correlation\_\allowbreak{}id} & text & No &  & Operation or attempt reference that links related events. \\ \hline
+13 & \texttt{details} & text & No &  & Sanitized extra data about the event, without secrets. \\ \hline
+\end{epsstoragefields}
+\endgroup

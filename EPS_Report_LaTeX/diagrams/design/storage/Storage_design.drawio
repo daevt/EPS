@@ -29,7 +29,7 @@
         <mxCell id="sessions-expires_at-name" value="expires_at" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=left;fontSize=16;connectable=0;" vertex="1" parent="sessions">
           <mxGeometry x="40" y="75" width="125" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="sessions-expires_at-type" value="timestamp" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="sessions">
+        <mxCell id="sessions-expires_at-type" value="timestamptz" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="sessions">
           <mxGeometry x="168" y="75" width="75" height="22" as="geometry" />
         </mxCell>
         <mxCell id="accounts" value="accounts" style="swimlane;horizontal=1;startSize=31;collapsible=0;container=1;recursiveResize=0;rounded=0;swimlaneLine=1;separatorColor=none;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#F5F5F5;swimlaneFillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.2;fontStyle=1;fontSize=19;html=1;fontFamily=Arial;fontColor=#243447;" vertex="1" parent="1">
@@ -104,7 +104,7 @@
         <mxCell id="policy_versions-published_at-name" value="published_at" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=left;fontSize=16;connectable=0;" vertex="1" parent="policy_versions">
           <mxGeometry x="40" y="75" width="125" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="policy_versions-published_at-type" value="timestamp" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="policy_versions">
+        <mxCell id="policy_versions-published_at-type" value="timestamptz" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="policy_versions">
           <mxGeometry x="168" y="75" width="75" height="22" as="geometry" />
         </mxCell>
         <mxCell id="escrows" value="escrows" style="swimlane;horizontal=1;startSize=31;collapsible=0;container=1;recursiveResize=0;rounded=0;swimlaneLine=1;separatorColor=none;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#DAE8FC;swimlaneFillColor=#FFFFFF;strokeColor=#6C8EBF;strokeWidth=1.6;fontStyle=1;fontSize=19;html=1;fontFamily=Arial;fontColor=#243447;" vertex="1" parent="1">
@@ -287,7 +287,7 @@
         <mxCell id="audit_trails-occurred_at-name" value="occurred_at" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=left;fontSize=16;connectable=0;" vertex="1" parent="audit_trails">
           <mxGeometry x="40" y="75" width="125" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="audit_trails-occurred_at-type" value="timestamp" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="audit_trails">
+        <mxCell id="audit_trails-occurred_at-type" value="timestamptz" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=right;fontSize=15;connectable=0;" vertex="1" parent="audit_trails">
           <mxGeometry x="168" y="75" width="75" height="22" as="geometry" />
         </mxCell>
         <mxCell id="audit_trails-action-name" value="action" style="text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;overflow=hidden;verticalAlign=middle;fontFamily=Arial;fontColor=#243447;spacing=0;align=left;fontSize=16;connectable=0;" vertex="1" parent="audit_trails">

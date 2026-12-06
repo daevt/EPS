@@ -6,8 +6,8 @@ Previous checkpoints, superseded trials, temporary review files and the earlier 
 
 ## Deliverables
 
-- [Full report](EPS_Report_LaTeX/EPS_Report.pdf) includes Introduction, Planning, Analysis, and Design (213 pages).
-- [Analysis report](EPS_Report_LaTeX/EPS_Analysis.pdf): 98 pages.
+- [Full report](EPS_Report_LaTeX/EPS_Report.pdf) includes Introduction, Planning, Analysis, and Design (221 pages).
+- [Analysis report](EPS_Report_LaTeX/EPS_Analysis.pdf): 99 pages.
 - [Sequence diagrams](EPS_Report_LaTeX/EPS_Sequence_Diagrams.pdf): 57 diagram views across 24 logical sequences.
 - [Diagram gallery](EPS_Diagrams_Gallery.html): 86 editable views with PNG, SVG and vector PDF exports.
 - [All diagrams as editable draw.io pages](EPS_Analysis_Diagrams.drawio): 86 pages. [Sequence-only board](EPS_Sequence_Diagrams.drawio): 57 pages.
@@ -26,4 +26,4 @@ With Python, pypdf and TeX Live installed, run `python EPS_Report_LaTeX/build_pd
 
 ## Verified artifact checks
 
-The Analysis chapter contains 86 figures, retain all 22 eight-field use cases and four NFR groups, and have no unresolved LaTeX references, overfull boxes, missing glyphs or blank Analysis pages. The approved 11-page EPS prefix renders pixel-identically in the full report. The accepted B3 sequence page uses the fixed 510 × 700 bp placement; measured diagram business text minimum is 9.103 pt in each report. The active source and exports are current for all 86 native views. These are artifact checks, not EPS application tests.
+The Analysis chapter contains 86 figures, retain all 22 eight-field use cases and four NFR groups, and have no unresolved LaTeX references, overfull boxes, missing glyphs or blank Analysis pages. The approved 11-page EPS prefix renders pixel-identically in the full report. The accepted B3 sequence page uses the fixed 510 × 700 bp placement; measured diagram business text minimum is 9.103 pt in each report. The active source and exports are current for all 86 native views. Chapter 4 includes a data dictionary for 11 PostgreSQL tables. These are artifact checks, not EPS application tests.

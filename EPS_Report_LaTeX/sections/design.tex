@@ -26,10 +26,11 @@ External systems & Outside the EPS boundary & Partner Bank (mock), Payment Gatew
 \subsubsection*{Dependency rules}
 \begin{itemize}
 \item Boundary calls Control only and never touches Entity.
-\item Control checks the session, MFA and role before reading or writing Entity, and reaches Partner Bank and Payment Gateway through Payment Boundary.
-\item Entity changes state atomically, one transition per decision, and every change is recorded in the Audit Trail.
-\item Merchant clients authenticate through ClientAccess, separately from human login and MFA.
-\item Escrow Control and Dispute Control authorize payouts, but only Payment Control instructs a provider, so money movement happens in one place.
+\item For a protected human request, Boundary calls \texttt{AccessControl.\allowbreak{}authorizeRequest} to validate the session, MFA and role, then passes the resulting \texttt{AuthContext} to the target control.
+\item The target control checks participant and operation permissions. Only \texttt{EscrowControl.\allowbreak{}applyTransition} changes an escrow's lifecycle state.
+\item Controls append audit records directly to \texttt{AuditTrail} in the same transaction as the change. \texttt{AuditControl} serves filtered and masked read-only queries.
+\item \texttt{Merchant\allowbreak{}Boundary} calls \texttt{ClientAccess} to authenticate the client and verify its Seller binding and scope.
+\item Escrow Control and Dispute Control authorize payouts. Payment Control sends provider instructions and queries through Payment Boundary.
 \end{itemize}
 
 \subsection{Detailed Package Diagram}
@@ -103,8 +104,8 @@ PaymentBoundary & Partner Bank mock, Payment Gateway mock & P1--P3 callbacks and
 AccountControl & U1 & Validate registration, create only ordinary accounts, run MFA enrollment & Account, AuditTrail \\\hline
 AccessControl & U2, U3 & Verify credentials and MFA, create and revoke sessions & Account, Session, AuditTrail \\\hline
 ClientAccess & B1.API, U4.API & Authenticate the Merchant client, enforce Seller binding and client scope & MerchantClient, Escrow \\\hline
-EscrowControl & U4, U5, U7, U8, B1--B4, S1, S2 & Lifecycle transitions with state guards; repeated requests return the recorded result; hands payouts to PaymentControl & Escrow, Terms, PolicyVersion, Delivery, RefundProposal, Dispute, AuditTrail \\\hline
-DisputeControl & U6, A1 & Evidence intake, review of the latest evidence revision and the Admin's final decision & Dispute, Evidence, Escrow, AuditTrail \\\hline
+EscrowControl & U4, U5, U7, U8, B1--B4, S1, S2 & Lifecycle transitions with state guards; repeated requests return the recorded result; hands payouts to PaymentControl & Escrow, Terms, PolicyVersion, Delivery, RefundProposal, Dispute, Evidence, PaymentAttempt, AuditTrail \\\hline
+DisputeControl & U6, A1 & Evidence intake, review of the latest evidence revision and the Admin's final decision & Dispute, Evidence, Escrow, Terms, AuditTrail \\\hline
 PaymentControl & P1--P3, A5 & Confirm funding, instruct release and refund, match provider results, reconcile and retry confirmed failures & PaymentAttempt, Escrow, AuditTrail \\\hline
 PolicyControl & A2 & Publish new policy versions for future escrows only & PolicyVersion, AuditTrail \\\hline
 AnalyticsControl & A3 & Validate filters and aggregate recorded states & AnalyticsView, Escrow \\\hline
@@ -235,6 +236,8 @@ Modeling, design, tracking & StarUML or Enterprise Architect; Figma; Jira \\\hli
 \end{longtable}}
 
 \subsection{Traceability to the analysis models}
+
+Some sequence views show provider calls or state updates as a single message. In the detailed design, funding, settlement and reconciliation pass through \texttt{PaymentControl} and \texttt{PaymentBoundary}. Dispute resolution calls \texttt{EscrowControl.\allowbreak{}applyTransition} to reserve the payout and update the escrow state.
 
 {\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.58\linewidth}|}

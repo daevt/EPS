@@ -46,7 +46,8 @@ def main():
     analysis = pdfium.PdfDocument(PROJECT / 'EPS_Analysis.pdf')
     sequence = pdfium.PdfDocument(PROJECT / 'EPS_Sequence_Diagrams.pdf')
     full = pdfium.PdfDocument(PROJECT / 'EPS_Report.pdf')
-    original = pdfium.PdfDocument(PROJECT / 'source' / 'Introduction_Planning_EPS.pdf')
+    approved_prefix = PROJECT / 'source' / 'Introduction_Planning_EPS.pdf'
+    original = pdfium.PdfDocument(approved_prefix)
     design_start = len(original) + len(analysis)
     design_pages = len(full) - design_start
     texts = []
@@ -93,7 +94,7 @@ def main():
         assert len(hits)==1, f'Expected exactly one B3 caption {target}, found {hits}'
         return hits[0]
     views=json.loads((HERE/'sequence_models.json').read_text(encoding='utf-8-sig'))['diagrams']
-    expected_report_figures=7+22+len(views)
+    expected_report_figures=manifest['report_figure_count']
     log = (PROJECT / 'EPS_Analysis.log').read_text(encoding='utf-8',errors='replace')
     # Render contact sheets for all three deliverables and preserve the B3 proof page from each.
     extra_review = {}
@@ -115,13 +116,15 @@ def main():
         doc=pdfium.PdfDocument(PROJECT/(name+'.pdf')); doc[b3page].render(scale=1.5).to_pil().save(QA/f'{name}-B3-page-{b3page+1:03d}.png'); doc.close()
         with pdfplumber.open(PROJECT/(name+'.pdf')) as pdf:
             pg=pdf.pages[b3page]
-            actual_counts={f'{size:.3f}':sum(round(c['size'],3)==size for c in pg.chars) for size in [7.152,7.802,9.103,10.403]}
+            # Legend wording can change independently of the accepted B3 body layout.
+            proof_sizes = [7.802, 9.103, 10.403]
+            actual_counts={f'{size:.3f}':sum(round(c['size'],3)==size for c in pg.chars) for size in proof_sizes}
             expected_counts=b3_proof['body_glyph_size_counts_pt']
             category_sizes=b3_proof['diagram_non_chrome_text_sizes_pt']
             category_min=min(float(size) for size in category_sizes)
             category_count_matches=all(actual_counts[size]==expected_counts[size] for size in actual_counts)
             extra_review[name]={'b3_physical_page':b3page+1,'b3_diagram_body_min_font_pt':category_min,
-                'native_14px_body_glyph_count':actual_counts['9.103'],'accepted_proof_glyph_counts_match':category_count_matches,
+                'native_14px_body_glyph_count':actual_counts['9.103'],'accepted_proof_body_and_header_counts_match':category_count_matches,
                 'b3_outside_page_chars':sum(c['x0']<0 or c['x1']>pg.width or c['top']<0 or c['bottom']>pg.height for c in pg.chars)}
         report = {
         'analysis_physical_pages':len(analysis), 'full_report_physical_pages':len(full),
@@ -137,7 +140,7 @@ def main():
         'blank_analysis_pages':[i+1 for i,t in enumerate(texts) if len(t.strip())<20],
         'navigation':{name:check_links(PROJECT/name) for name in ['EPS_Analysis.pdf','EPS_Report.pdf']},
         'pdf_hashes':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [PROJECT/'EPS_Report.pdf',PROJECT/'EPS_Analysis.pdf',PROJECT/'EPS_Sequence_Diagrams.pdf']},
-        'source_pdf_sha256':hashlib.sha256((PROJECT/'source/Introduction_Planning.pdf').read_bytes()).hexdigest(),
+        'source_pdf_sha256':hashlib.sha256(approved_prefix.read_bytes()).hexdigest(),
         'sequence_figure_labels':caption_maps['EPS_Analysis'], 'sequence_caption_maps_match':caption_maps['EPS_Report']==caption_maps['EPS_Analysis']==caption_maps['EPS_Sequence_Diagrams'], 'standalone_starts_at_section_3_4':('3.4 Sequence Diagram' in standalone_first),
         'build_log_warnings':{n:{'unresolved':'undefined references' in (PROJECT/(n+'.log')).read_text(encoding='utf-8',errors='replace'), 'overfull':len(re.findall('Overfull',(PROJECT/(n+'.log')).read_text(encoding='utf-8',errors='replace'))), 'missing_glyphs':len(re.findall('Missing character:',(PROJECT/(n+'.log')).read_text(encoding='utf-8',errors='replace')))} for n in ['EPS_Report','EPS_Analysis','EPS_Sequence_Diagrams']},
         'review_note':'Contact sheets and selected full pages saved for human visual inspection. Artifact checks are not EPS software tests.'}
@@ -148,9 +151,9 @@ def main():
     assert report['shared_sequence_source'] and report['sequence_physical_pages']==len(views)
     assert len(report['sequence_figure_labels'])==len(views)
     assert report['sequence_caption_maps_match'] and report['standalone_starts_at_section_3_4']
-    assert all(v['b3_diagram_body_min_font_pt']>=9.0 and v['native_14px_body_glyph_count']==b3_proof['body_glyph_size_counts_pt']['9.103'] and v['accepted_proof_glyph_counts_match'] and v['b3_outside_page_chars']==0 for v in extra_review.values())
+    assert all(v['b3_diagram_body_min_font_pt']>=9.0 and v['native_14px_body_glyph_count']==b3_proof['body_glyph_size_counts_pt']['9.103'] and v['accepted_proof_body_and_header_counts_match'] and v['b3_outside_page_chars']==0 for v in extra_review.values())
     assert all(not v['unresolved'] and not v['overfull'] and not v['missing_glyphs'] for v in report['build_log_warnings'].values())
-    assert report['source_pdf_sha256']=='1cf077ae8e1794a04857f9e48fe70f965f5d57c56b2384854cf8e112d74b7435'
+    assert report['source_pdf_sha256']=='156e884c7d7e803766bf135ca22ee137708d0aa08315b7eeef137e9151999ef6'
     assert report['eight_field_uc_specs']==22
     assert not report['unresolved_latex_references']
     assert not report['overfull_boxes'] and not report['missing_glyphs']

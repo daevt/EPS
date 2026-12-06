@@ -1,5 +1,5 @@
 {
-  "report_figure_count": 85,
+  "report_figure_count": 86,
   "use_case_count": 22,
   "fields_per_use_case": 8,
   "sections": [
@@ -17,6 +17,7 @@
   "source_chapters_unchanged": true,
   "report_style": "Sample outline with concise Analysis wording",
   "figures": [
+    "diagrams/overview/UC_General.pdf",
     "diagrams/overview/UC_Account.pdf",
     "diagrams/overview/UC_SharedParty.pdf",
     "diagrams/overview/UC_Buyer.pdf",

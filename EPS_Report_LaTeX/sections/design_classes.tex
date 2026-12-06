@@ -98,7 +98,7 @@ Proposal\allowbreak{}Status & PENDING, WITHDRAWN, APPROVED, REJECTED, INVALIDATE
 Dispute\allowbreak{}Status & OPEN, RESOLVED & State of a dispute. & Dispute.\allowbreak{}status \\ \hline
 Transaction\allowbreak{}Type & GOODS, SERVICES & What the escrow pays for; selects the evidence flag of the policy. & Escrow.\allowbreak{}transaction\allowbreak{}Type, Analytics\allowbreak{}View.\allowbreak{}transaction\allowbreak{}Type \\ \hline
 Payment\allowbreak{}Direction & FUND, RELEASE, REFUND & Direction of money in one attempt. Same values as Provider\allowbreak{}Result.\allowbreak{}operation in Section 4.2.3. & Payment\allowbreak{}Attempt.\allowbreak{}direction \\ \hline
-Payment\allowbreak{}Provider & BANK, GATEWAY & The provider mock used. Same values as Funding\allowbreak{}Method in Section 4.2.3. & Escrow.\allowbreak{}funding\allowbreak{}Provider, Payment\allowbreak{}Attempt.\allowbreak{}provider \\ \hline
+Payment\allowbreak{}Provider & BANK, GATEWAY & The provider mock used for funding and transfers. & Escrow.\allowbreak{}funding\allowbreak{}Provider, Payment\allowbreak{}Attempt.\allowbreak{}provider \\ \hline
 Actor\allowbreak{}Type & GUEST, ORDINARY, ADMIN, MERCHANT\_\allowbreak{}CLIENT, PROVIDER, SYSTEM & Who caused an audited event. & Audit\allowbreak{}Trail.\allowbreak{}actor\allowbreak{}Type \\ \hline
 \end{longtable}
 \endgroup}
@@ -945,9 +945,9 @@ active\allowbreak{}Escrow\allowbreak{}Id & UUID & private & Identifier of the es
 render\allowbreak{}Escrow\allowbreak{}List & session\allowbreak{}Token: String, filter: Escrow\allowbreak{}Filter & HTML\allowbreak{}View & public & U4. Calls \texttt{Access\allowbreak{}Control.\allowbreak{}authorize\allowbreak{}Request} then \texttt{Escrow\allowbreak{}Control.\allowbreak{}list\allowbreak{}Escrows(ctx, filter)} and renders the paginated \texttt{Escrow\allowbreak{}Summary} list (or an explicit empty result). \\ \hline
 render\allowbreak{}Escrow\allowbreak{}Detail & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID & HTML\allowbreak{}View & public & U4. Calls \texttt{Access\allowbreak{}Control.\allowbreak{}authorize\allowbreak{}Request} then \texttt{Escrow\allowbreak{}Control.\allowbreak{}get\allowbreak{}Escrow\allowbreak{}Details(ctx, escrow\allowbreak{}Id)} and renders \texttt{Escrow\allowbreak{}Snapshot} (terms, captured policy flags, status, delivery, proposal, dispute, latest attempt) with controls matching \texttt{allowed\allowbreak{}Actions}. \\ \hline
 handle\allowbreak{}Create\allowbreak{}Escrow & session\allowbreak{}Token: String, payload: Escrow\allowbreak{}Create\allowbreak{}Payload, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & B1. Authorizes session, maps payload to \texttt{Escrow\allowbreak{}Request}, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}create\allowbreak{}Escrow(ctx, request, operation\allowbreak{}Ref)}, and redirects to the created escrow view (\texttt{AWAITING\_\allowbreak{}SELLER}). \\ \hline
-handle\allowbreak{}Respond\allowbreak{}Terms & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, decision: Terms\allowbreak{}Decision, reason: String & Redirect\allowbreak{}View & public & S1. Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}accept\allowbreak{}Or\allowbreak{}Reject\allowbreak{}Terms(ctx, escrow\allowbreak{}Id, decision, reason)}, and refreshes the escrow view. \\ \hline
+handle\allowbreak{}Respond\allowbreak{}Terms & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, decision: Terms\allowbreak{}Decision, reason: String, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & S1. Authorizes the session, passes the decision, reason and operation reference to \texttt{Escrow\allowbreak{}Control.\allowbreak{}accept\allowbreak{}Or\allowbreak{}Reject\allowbreak{}Terms}, and refreshes the escrow view. \\ \hline
 handle\allowbreak{}Cancel\allowbreak{}Escrow & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & B2. Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}cancel\allowbreak{}Unfunded\allowbreak{}Escrow(ctx, escrow\allowbreak{}Id, operation\allowbreak{}Ref)}, and updates the view to \texttt{CANCELLED}. \\ \hline
-handle\allowbreak{}Initiate\allowbreak{}Funding & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, method: Funding\allowbreak{}Method, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & B3. Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}initiate\allowbreak{}Funding(ctx, escrow\allowbreak{}Id, method, operation\allowbreak{}Ref)}, and shows \texttt{Payment\allowbreak{}Attempt} in \texttt{FUNDING\_\allowbreak{}PENDING}; never displays \texttt{HELD} until confirmed. \\ \hline
+handle\allowbreak{}Initiate\allowbreak{}Funding & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, method: Payment\allowbreak{}Provider, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & B3. Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}initiate\allowbreak{}Funding(ctx, escrow\allowbreak{}Id, method, operation\allowbreak{}Ref)}, and shows \texttt{Payment\allowbreak{}Attempt} in \texttt{FUNDING\_\allowbreak{}PENDING}; never displays \texttt{HELD} until confirmed. \\ \hline
 handle\allowbreak{}Record\allowbreak{}Delivery & session\allowbreak{}Token: String, payload: Evidence\allowbreak{}Upload\allowbreak{}Payload, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & S2. Authorizes session, extracts \texttt{note\allowbreak{}Or\allowbreak{}Statement} and \texttt{files: List\textless{}Evidence\allowbreak{}File\textgreater{}} from payload, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}record\allowbreak{}Delivery(ctx, payload.\allowbreak{}target\allowbreak{}Id, payload.\allowbreak{}note\allowbreak{}Or\allowbreak{}Statement, payload.\allowbreak{}files, operation\allowbreak{}Ref)}, and updates the view to \texttt{DELIVERED}. \\ \hline
 handle\allowbreak{}Confirm\allowbreak{}Release & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & B4. Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}confirm\allowbreak{}Acceptance(ctx, escrow\allowbreak{}Id, operation\allowbreak{}Ref)}, and renders the release \texttt{Payment\allowbreak{}Attempt} as \texttt{RELEASE\_\allowbreak{}PENDING}. \\ \hline
 handle\allowbreak{}Propose\allowbreak{}Refund & session\allowbreak{}Token: String, escrow\allowbreak{}Id: UUID, reason: String, operation\allowbreak{}Ref: String & Redirect\allowbreak{}View & public & U7 (propose). Authorizes session, calls \texttt{Escrow\allowbreak{}Control.\allowbreak{}propose\allowbreak{}Refund(ctx, escrow\allowbreak{}Id, reason, operation\allowbreak{}Ref)}, and displays the \texttt{PENDING} full-refund proposal. \\ \hline
@@ -1101,7 +1101,7 @@ The Control package holds all business logic of EPS in nine classes, the same ni
 Conventions shared by every class:
 
 \begin{itemize}
-\item \textbf{Authorization first.} Every public method that serves a human user receives an \texttt{Auth\allowbreak{}Context} produced by \texttt{Access\allowbreak{}Control.\allowbreak{}authorize\allowbreak{}Request} (or by \texttt{Client\allowbreak{}Access.\allowbreak{}authenticate\allowbreak{}Merchant\allowbreak{}Client} for Merchant clients) and checks role, participant and scope before it touches an entity.
+\item \textbf{Authorization first.} For a protected request, the Boundary calls \texttt{Access\allowbreak{}Control.\allowbreak{}authorize\allowbreak{}Request} for human callers or \texttt{Client\allowbreak{}Access.\allowbreak{}authenticate\allowbreak{}Merchant\allowbreak{}Client} for Merchant clients. It passes the returned \texttt{Auth\allowbreak{}Context} as \texttt{ctx} to the target Control method, which checks the role, participant and scope before accessing an entity.
 \item \textbf{One transition per decision.} Only \texttt{Escrow\allowbreak{}Control.\allowbreak{}apply\allowbreak{}Transition} writes \texttt{Escrow.\allowbreak{}status}, following the transitions of Table~\ref{tab:design-escrow-transitions}. Other controls call it.
 \item \textbf{Repeated requests return the recorded result.} Every state-changing method takes an \texttt{operation\allowbreak{}Ref}. A second call with the same reference returns the first result and changes nothing.
 \item \textbf{Audit in the same transition.} Every state change appends an \texttt{Audit\allowbreak{}Trail} record in the same transaction, without passwords, MFA secrets or tokens. Only Audit\allowbreak{}Control reads the trail.
@@ -1124,22 +1124,24 @@ The types below are value objects passed between Boundary and Control. They are 
 \hline
 \textbf{Type} & \textbf{Main fields} & \textbf{Used by} \\ \hline
 \endhead
-Auth\allowbreak{}Context & actor\allowbreak{}Type (HUMAN, MERCHANT\_\allowbreak{}CLIENT), account\allowbreak{}Id, role (ORDINARY, ADMIN), session\allowbreak{}Id, merchant\allowbreak{}Client\allowbreak{}Id, bound\allowbreak{}Seller\allowbreak{}Id & Every control \\ \hline
+Auth\allowbreak{}Context & caller\allowbreak{}Type: Caller\allowbreak{}Type, account\allowbreak{}Id, role (ORDINARY, ADMIN), session\allowbreak{}Id, merchant\allowbreak{}Client\allowbreak{}Id, bound\allowbreak{}Seller\allowbreak{}Id & Every control \\ \hline
 Mfa\allowbreak{}Enrollment & enrollment\allowbreak{}Ref, otpauth\allowbreak{}Uri, expires\allowbreak{}At & Account\allowbreak{}Control \\ \hline
-Mfa\allowbreak{}Challenge & challenge\allowbreak{}Id, expires\allowbreak{}At & Access\allowbreak{}Control \\ \hline
+Mfa\allowbreak{}Challenge & challenge\allowbreak{}Id, account\allowbreak{}Id, expires\allowbreak{}At, consumed. Access\allowbreak{}Control keeps these fields in short-lived memory only. & Access\allowbreak{}Control \\ \hline
 Revocation\allowbreak{}Result & status (REVOKED, ALREADY\_\allowbreak{}INVALID, UNRESOLVED) & Access\allowbreak{}Control \\ \hline
-Escrow\allowbreak{}Request & buyer\allowbreak{}Identifier, seller\allowbreak{}Identifier, transaction\allowbreak{}Type (GOODS, SERVICES), amount\allowbreak{}Vnd, deliverable, acceptance\allowbreak{}Criteria, client\allowbreak{}Reference & Escrow\allowbreak{}Control \\ \hline
-Escrow\allowbreak{}Filter / Escrow\allowbreak{}Summary / Escrow\allowbreak{}Snapshot & Filter: status, role, page. Summary: reference, counterpart, amount\allowbreak{}Vnd, status. Snapshot: escrow, terms, policy snapshot, delivery, proposal, dispute, latest attempt, allowed\allowbreak{}Actions & Escrow\allowbreak{}Control \\ \hline
+Escrow\allowbreak{}Request & buyer\allowbreak{}Identifier, seller\allowbreak{}Identifier, transaction\allowbreak{}Type: Transaction\allowbreak{}Type, amount\allowbreak{}Vnd, deliverable, acceptance\allowbreak{}Criteria, client\allowbreak{}Reference & Escrow\allowbreak{}Control \\ \hline
+Escrow\allowbreak{}Filter / Escrow\allowbreak{}Summary / Escrow\allowbreak{}Snapshot & Filter: status, role, transaction\allowbreak{}Type: Transaction\allowbreak{}Type, page. Summary: reference, counterpart, amount\allowbreak{}Vnd, status. Snapshot: escrow, terms, policy snapshot, delivery, proposal, dispute, latest attempt, allowed\allowbreak{}Actions & Escrow\allowbreak{}Control \\ \hline
 Evidence\allowbreak{}File & file\allowbreak{}Name, content\allowbreak{}Type, size\allowbreak{}Bytes, content\allowbreak{}Hash & Escrow\allowbreak{}Control, Dispute\allowbreak{}Control \\ \hline
 Dispute\allowbreak{}Review\allowbreak{}Set & dispute, terms, evidence of the latest revision, history, amount\allowbreak{}Vnd, revision & Dispute\allowbreak{}Control \\ \hline
-Provider\allowbreak{}Result & provider, provider\allowbreak{}Message\allowbreak{}Id, attempt\allowbreak{}Reference, operation (FUND, RELEASE, REFUND), amount\allowbreak{}Vnd, destination, status, authenticated & Payment\allowbreak{}Control \\ \hline
+Provider\allowbreak{}Result & provider, provider\allowbreak{}Message\allowbreak{}Id, attempt\allowbreak{}Reference, operation: Payment\allowbreak{}Direction, amount\allowbreak{}Vnd, destination, status, authenticated & Payment\allowbreak{}Control \\ \hline
 Confirmation\allowbreak{}Outcome & APPLIED, DUPLICATE, KEPT\_\allowbreak{}PENDING, QUARANTINED, plus the current attempt & Payment\allowbreak{}Control \\ \hline
-Analytics\allowbreak{}Filter / Audit\allowbreak{}Filter & created\allowbreak{}From, created\allowbreak{}To, transaction\allowbreak{}Type / escrow\allowbreak{}Reference, actor, event\allowbreak{}Type, page & Analytics\allowbreak{}Control, Audit\allowbreak{}Control \\ \hline
+Analytics\allowbreak{}Filter / Audit\allowbreak{}Filter & created\allowbreak{}From, created\allowbreak{}To, transaction\allowbreak{}Type: Transaction\allowbreak{}Type / escrow\allowbreak{}Reference, actor, event\allowbreak{}Type, page & Analytics\allowbreak{}Control, Audit\allowbreak{}Control \\ \hline
 \end{longtable}
 \endgroup}
 
 
-Enumerations used in signatures: \texttt{Terms\allowbreak{}Decision} (ACCEPT, REJECT), \texttt{Funding\allowbreak{}Method} (BANK, GATEWAY), \texttt{Dispute\allowbreak{}Decision} (RELEASE, REFUND), \texttt{Lifecycle\allowbreak{}Trigger} (CREATE, SELLER\_\allowbreak{}ACCEPT, SELLER\_\allowbreak{}REJECT, BUYER\_\allowbreak{}CANCEL, FUND\_\allowbreak{}REQUESTED, FUNDING\_\allowbreak{}CONFIRMED, FUNDING\_\allowbreak{}FAILED, DELIVERY\_\allowbreak{}RECORDED, BUYER\_\allowbreak{}RELEASE, REFUND\_\allowbreak{}AGREED, DISPUTE\_\allowbreak{}RELEASE, DISPUTE\_\allowbreak{}REFUND, RELEASE\_\allowbreak{}CONFIRMED, REFUND\_\allowbreak{}CONFIRMED: one per transition of Table~\ref{tab:design-escrow-transitions}), \texttt{Escrow\allowbreak{}Action} (ACCEPT\_\allowbreak{}TERMS, REJECT\_\allowbreak{}TERMS, CANCEL, FUND, RECORD\_\allowbreak{}DELIVERY, CONFIRM\_\allowbreak{}ACCEPTANCE, PROPOSE\_\allowbreak{}REFUND, WITHDRAW\_\allowbreak{}REFUND, RESPOND\_\allowbreak{}REFUND, OPEN\_\allowbreak{}DISPUTE, SUBMIT\_\allowbreak{}EVIDENCE), Party\allowbreak{}Role (BUYER, SELLER), Account\allowbreak{}Role (ORDINARY, ADMIN), plus the status enumerations of the Model package (Escrow\allowbreak{}Status, Attempt\allowbreak{}Status, Proposal\allowbreak{}Status, Dispute\allowbreak{}Status). Validation\allowbreak{}Result is a list of field errors, empty when the input is valid.
+Enumerations used in signatures include \texttt{Terms\allowbreak{}Decision} (ACCEPT, REJECT), \texttt{Caller\allowbreak{}Type} (HUMAN, MERCHANT\_\allowbreak{}CLIENT), \texttt{Dispute\allowbreak{}Decision} (RELEASE, REFUND), \texttt{Lifecycle\allowbreak{}Trigger} (CREATE, SELLER\_\allowbreak{}ACCEPT, SELLER\_\allowbreak{}REJECT, BUYER\_\allowbreak{}CANCEL, FUND\_\allowbreak{}REQUESTED, FUNDING\_\allowbreak{}CONFIRMED, FUNDING\_\allowbreak{}FAILED, DELIVERY\_\allowbreak{}RECORDED, BUYER\_\allowbreak{}RELEASE, REFUND\_\allowbreak{}AGREED, DISPUTE\_\allowbreak{}RELEASE, DISPUTE\_\allowbreak{}REFUND, RELEASE\_\allowbreak{}CONFIRMED, REFUND\_\allowbreak{}CONFIRMED, one per transition in Table~\ref{tab:design-escrow-transitions}), \texttt{Escrow\allowbreak{}Action} (ACCEPT\_\allowbreak{}TERMS, REJECT\_\allowbreak{}TERMS, CANCEL, FUND, RECORD\_\allowbreak{}DELIVERY, CONFIRM\_\allowbreak{}ACCEPTANCE, PROPOSE\_\allowbreak{}REFUND, WITHDRAW\_\allowbreak{}REFUND, RESPOND\_\allowbreak{}REFUND, OPEN\_\allowbreak{}DISPUTE, SUBMIT\_\allowbreak{}EVIDENCE), Party\allowbreak{}Role (BUYER, SELLER) and Account\allowbreak{}Role (ORDINARY, ADMIN).
+
+Control reuses the Model enumerations Payment\allowbreak{}Provider, Payment\allowbreak{}Direction, Transaction\allowbreak{}Type, Escrow\allowbreak{}Status, Attempt\allowbreak{}Status, Proposal\allowbreak{}Status and Dispute\allowbreak{}Status. For audit records, HUMAN maps to the caller's ORDINARY or ADMIN role and MERCHANT\_\allowbreak{}CLIENT maps to the corresponding Actor\allowbreak{}Type. Validation\allowbreak{}Result is a list of field errors, empty when the input is valid.
 
 The four figures are pages from the same Control package class diagram. Figure~\ref{fig:design-classes-control-overview} shows the nine classes and their dependencies. Figures~\ref{fig:design-classes-control-accounts}--\ref{fig:design-classes-control-payment} show class attributes and methods.
 
@@ -1193,7 +1195,7 @@ complete\allowbreak{}Mfa\allowbreak{}Enrollment & enrollment\allowbreak{}Ref: St
 
 \subsubsection{Class AccessControl}
 
-\textbf{Description:} Access\allowbreak{}Control authenticates human users and manages their sessions. It runs the two-step login with MFA (U2), revokes a session on logout (U3), and checks the session, MFA state and role of every protected request on behalf of the other controls. It is called by Login\allowbreak{}UI, Account\allowbreak{}UI and, through authorize\allowbreak{}Request, by every other control class.
+\textbf{Description:} Access\allowbreak{}Control authenticates human users and manages their sessions. It handles MFA login (U2) for Login\allowbreak{}UI and logout (U3) for Account\allowbreak{}UI. For protected human requests, the Boundary calls authorize\allowbreak{}Request before delegating to the target Control method. Login challenges are transient and require no Model class or database table.
 
 \textbf{Attributes:}\par\nopagebreak[4]
 
@@ -1225,11 +1227,11 @@ lock\allowbreak{}Duration & Duration & private & How long an account stays locke
 \hline
 \textbf{Method} & \textbf{Input} & \textbf{Output} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-verify\allowbreak{}Credentials & identifier: String, password: String & Mfa\allowbreak{}Challenge & public & First login step. Checks that the account exists, is active and not locked, and that the password matches. On success issues a short-lived, single-use MFA challenge. Any failure returns the same generic error, counts toward max\allowbreak{}Failed\allowbreak{}Attempts and is audited without the password. \\ \hline
-verify\allowbreak{}Mfa\allowbreak{}Challenge & challenge\allowbreak{}Id: String, otp\allowbreak{}Code: String & Session & public & Second login step. Accepts only a current, unconsumed challenge with a valid code, consumes it, calls create\allowbreak{}Session and appends a login audit record. A failed code creates no session. \\ \hline
+verify\allowbreak{}Credentials & identifier: String, password: String & Mfa\allowbreak{}Challenge & public & First login step. Checks that the account is active and unlocked and that the password matches. On success, issues a single-use MFA challenge and keeps it in memory until expiry or consumption. On failure, returns the generic error, counts the failed attempt and omits the password from the audit record. \\ \hline
+verify\allowbreak{}Mfa\allowbreak{}Challenge & challenge\allowbreak{}Id: String, otp\allowbreak{}Code: String & Session & public & Second login step. Validates the code against a current, unconsumed challenge in memory. On success, removes the challenge, creates the session and appends a login audit record. A failed check creates no session. \\ \hline
 create\allowbreak{}Session & account: Account & Session & private & Creates a Session bound to the account with an expiry of session\allowbreak{}Ttl and returns its token reference. \\ \hline
 revoke\allowbreak{}Session & session\allowbreak{}Token: String & Revocation\allowbreak{}Result & public & Revokes the current session (U3). Returns REVOKED, or ALREADY\_\allowbreak{}INVALID if it was already expired or revoked, and audits the logout. If the store cannot confirm revocation it returns UNRESOLVED so Account\allowbreak{}UI clears the local session and may retry the same call. \\ \hline
-authorize\allowbreak{}Request & session\allowbreak{}Token: String, required\allowbreak{}Role: Account\allowbreak{}Role & Auth\allowbreak{}Context & public & Used by every other control before reading or writing an entity. Checks that the session exists, is not expired or revoked, completed MFA and that the account has the required role. Returns the caller's Auth\allowbreak{}Context or raises Access\allowbreak{}Denied. \\ \hline
+authorize\allowbreak{}Request & session\allowbreak{}Token: String, required\allowbreak{}Role: Account\allowbreak{}Role & Auth\allowbreak{}Context & public & Called by the Boundary before delegating a protected request. Checks for an active session with completed MFA and verifies the account role. Returns the caller's Auth\allowbreak{}Context for the Boundary to pass as ctx, or raises Access\allowbreak{}Denied. \\ \hline
 \end{longtable}
 \endgroup}
 
@@ -1266,8 +1268,8 @@ block\allowbreak{}Duration & Duration & private & How long a client credential s
 \hline
 \textbf{Method} & \textbf{Input} & \textbf{Output} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-authenticate\allowbreak{}Merchant\allowbreak{}Client & client\allowbreak{}Id: String, client\allowbreak{}Secret: String & Auth\allowbreak{}Context & public & Verifies the client credential against Merchant\allowbreak{}Client and that the client is active. Returns an Auth\allowbreak{}Context with actor\allowbreak{}Type MERCHANT\_\allowbreak{}CLIENT, merchant\allowbreak{}Client\allowbreak{}Id and bound\allowbreak{}Seller\allowbreak{}Id. A failure raises Access\allowbreak{}Denied and is audited without the secret. \\ \hline
-enforce\allowbreak{}Seller\allowbreak{}Binding\allowbreak{}And\allowbreak{}Scope & ctx: Auth\allowbreak{}Context, seller\allowbreak{}Id: UUID, escrow\allowbreak{}Id: UUID & Boolean & public & For B1.\allowbreak{}API, checks that the requested Seller equals the client's bound Seller. For U4.\allowbreak{}API, checks that the escrow was created by this client. Either argument may be null when not relevant. Raises Access\allowbreak{}Denied on mismatch without revealing whether the escrow exists. \\ \hline
+authenticate\allowbreak{}Merchant\allowbreak{}Client & client\allowbreak{}Id: String, client\allowbreak{}Secret: String & Auth\allowbreak{}Context & public & Verifies the client credential against Merchant\allowbreak{}Client and that the client is active. Returns an Auth\allowbreak{}Context with caller\allowbreak{}Type MERCHANT\_\allowbreak{}CLIENT, merchant\allowbreak{}Client\allowbreak{}Id and bound\allowbreak{}Seller\allowbreak{}Id. A failure raises Access\allowbreak{}Denied and is audited without the secret. \\ \hline
+enforce\allowbreak{}Seller\allowbreak{}Binding\allowbreak{}And\allowbreak{}Scope & ctx: Auth\allowbreak{}Context, seller\allowbreak{}Identifier: String, escrow\allowbreak{}Id: UUID & Boolean & public & For B1.\allowbreak{}API, resolves the requested seller identifier and checks it against the client's bound Seller. For U4.\allowbreak{}API, checks that the client created the escrow. The unused argument may be null. A mismatch raises Access\allowbreak{}Denied without revealing whether the escrow exists. \\ \hline
 \end{longtable}
 \endgroup}
 
@@ -1287,7 +1289,6 @@ enforce\allowbreak{}Seller\allowbreak{}Binding\allowbreak{}And\allowbreak{}Scope
 \hline
 \textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks the session and role of human callers \\ \hline
 policy\allowbreak{}Control & Policy\allowbreak{}Control & private & Supplies the policy version captured at creation \\ \hline
 payment\allowbreak{}Control & Payment\allowbreak{}Control & private & Receives funding requests and authorized payouts \\ \hline
 max\allowbreak{}Text\allowbreak{}Length & Integer & private & Upper limit for terms, reasons and delivery notes \\ \hline
@@ -1307,9 +1308,9 @@ max\allowbreak{}Text\allowbreak{}Length & Integer & private & Upper limit for te
 \textbf{Method} & \textbf{Input} & \textbf{Output} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
 create\allowbreak{}Escrow & ctx: Auth\allowbreak{}Context, request: Escrow\allowbreak{}Request, operation\allowbreak{}Ref: String & Escrow & public & B1 / B1.\allowbreak{}API. The Buyer is the caller (or the named Buyer for a Merchant client). Checks that the Seller is a different active account and the amount is a positive whole VND. Captures get\allowbreak{}Active\allowbreak{}Policy\allowbreak{}Version, creates Escrow and Terms through apply\allowbreak{}Transition(CREATE) in AWAITING\_\allowbreak{}SELLER, records the originating client for B1.\allowbreak{}API, and audits the creation. A repeated operation\allowbreak{}Ref returns the original escrow. \\ \hline
-accept\allowbreak{}Or\allowbreak{}Reject\allowbreak{}Terms & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, decision: Terms\allowbreak{}Decision, reason: String & Escrow & public & S1. Only the named Seller, only in AWAITING\_\allowbreak{}SELLER. ACCEPT locks the terms and moves to AWAITING\_\allowbreak{}FUNDING; REJECT moves to CANCELLED with reason SELLER\_\allowbreak{}REJECTED. \\ \hline
+accept\allowbreak{}Or\allowbreak{}Reject\allowbreak{}Terms & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, decision: Terms\allowbreak{}Decision, reason: String, operation\allowbreak{}Ref: String & Escrow & public & S1. Only the named Seller may respond in AWAITING\_\allowbreak{}SELLER. ACCEPT locks the terms and moves to AWAITING\_\allowbreak{}FUNDING. REJECT moves to CANCELLED with reason SELLER\_\allowbreak{}REJECTED. A repeated identical response returns the recorded result. \\ \hline
 cancel\allowbreak{}Unfunded\allowbreak{}Escrow & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, operation\allowbreak{}Ref: String & Escrow & public & B2. Only the Buyer, only in AWAITING\_\allowbreak{}SELLER or AWAITING\_\allowbreak{}FUNDING with no PENDING or UNKNOWN funding attempt. Moves to CANCELLED; no refund is needed. A repeated call returns the original cancellation. \\ \hline
-initiate\allowbreak{}Funding & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, method: Funding\allowbreak{}Method, operation\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & B3. Only the Buyer, only in AWAITING\_\allowbreak{}FUNDING with no active attempt. Moves to FUNDING\_\allowbreak{}PENDING, then calls Payment\allowbreak{}Control.\allowbreak{}request\allowbreak{}Funding for the full amount. Returns the attempt as pending; the escrow becomes HELD only when Payment\allowbreak{}Control.\allowbreak{}confirm\allowbreak{}Funding applies a verified result. \\ \hline
+initiate\allowbreak{}Funding & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, method: Payment\allowbreak{}Provider, operation\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & B3. Only the Buyer, only in AWAITING\_\allowbreak{}FUNDING with no active attempt. Moves to FUNDING\_\allowbreak{}PENDING, then calls Payment\allowbreak{}Control.\allowbreak{}request\allowbreak{}Funding for the full amount. Returns the attempt as pending; the escrow becomes HELD only when Payment\allowbreak{}Control.\allowbreak{}confirm\allowbreak{}Funding applies a verified result. \\ \hline
 record\allowbreak{}Delivery & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, note: String, evidence: List\textless{}Evidence\allowbreak{}File\textgreater{}, operation\allowbreak{}Ref: String & Delivery & public & S2. Only the Seller, only in HELD with no OPEN dispute and no PENDING refund proposal. Requires evidence when the captured policy demands it for the transaction type. Saves the Delivery and moves to DELIVERED; funds stay held. \\ \hline
 confirm\allowbreak{}Acceptance & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, operation\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & B4. Only the Buyer, only in DELIVERED with no OPEN dispute and no PENDING proposal. Atomically records acceptance and moves to RELEASE\_\allowbreak{}PENDING, then calls Payment\allowbreak{}Control.\allowbreak{}instruct\allowbreak{}Release. Returns the release attempt; RELEASED is shown only after Bank confirmation. \\ \hline
 open\allowbreak{}Dispute & ctx: Auth\allowbreak{}Context, escrow\allowbreak{}Id: UUID, reason: String, evidence: List\textless{}Evidence\allowbreak{}File\textgreater{}, operation\allowbreak{}Ref: String & Dispute & public & U5. Either party, only in HELD or DELIVERED with no payout reserved. Creates one OPEN Dispute with the first Evidence revision and sets any PENDING proposal to INVALIDATED in the same transaction. The escrow status does not change. A second request returns the existing dispute. \\ \hline
@@ -1364,7 +1365,6 @@ RELEASE\_\allowbreak{}PENDING, REFUND\_\allowbreak{}PENDING, RELEASED, REFUNDED,
 \hline
 \textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks the session and role of the caller \\ \hline
 escrow\allowbreak{}Control & Escrow\allowbreak{}Control & private & Applies the RELEASE\_\allowbreak{}PENDING or REFUND\_\allowbreak{}PENDING transition \\ \hline
 payment\allowbreak{}Control & Payment\allowbreak{}Control & private & Executes the payout the Admin decided \\ \hline
 max\allowbreak{}Evidence\allowbreak{}File\allowbreak{}Size & Long & private & Largest evidence file accepted, in bytes \\ \hline
@@ -1408,7 +1408,6 @@ resolve\allowbreak{}Dispute & ctx: Auth\allowbreak{}Context, dispute\allowbreak{
 \endhead
 payment\allowbreak{}Boundary & Payment\allowbreak{}Boundary & private & Sends instructions and status queries to the provider mocks \\ \hline
 escrow\allowbreak{}Control & Escrow\allowbreak{}Control & private & Applies HELD, AWAITING\_\allowbreak{}FUNDING, RELEASED and REFUNDED transitions \\ \hline
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks the Admin session for A5 \\ \hline
 result\allowbreak{}Wait\allowbreak{}Timeout & Duration & private & After this time without a result, a PENDING attempt is marked UNKNOWN \\ \hline
 \end{longtable}
 \endgroup}
@@ -1425,7 +1424,7 @@ result\allowbreak{}Wait\allowbreak{}Timeout & Duration & private & After this ti
 \hline
 \textbf{Method} & \textbf{Input} & \textbf{Output} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-request\allowbreak{}Funding & escrow: Escrow, method: Funding\allowbreak{}Method, operation\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & B3. Stores a FUND attempt in PENDING with a stable reference and the full amount before any call, then sends the instruction to the selected mock. A timeout or unclear answer marks the attempt UNKNOWN, never FAILED. \\ \hline
+request\allowbreak{}Funding & escrow: Escrow, method: Payment\allowbreak{}Provider, operation\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & B3. Stores a FUND attempt in PENDING with a stable reference and the full amount before any call, then sends the instruction to the selected mock. A timeout or unclear answer marks the attempt UNKNOWN, never FAILED. \\ \hline
 confirm\allowbreak{}Funding & result: Provider\allowbreak{}Result & Confirmation\allowbreak{}Outcome & public & P1, called by Payment\allowbreak{}Boundary.\allowbreak{}on\allowbreak{}Funding\allowbreak{}Callback. Calls match\allowbreak{}Provider\allowbreak{}Result. SUCCEEDED: sets the attempt SUCCEEDED, keeps the funding provider as the refund source and applies FUNDING\_\allowbreak{}CONFIRMED (escrow HELD). Confirmed FAILED with no receipt: attempt FAILED, escrow back to AWAITING\_\allowbreak{}FUNDING. Unknown: stays FUNDING\_\allowbreak{}PENDING. A duplicate is acknowledged without a second credit; a mismatch is quarantined and flagged. \\ \hline
 instruct\allowbreak{}Release & escrow: Escrow, decision\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & P2. Requires RELEASE\_\allowbreak{}PENDING and a saved release decision (B4 or A1). Creates a RELEASE attempt for the full amount to the Seller destination fixed at creation, stores it, then sends it through the Partner Bank mock. Returns the attempt as pending. \\ \hline
 instruct\allowbreak{}Refund & escrow: Escrow, decision\allowbreak{}Ref: String & Payment\allowbreak{}Attempt & public & P3. Requires REFUND\_\allowbreak{}PENDING and a saved refund decision (U8 or A1). Creates a REFUND attempt for the full amount to the original funding source through the original provider. Returns the attempt as pending. \\ \hline
@@ -1443,21 +1442,7 @@ match\allowbreak{}Provider\allowbreak{}Result & attempt: Payment\allowbreak{}Att
 
 \textbf{Description:} Policy\allowbreak{}Control manages the versioned escrow policy: whether delivery evidence is required for GOODS and for SERVICES escrows (A2). Publishing creates a new version that applies only to escrows created afterwards; existing escrows keep the snapshot captured at creation. It is called by Admin\allowbreak{}UI and by Escrow\allowbreak{}Control when an escrow is created.
 
-\textbf{Attributes:}\par\nopagebreak[4]
-
-{\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{3pt}
-\begingroup\setlength{\emergencystretch}{1em}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}p{0.15\linewidth}|>{\raggedright\arraybackslash}p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.46\linewidth}|}
-\hline
-\textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
-\endfirsthead
-\hline
-\textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
-\endhead
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks that the caller is an Admin \\ \hline
-\end{longtable}
-\endgroup}
-
+\textbf{Attributes:} None.
 
 \textbf{Methods:}\par\nopagebreak[4]
 
@@ -1478,7 +1463,7 @@ publish\allowbreak{}New\allowbreak{}Policy\allowbreak{}Version & ctx: Auth\allow
 
 \subsubsection{Class AnalyticsControl}
 
-\textbf{Description:} Analytics\allowbreak{}Control produces the Admin dashboard (A3): counts and simulated VND totals of escrows by lifecycle state, plus unresolved payment attempts, over a chosen period. It reads only stored states, so the figures match the audit trail, and it never invents totals when data cannot be read. It is called by Admin\allowbreak{}UI.
+\textbf{Description:} Analytics\allowbreak{}Control produces the Admin dashboard (A3) for a chosen period. It reports escrow counts and simulated VND totals by lifecycle state and counts payment attempts in PENDING, UNKNOWN or FAILED. Admin\allowbreak{}UI calls it. Figures are returned only when the stored data can be read.
 
 \textbf{Attributes:}\par\nopagebreak[4]
 
@@ -1491,7 +1476,6 @@ publish\allowbreak{}New\allowbreak{}Policy\allowbreak{}Version & ctx: Auth\allow
 \hline
 \textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks that the caller is an Admin \\ \hline
 max\allowbreak{}Range\allowbreak{}Days & Integer & private & Longest period one request may cover \\ \hline
 \end{longtable}
 \endgroup}
@@ -1529,7 +1513,6 @@ validate\allowbreak{}Filters & filter: Analytics\allowbreak{}Filter & Validation
 \hline
 \textbf{Attribute} & \textbf{Datatype} & \textbf{Acces\-si\-bil\-ity} & \textbf{Description} \\ \hline
 \endhead
-access\allowbreak{}Control & Access\allowbreak{}Control & private & Checks that the caller is an Admin \\ \hline
 page\allowbreak{}Size & Integer & private & Number of events returned per page \\ \hline
 masked\allowbreak{}Fields & List\textless{}String\textgreater{} & private & Field names masked in every returned event, such as login identifiers and provider destinations \\ \hline
 \end{longtable}

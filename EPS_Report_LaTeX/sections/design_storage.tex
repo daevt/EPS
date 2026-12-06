@@ -3,9 +3,11 @@
 
 \subsection{Overview}
 
-EPS stores its data in PostgreSQL. The relational schema links each escrow to its parties and policy snapshot, its delivery and refund records, its dispute evidence, and its payment attempts and audit events. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute, and payment-attempt tables.
+EPS stores its data in 11 PostgreSQL tables. The relational schema links each escrow to its parties, policy snapshot, delivery, refund proposals, disputes and evidence, payment attempts, and audit events. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute, and payment-attempt tables.
 
 \epslandscapefigure{diagrams/design/storage/Storage_design.pdf}{EPS relational storage overview}{fig:design-storage}
+
+Column names use snake case. Primary keys use \texttt{uuid} except for the sequential \texttt{bigint} audit event ID. Times use \texttt{timestamptz}, monetary amounts use \texttt{bigint} in whole VND, and enumerations use \texttt{text} with \texttt{CHECK} constraints. Each escrow captures its policy version and evidence flags at creation. EPS stores each payment attempt before contacting the provider so reconciliation can resume after an interruption. The audit trail is append-only.
 
 {\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.06\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|}
@@ -31,3 +33,6 @@ EPS stores its data in PostgreSQL. The relational schema links each escrow to it
 \end{longtable}}
 
 \subsection{Detailed Data Storage Design}
+In the following tables, each foreign key (FK) references the named table's primary key. Evidence revisions are unique within each dispute. Each failed payout attempt can have at most one direct retry.
+
+\input{sections/design_storage_dictionary.tex}

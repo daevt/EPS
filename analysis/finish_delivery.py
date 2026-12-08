@@ -94,7 +94,7 @@ def pack(files):
     for path in PROJECT.rglob('*'):
         if not path.is_file() or path.name == 'EPS_Report (1).pdf' or path.suffix in {'.aux', '.log', '.out'} or path.name.endswith('.build.log'):
             continue
-        if path.suffix in {'.tex', '.pdf', '.py', '.json', '.md', '.png', '.svg', '.drawio'}:
+        if path.suffix in {'.tex', '.pdf', '.py', '.json', '.md', '.png', '.jpg', '.svg', '.drawio'}:
             allowed.add(path)
     assert (PROJECT / 'source' / 'Introduction_Planning.pdf') in allowed
     assert (PROJECT / 'source' / 'Introduction_Planning_EPS.pdf') in allowed

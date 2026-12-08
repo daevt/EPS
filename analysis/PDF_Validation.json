@@ -88,12 +88,12 @@
       "invalid_targets": []
     },
     "EPS_Report.pdf": {
-      "internal_link_count": 78,
+      "internal_link_count": 79,
       "invalid_targets": []
     }
   },
   "pdf_hashes": {
-    "EPS_Report.pdf": "8728092fd669a61b75f6ada2c022b6039a15bd1342495c59bc7cf50a9532483e",
+    "EPS_Report.pdf": "f789f3a6c8e4261b512d892d6550ef41c3a77c314c365ec384a55e57e21d3c3b",
     "EPS_Analysis.pdf": "277ef6c2b20519a0dc50c7d5809133bcc80970429e2753024e8bffda9c63817f",
     "EPS_Sequence_Diagrams.pdf": "f53d804cf2d7415ab4c877c2b009db542cd4c66c8902c2e0d64bdda32f5a11d5"
   },

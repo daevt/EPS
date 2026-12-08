@@ -1,11 +1,11 @@
-% ERD overview drawn from the Model specification and storage design.
+% Storage figure from design/storage/Storage_design.jpg on storage-design (8bde7ae).
 \section{Data Storage Design}\label{sec:data-storage}
 
 \subsection{Overview}
 
 EPS stores its data in 11 PostgreSQL tables. The relational schema links each escrow to its parties, policy snapshot, delivery, refund proposals, disputes and evidence, payment attempts, and audit events. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute, and payment-attempt tables.
 
-\epslandscapefigure{diagrams/design/storage/Storage_design.pdf}{EPS relational storage overview}{fig:design-storage}
+\epsfigure{diagrams/design/storage/Storage_design.jpg}{EPS relational storage overview. See Section~\ref{sec:design-storage-dictionary} for PostgreSQL field types and constraints.}{fig:design-storage}
 
 Column names use snake case. Primary keys use \texttt{uuid} except for the sequential \texttt{bigint} audit event ID. Times use \texttt{timestamptz}, monetary amounts use \texttt{bigint} in whole VND, and enumerations use \texttt{text} with \texttt{CHECK} constraints. Each escrow captures its policy version and evidence flags at creation. EPS stores each payment attempt before contacting the provider so reconciliation can resume after an interruption. The audit trail is append-only.
 
@@ -32,7 +32,7 @@ Column names use snake case. Primary keys use \texttt{uuid} except for the seque
 11 & \texttt{audit\_trails} & AuditTrail & Append-only event log without secrets \\\hline
 \end{longtable}}
 
-\subsection{Detailed Data Storage Design}
+\subsection{Detailed Data Storage Design}\label{sec:design-storage-dictionary}
 In the following tables, each foreign key (FK) references the named table's primary key. Evidence revisions are unique within each dispute. Each failed payout attempt can have at most one direct retry.
 
 \input{sections/design_storage_dictionary.tex}

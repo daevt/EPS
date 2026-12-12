@@ -131,7 +131,7 @@ Figure~\ref{fig:ui-11} shows the mutual full-refund proposal workflow available 
 
 \subsubsection{Escrow Detail: Dispute and Evidence (U5, U6 -- EscrowUI)}
 
-Figure~\ref{fig:ui-12} presents the dispute opening and append-only evidence submission view inside \texttt{EscrowUI}. While in \texttt{HELD} or \texttt{DELIVERED}, either party may open a dispute (U5) with a \texttt{reason}, which transitions the escrow to \texttt{DISPUTED} (\texttt{OPEN}), locks ordinary S2 delivery and B4 release actions, and allows only full release or full refund by Admin decision (A1). Both parties can submit \texttt{EvidenceUploadPayload} (\texttt{noteOrStatement} and \texttt{files}) under U6, appending immutable, timestamped revisions to the chronological evidence history.
+Figure~\ref{fig:ui-12} presents the dispute opening and append-only evidence submission view inside \texttt{EscrowUI}. Either party may give a reason and open a dispute (U5). The interface displays \texttt{DISPUTED} while the dispute is \texttt{OPEN}. The escrow retains its \texttt{HELD} or \texttt{DELIVERED} state. Ordinary delivery (S2) and release (B4) remain blocked until the Admin decides on a full release or refund (A1). Both parties can submit \texttt{EvidenceUploadPayload} (\texttt{noteOrStatement} and \texttt{files}) under U6, appending immutable, timestamped revisions to the chronological evidence history.
 
 \begin{figure}[H]
     \centering

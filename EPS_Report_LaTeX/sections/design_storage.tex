@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-EPS stores its data in 11 PostgreSQL tables. The relational schema links each escrow to its parties, policy snapshot, delivery, refund proposals, disputes and evidence, payment attempts, and audit events. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute, and payment-attempt tables.
+EPS stores its data in 11 PostgreSQL tables. Foreign keys link each escrow to its parties, policy snapshot, delivery, refund proposals, disputes, payment attempts and audit events~\cite{constraints}. Each state change and its audit entry commit together in one database transaction~\cite{transactions}. Terms share the escrow table. AnalyticsView is calculated from the escrow, dispute and payment-attempt tables.
 
 \epsfigure{diagrams/design/storage/Storage_design.jpg}{EPS relational storage overview. See Section~\ref{sec:design-storage-dictionary} for PostgreSQL field types and constraints.}{fig:design-storage}
 

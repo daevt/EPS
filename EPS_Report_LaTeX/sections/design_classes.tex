@@ -3,13 +3,13 @@
 
 \subsection{Model Package}
 
-The Model package is the Entity package of Section 4.1.2.1: the persistent state of EPS in thirteen classes, the same thirteen named in Table~\ref{tab:design-entities}. Boundary classes never touch them (they call Control only); Control classes read and write them, and every state change is recorded in Audit\allowbreak{}Trail. The classes are laid out so that each one maps to a table of Section 4.3 (Data Storage Design) and each attribute to a column; the mapping is listed below.
+The Model package contains the thirteen entity classes in Table~\ref{tab:design-entities}. Boundary classes access them through Control classes, which record state changes in Audit\allowbreak{}Trail. Section~4.3 maps these classes to eleven tables. Terms shares the escrows table with Escrow, and Analytics\allowbreak{}View is calculated on demand.
 
 Conventions shared by every class:
 
 \begin{itemize}
 \item \textbf{Names.} Class and enumeration names follow Section 4.1 and the Control package (Section 4.2.3), without a prefix. Attribute and method names are camel\allowbreak{}Case; the matching column names in Section 4.3 are the same words in snake\_\allowbreak{}case (for example \texttt{amount\allowbreak{}Vnd} and \texttt{amount\_\allowbreak{}vnd}).
-\item \textbf{Types.} Identifiers are \texttt{UUID}; human-readable references (escrow, attempt, operation) are \texttt{String}; amounts are whole VND stored as \texttt{Long} (there are no currencies, cards or card tokens); times are \texttt{Date\allowbreak{}Time}; \texttt{Duration} is a length of time. An attribute marked null in its description is optional.
+\item \textbf{Types.} Primary keys use \texttt{UUID} except for \texttt{AuditTrail.eventId}, a sequential \texttt{Long} stored as PostgreSQL \texttt{bigint}. Human-readable references use \texttt{String}. Whole VND amounts use \texttt{Long}, timestamps use \texttt{DateTime}, and time intervals use \texttt{Duration}. An attribute marked null is optional.
 \item \textbf{Accessibility.} Every attribute is private and is read through a public getter, which is not listed. Setters are not listed either: an attribute changes only through the methods of its class, so the invariants of the class cannot be bypassed. \texttt{package} means usable only by the Control package; \texttt{public static} means a class-level method.
 \item \textbf{Entities hold data and local rules, Control decides.} A method of an entity checks only the rules of that entity (for example a proposal can leave PENDING only once). Role checks, participant checks, state guards, idempotency and the order of steps belong to the Control classes. In particular \texttt{Escrow.\allowbreak{}set\allowbreak{}Status} accepts any status: only \texttt{Escrow\allowbreak{}Control.\allowbreak{}apply\allowbreak{}Transition} writes it, after checking Table~\ref{tab:design-escrow-transitions}.
 \item \textbf{Rejections.} A method that cannot proceed raises \texttt{State\allowbreak{}Conflict} (the object is in the wrong state) or \texttt{Validation\allowbreak{}Error} (the input is invalid) and leaves the object unchanged. These are the same errors as in Section 4.2.3.
@@ -71,7 +71,7 @@ Escrow & 1 & Delivery & 0..1 & completed by \\ \hline
 Escrow & 1 & Refund\allowbreak{}Proposal & 0..* & has (at most 1 PENDING) \\ \hline
 Escrow & 1 & Dispute & 0..1 & disputed through \\ \hline
 Dispute & 1 & Evidence & 0..* & has revisions \\ \hline
-Escrow & 1 & Payment\allowbreak{}Attempt & 1..* & funding / release / refund \\ \hline
+Escrow & 1 & Payment\allowbreak{}Attempt & 0..* & funding / release / refund \\ \hline
 Payment\allowbreak{}Attempt & 0..1 & Payment\allowbreak{}Attempt & 0..1 & retries failed attempt \\ \hline
 Escrow & 1 & Audit\allowbreak{}Trail & 0..* & events recorded for \\ \hline
 Analytics\allowbreak{}View & -- & Escrow & -- & aggregates (dependency) \\ \hline
@@ -788,7 +788,7 @@ Aligned with the sequence diagrams in Section 3.4 and architectural decompositio
 Conventions shared by every class in this package:
 
 \begin{itemize}
-\item \textbf{Names and types.} Class, enumeration, and value-object names follow Sections 4.2.1 and 4.2.3 without prefixes (no \texttt{C\_\allowbreak{}} prefix); attribute and method names use camel\allowbreak{}Case. Identifiers are \texttt{UUID}, human-readable references are \texttt{String}, whole VND amounts are \texttt{Long}, and timestamps/\allowbreak{}durations use \texttt{Date\allowbreak{}Time} and \texttt{Duration}.
+\item \textbf{Names and types.} Class, enumeration, and value-object names follow Sections 4.2.1 and 4.2.3 without prefixes (no \texttt{C\_\allowbreak{}} prefix); attribute and method names use camel\allowbreak{}Case. Entity keys use \texttt{UUID} except for the \texttt{Long} audit event ID. References use \texttt{String}, whole VND amounts use \texttt{Long}, and timestamps and durations use \texttt{DateTime} and \texttt{Duration}.
 \item \textbf{Never touches Model entities directly.} Boundary classes never read or write Entity classes of Section 4.2.1 and never compute state transitions. They validate syntactic input formats, obtain \texttt{Auth\allowbreak{}Context} through \texttt{Access\allowbreak{}Control} or \texttt{Client\allowbreak{}Access}, delegate business operations to Control classes, and map results or exceptions into views or HTTP responses.
 \item \textbf{Authorization and session handling.} Human UI boundaries hold the active \texttt{session\allowbreak{}Token} locally after \texttt{Login\allowbreak{}UI} completes MFA. On every protected user action (U4--U8, B1--B4, S1, S2, A1--A5), the boundary first invokes \texttt{Access\allowbreak{}Control.\allowbreak{}authorize\allowbreak{}Request(session\allowbreak{}Token, required\allowbreak{}Role)} to obtain a verified \texttt{Auth\allowbreak{}Context} before passing \texttt{ctx} to the target domain Control method. On logout (U3), local session state is cleared immediately even if server revocation returns \texttt{UNRESOLVED}.
 \item \textbf{Idempotency propagation.} Every state-changing user or API command forwards a client-scoped \texttt{operation\allowbreak{}Ref} so repeated requests or retries return the recorded outcome without duplicating side effects.
@@ -1109,7 +1109,7 @@ Conventions shared by every class:
 \item \textbf{Money states change only on provider confirmation.} A method that starts a transfer returns a \texttt{Payment\allowbreak{}Attempt} in PENDING or UNKNOWN status, never a final success.
 \end{itemize}
 
-Amounts are whole VND stored as \texttt{Long}. Identifiers are \texttt{UUID}; human-readable references (escrow, attempt, operation) are \texttt{String}.
+Amounts are whole VND stored as \texttt{Long}. Entity keys use \texttt{UUID} except for the \texttt{Long} audit event ID. Human-readable references use \texttt{String}.
 
 \subsubsection*{Shared data types}
 

@@ -9,7 +9,7 @@
 \usepackage{hyperref}
 \graphicspath{{./}{../analysis/}}
 \definecolor{epsblue}{HTML}{1764A0}
-\hypersetup{colorlinks=true,linkcolor=epsblue,urlcolor=epsblue,pdfauthor={Group 1}}
+\hypersetup{colorlinks=true,linkcolor=epsblue,citecolor=epsblue,urlcolor=epsblue,pdfauthor={Group 1},bookmarksnumbered=true}
 \ifdefined\AnalysisOnly
 \hypersetup{pdftitle={EPS Report - Analysis MVP}}
 \else
@@ -61,17 +61,40 @@
   \end{landscape}%
 }
 \begin{document}
-\ifdefined\AnalysisOnly\else
-\includepdf[pages=-,pagecommand={},fitpaper=true]{source/Introduction_Planning_EPS.pdf}
-\fi
-\setcounter{page}{15}
+\ifdefined\AnalysisOnly
 \setcounter{chapter}{2}
+\else
+\pagenumbering{Alph}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{source/cover.pdf}
+\pagenumbering{roman}
+\pdfbookmark[0]{Table of Contents}{contents}
+\begingroup
+  \renewcommand{\contentsname}{Table of Contents}
+  \setcounter{tocdepth}{3}
+  \setlength{\parskip}{0pt}
+  \hypersetup{linkcolor=black,linktoc=all}
+  \makeatletter
+  \renewcommand*\@makeschapterhead[1]{\vspace*{12pt}{\noindent\Huge\bfseries #1\par}\vspace{25pt}}
+  \renewcommand*\l@subsubsection{\@dottedtocline{3}{5.4em}{4.8em}}
+  \makeatother
+  \small
+  \tableofcontents
+  \clearpage
+\endgroup
+\pagenumbering{arabic}
+\input{sections/introduction.tex}
+\input{sections/planning.tex}
+\fi
 \input{sections/analysis.tex}
 \ifdefined\AnalysisOnly\else
 \setcounter{secnumdepth}{3}
+\addtocontents{toc}{\protect\newpage}
 \input{sections/design.tex}
 \input{sections/design_classes.tex}
 \input{sections/design_storage.tex}
+\addtocontents{toc}{\protect\newpage}
 \input{sections/design_ui.tex}
+\input{sections/conclusion.tex}
+\input{sections/references.tex}
 \fi
 \end{document}

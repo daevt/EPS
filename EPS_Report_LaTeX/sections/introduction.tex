@@ -1,0 +1,33 @@
+% Editable text adapted from source/Introduction_Planning_EPS.pdf.
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Problem Definition}
+
+Today, online transactions are part of almost every digital service, from e-commerce and freelancing platforms to cross-border trade and marketplace payments. Many transactions still face a fundamental problem. Buyers and sellers who do not know each other have little reason to trust each other. If a buyer pays in advance, the goods or services may arrive late or never arrive at all. If a seller delivers first, the buyer may fail to pay.
+
+Traditional payment systems are designed to move money quickly. A direct transfer to the seller, for example, does not give the buyer a chance to verify that the goods or services meet the agreed conditions before the seller receives payment. Sellers may also face payment reversals or chargeback fraud. When disputes arise, resolving them often requires manual intervention, chargebacks, or legal action. These processes can be slow, expensive, and damaging to trust.
+
+These challenges are especially serious for high-value and cross-border transactions, where currency conversion, different regulations, and additional transaction steps increase complexity and cost. In markets such as Vietnam and Southeast Asia, escrow services tied to large institutions, law firms, or individual marketplaces may be difficult for small and medium-sized enterprises (SMEs), freelancers, and individual buyers to access.
+
+The proposed \textbf{Escrow Payment System (EPS)} addresses this problem by acting as a trusted third party between the buyer and the seller. It records what the parties agree to, tracks whether funds have been received, and keeps those funds on hold until the conditions for a release or refund have been met. If the parties disagree, the transaction record provides a common basis for reviewing the dispute.
+
+\newpage
+\section{Proposed Solution}
+
+EPS brings the creation, funding, and monitoring of escrow agreements into a single platform. The long-term goal is to make high-value and cross-border transactions safer, more reliable, and easier to track.
+
+The academic minimum viable product (MVP) models a transaction between one Buyer and one distinct Seller. The Seller accepts the terms before the Buyer funds the escrow. Once a simulated payment provider confirms receipt of the full amount, EPS holds the funds while the Seller delivers the goods or completes the service. The Buyer can then confirm acceptance and request release. The parties can also agree to a full refund or submit a dispute for an Admin to resolve. EPS records the final outcome only after the provider confirms settlement.
+
+The wider product vision includes the following capabilities.
+\begin{itemize}
+  \item \textbf{Conditional release.} Release funds when agreed conditions are met. Beyond Buyer confirmation, future rules could include logistics verification or milestone approval.
+  \item \textbf{Dispute resolution.} Provide a structured workflow for evidence submission and review, with scope for mediation and arbitration.
+  \item \textbf{Centralized escrow management.} Provide a single dashboard to create, fund, and monitor transactions. More complex agreements could involve buyers, sellers, and brokers.
+  \item \textbf{Interoperability and verification.} Connect banks, e-wallets, identity verification services, and logistics providers through APIs to verify identity, payments, and delivery.
+  \item \textbf{Cross-border support.} Allow transactions in multiple currencies, automate currency conversion, and address applicable regional requirements before launch.
+  \item \textbf{Security.} Protect transactions with encryption, multi-factor authentication (MFA), and an audit trail. A commercial service could also use tokenization.
+  \item \textbf{Analytics.} Help administrators monitor escrow volume, dispute rates, and release times.
+\end{itemize}
+
+Section~\ref{sec:project-scope} defines the scope of the academic simulation. It uses whole Vietnamese dong (VND) amounts and mock payment providers. Real-money custody, cross-border payments, multiple currencies, and automatic or partial releases remain outside the MVP.

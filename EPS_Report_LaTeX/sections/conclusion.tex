@@ -1,0 +1,18 @@
+\chapter{Conclusion and Future Work}
+\label{chap:conclusion}
+
+\section{Conclusion}
+
+The Escrow Payment System design separates the decision to pay from confirmation that the payment succeeded. For example, when a Buyer accepts a delivery, EPS reserves the full amount for the Seller and shows the release as pending. If the simulated bank times out, an Admin can check the original attempt. A second transfer is allowed only after the bank confirms that the first one failed without moving funds.
+
+The analysis defines 22 use cases. The design connects them to a ten-state escrow lifecycle, eleven PostgreSQL tables and seventeen interface prototypes. An escrow can be cancelled before any payment attempt exists. Once funded, it can end in one full release or one full refund. An open dispute suspends ordinary delivery and release while preserving the underlying escrow state and evidence history.
+
+The project covers one Buyer, one Seller and whole VND amounts using synthetic data. It documents a proposed system. Implementation, performance measurements and real payment processing remain outside the results of this report.
+
+\section{Future Work}
+
+The first implementation should cover one agreement from creation to settlement using the two mock providers. Integration tests should then replay duplicate and delayed callbacks, interrupt a payment between dispatch and confirmation, and submit competing release and refund requests. Each test should check the resulting balance, payment history and audit entries.
+
+The next step is to measure the 95th-percentile response time for internal creation and query requests with 20 concurrent sessions and 1,000 simulated escrows. The target in Section~3.5 is two seconds, excluding time spent waiting for users and providers. Usability tests should also check whether participants can distinguish a pending transfer from a completed payment.
+
+Any future pilot involving real funds would require a separate review of custody, privacy, banking arrangements and applicable regulations. Milestone payments and multiple currencies would also require new settlement rules and tests.

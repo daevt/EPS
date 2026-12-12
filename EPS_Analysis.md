@@ -2,23 +2,25 @@
 
 # Analysis
 
-## General Use cases Diagram
+## General Use Case Diagram
 
-EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The overview is divided into focused views for readability.
+EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The general diagram shows all use cases. The focused diagrams show the actor and use case groups in more detail.
 
-![Account access](analysis/diagrams/overview/UC_Account.png)
+![EPS general use case diagram](analysis/diagrams/overview/UC_General.png)
 
-![Shared escrow-party actions](analysis/diagrams/overview/UC_SharedParty.png)
+![Account access](EPS_Report_LaTeX/diagrams/overview/UC_Account.png)
 
-![Buyer journey](analysis/diagrams/overview/UC_Buyer.png)
+![Shared escrow-party actions](EPS_Report_LaTeX/diagrams/overview/UC_SharedParty.png)
 
-![Seller journey](analysis/diagrams/overview/UC_Seller.png)
+![Buyer journey](EPS_Report_LaTeX/diagrams/overview/UC_Buyer.png)
 
-![Administration](analysis/diagrams/overview/UC_Admin.png)
+![Seller journey](EPS_Report_LaTeX/diagrams/overview/UC_Seller.png)
 
-![Payment integration](analysis/diagrams/overview/UC_Payment.png)
+![Administration](EPS_Report_LaTeX/diagrams/overview/UC_Admin.png)
 
-- **Guest:** registers an ordinary account and logs in with MFA.
+![Payment integration](EPS_Report_LaTeX/diagrams/overview/UC_Payment.png)
+
+- **Guest:** registers an ordinary account and enrolls MFA.
 - **Buyer:** creates and funds an escrow, accepts delivery and requests release.
 - **Seller:** accepts the agreement and records delivery or service completion. Both participants may request a refund or open a dispute.
 - **Admin:** resolves disputes, updates policy, views analytics/audit and reconciles pending transfers.
@@ -28,9 +30,9 @@ EPS is an academic escrow simulation for goods and services. Each agreement has 
 
 Buyer and Seller are roles in each transaction. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.
 
-## Use case Details
+## Use Case Details
 
-### User's Use cases Details
+### User Use Case Details
 
 **U1: Register**
 
@@ -106,9 +108,11 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Index | Done by | Action |
 | --- | --- | --- |
 | 1 | User | Select Logout. |
-| 2 | EPS | Invalidate the current session and show Login. An already expired session returns the same result. |
+| 2 | Account UI | Clear local access and request revocation of the original session. |
+| 3 | EPS server | Revoke that session or confirm that it is already expired. |
+| 4 | Account UI | Show Login. If confirmation is unavailable, show revocation as pending and retry the original request when connected. |
 
-**Postconditions:** The previous session cannot access protected functions.
+**Postconditions:** A revoked or expired server session cannot access protected functions. Local access ends even if server confirmation is pending.
 
 **U4: View/Track Escrows**
 
@@ -245,7 +249,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 **Postconditions:** Approval starts P3; rejection makes no payment. Only confirmed provider success produces REFUNDED.
 
-### Buyer's Use cases Details
+### Buyer Use Case Details
 
 **B1: Create Escrow**
 
@@ -354,7 +358,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 **Postconditions:** Release is requested once. RELEASED requires confirmed Bank settlement.
 
-### Seller's Use cases Details
+### Seller Use Case Details
 
 **S1: Accept/Reject Escrow Terms**
 
@@ -408,7 +412,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 **Postconditions:** Delivery is recorded; the full amount remains held for Buyer acceptance or another eligible outcome.
 
-### Admin's Use cases Details
+### Admin Use Case Details
 
 **A1: Review and Resolve Dispute**
 
@@ -429,13 +433,13 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Admin | Review the agreement, evidence and payment status. |
+| 1 | Admin | Review the agreement, latest evidence revision and payment status. |
 | 2 | Admin | Choose full release or full refund and enter a reason. |
-| 3 | EPS | Recheck the case; save RESOLVED and reserve the chosen payout in one state change. |
-| 4 | EPS | Invoke P2 for release or P3 for refund. This decision does not require Buyer acceptance. |
-| 5 | EPS | Show the pending or confirmed settlement; reject a conflicting second decision. |
+| 3 | EPS | Check permission, rationale, OPEN state, reviewed revision and payout eligibility as part of the atomic decision write. A successful write saves RESOLVED and reserves the chosen payout. |
+| 4 | EPS | If evidence changed, show the new revision and require another review. Return the saved result for an identical decision and reject conflicting requests. |
+| 5 | EPS | After saving a new decision, invoke P2 for release or P3 for refund and show the pending or confirmed settlement. The Admin decision authorises the payout independently of Buyer acceptance. |
 
-**Postconditions:** The decision and payout direction are final; only provider confirmation completes the payment.
+**Postconditions:** A saved decision locks one payout direction. Provider confirmation determines whether settlement completes.
 
 **A2: Configure Escrow Policy Parameters**
 
@@ -456,10 +460,11 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Admin | Review and edit the evidence-required flag for GOODS and SERVICES. |
-| 2 | EPS | Validate the flags and save a new policy version. |
-| 3 | EPS | Apply it only to escrows created afterwards; keep existing snapshots unchanged. |
-| 4 | EPS | Record the change in the audit trail. Automatic release and milestones are not configurable. |
+| 1 | Admin | Review the current version, edit the evidence flags for GOODS and SERVICES and enter a reason. |
+| 2 | EPS | Validate the flags, reason and reviewed version. Require a fresh review on a version conflict. |
+| 3 | EPS | Return the existing version for identical settings. Publish a new version when valid settings change. |
+| 4 | EPS | Apply it only to escrows created afterwards; keep existing snapshots unchanged. |
+| 5 | EPS | Record the change in the audit trail. Automatic release and milestones are not configurable. |
 
 **Postconditions:** A valid policy version is available for new agreements.
 
@@ -537,11 +542,11 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | 3 | EPS | For an unknown result, retain pending and allow queries only. |
 | 4 | EPS | For confirmed failed funding with no receipt, return AWAITING_FUNDING; only the Buyer may fund again. |
 | 5 | Admin | For a provider-confirmed failed payout with no money moved, request a retry. |
-| 6 | EPS | Create one linked attempt with the same amount, direction and beneficiary. Never permit manual success or an opposite payout. |
+| 6 | EPS | Create one linked attempt with the same amount, direction and beneficiary. Invoke P2 or P3, audit and return the attempt reference and current status to Admin. Manual success and opposite payouts are forbidden. |
 
 **Postconditions:** The status is reconciled, remains pending, or has one authorised same-direction retry.
 
-### Payment Integration's Use cases Details
+### Payment Integration Use Case Details
 
 **P1: Confirm Funding**
 
@@ -566,7 +571,8 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | 2 | EPS | On confirmed receipt, record the held balance and set HELD once. |
 | 3 | EPS | On confirmed failure with no receipt, return AWAITING_FUNDING. |
 | 4 | EPS | For pending or unknown results, retain FUNDING_PENDING. |
-| 5 | EPS | Return the stored result for duplicates. Reject mismatched or contradictory results and flag them for reconciliation. |
+| 5 | EPS | When the local save is unconfirmed, reconcile the same attempt before any new funding or cancellation. |
+| 6 | EPS | Return the stored result for duplicates. Reject mismatched or contradictory results and flag them for reconciliation. |
 
 **Postconditions:** Funds are held only after a valid receipt; a duplicate never creates another credit.
 
@@ -592,8 +598,8 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | 1 | EPS | Send the full VND amount to the Bank mock using the saved release reference. |
 | 2 | Bank | Execute the mock transfer and return a callback or query result. |
 | 3 | EPS | Authenticate and match the attempt, amount, currency and destination. |
-| 4 | EPS | On success, set RELEASED once. On failure, keep RELEASE_PENDING and its reservation for an eligible A5 retry; on uncertainty, query only. |
-| 5 | EPS | Reuse duplicate results and reject mismatches. Do not accept a new dispute or opposite payout after reservation. |
+| 4 | EPS | Apply a new result only to the current unresolved attempt. On success set RELEASED once. A verified failure with no movement retains the reservation for A5 retry. Uncertainty is query-only. |
+| 5 | EPS | Reuse consistent duplicates and ignore stale nonfinal results. Flag mismatched or conflicting finals for reconciliation. The reservation fixes one direction and blocks a new dispute. |
 
 **Postconditions:** The Seller is paid once on confirmed success; otherwise the same release remains pending.
 
@@ -619,194 +625,194 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | 1 | EPS | Send the full VND refund through the original funding provider using the saved refund reference. |
 | 2 | Bank/Gateway | Execute the mock refund and return a callback or query result. |
 | 3 | EPS | Authenticate and match the attempt, amount, currency and original source. |
-| 4 | EPS | On success, set REFUNDED once. On failure, keep REFUND_PENDING and its reservation for an eligible A5 retry; on uncertainty, query only. |
-| 5 | EPS | Reuse duplicate results and reject mismatches. Do not accept a new dispute or opposite payout after reservation. |
+| 4 | EPS | Apply a new result only to the current unresolved attempt. On success set REFUNDED once. A verified failure with no movement retains the reservation for A5 retry. Uncertainty is query-only. |
+| 5 | EPS | Reuse consistent duplicates and ignore stale nonfinal results. Flag mismatched or conflicting finals for reconciliation. The reservation fixes one direction and blocks a new dispute. |
 
 **Postconditions:** The original source is refunded once on confirmed success; otherwise the same refund remains pending.
 
 ## Activity Diagram
 
-### User's Use cases
+### User Use Cases
 
-![U1: Register](analysis/diagrams/activity/AD_U1.png)
+![U1: Register](EPS_Report_LaTeX/diagrams/activity/AD_U1.png)
 
-![U2: Login with MFA](analysis/diagrams/activity/AD_U2.png)
+![U2: Login with MFA](EPS_Report_LaTeX/diagrams/activity/AD_U2.png)
 
-![U3: Logout](analysis/diagrams/activity/AD_U3.png)
+![U3: Logout](EPS_Report_LaTeX/diagrams/activity/AD_U3.png)
 
-![U4: View/Track Escrows](analysis/diagrams/activity/AD_U4.png)
+![U4: View/Track Escrows](EPS_Report_LaTeX/diagrams/activity/AD_U4.png)
 
-![U5: Open Dispute](analysis/diagrams/activity/AD_U5.png)
+![U5: Open Dispute](EPS_Report_LaTeX/diagrams/activity/AD_U5.png)
 
-![U6: Submit Dispute Evidence](analysis/diagrams/activity/AD_U6.png)
+![U6: Submit Dispute Evidence](EPS_Report_LaTeX/diagrams/activity/AD_U6.png)
 
-![U7: Propose/Withdraw Full Refund](analysis/diagrams/activity/AD_U7.png)
+![U7: Propose/Withdraw Full Refund](EPS_Report_LaTeX/diagrams/activity/AD_U7.png)
 
-![U8: Accept/Reject Refund Proposal](analysis/diagrams/activity/AD_U8.png)
+![U8: Accept/Reject Refund Proposal](EPS_Report_LaTeX/diagrams/activity/AD_U8.png)
 
-### Buyer's Use cases
+### Buyer Use Cases
 
-![B1: Create Escrow](analysis/diagrams/activity/AD_B1.png)
+![B1: Create Escrow](EPS_Report_LaTeX/diagrams/activity/AD_B1.png)
 
-![B2: Cancel Unfunded Escrow](analysis/diagrams/activity/AD_B2.png)
+![B2: Cancel Unfunded Escrow](EPS_Report_LaTeX/diagrams/activity/AD_B2.png)
 
-![B3: Fund Escrow](analysis/diagrams/activity/AD_B3.png)
+![B3: Fund Escrow](EPS_Report_LaTeX/diagrams/activity/AD_B3.png)
 
-![B4: Confirm Acceptance and Request Release](analysis/diagrams/activity/AD_B4.png)
+![B4: Confirm Acceptance and Request Release](EPS_Report_LaTeX/diagrams/activity/AD_B4.png)
 
-### Seller's Use cases
+### Seller Use Cases
 
-![S1: Accept/Reject Escrow Terms](analysis/diagrams/activity/AD_S1.png)
+![S1: Accept/Reject Escrow Terms](EPS_Report_LaTeX/diagrams/activity/AD_S1.png)
 
-![S2: Record Delivery/Service Completion](analysis/diagrams/activity/AD_S2.png)
+![S2: Record Delivery/Service Completion](EPS_Report_LaTeX/diagrams/activity/AD_S2.png)
 
-### Admin's Use cases
+### Admin Use Cases
 
-![A1: Review and Resolve Dispute](analysis/diagrams/activity/AD_A1.png)
+![A1: Review and Resolve Dispute](EPS_Report_LaTeX/diagrams/activity/AD_A1.png)
 
-![A2: Configure Escrow Policy Parameters](analysis/diagrams/activity/AD_A2.png)
+![A2: Configure Escrow Policy Parameters](EPS_Report_LaTeX/diagrams/activity/AD_A2.png)
 
-![A3: View Basic Analytics](analysis/diagrams/activity/AD_A3.png)
+![A3: View Basic Analytics](EPS_Report_LaTeX/diagrams/activity/AD_A3.png)
 
-![A4: View Audit Trail](analysis/diagrams/activity/AD_A4.png)
+![A4: View Audit Trail](EPS_Report_LaTeX/diagrams/activity/AD_A4.png)
 
-![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers](analysis/diagrams/activity/AD_A5.png)
+![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers](EPS_Report_LaTeX/diagrams/activity/AD_A5.png)
 
-### Payment Integration's Use cases
+### Payment Integration Use Cases
 
-![P1: Confirm Funding](analysis/diagrams/activity/AD_P1.png)
+![P1: Confirm Funding](EPS_Report_LaTeX/diagrams/activity/AD_P1.png)
 
-![P2: Execute and Confirm Release](analysis/diagrams/activity/AD_P2.png)
+![P2: Execute and Confirm Release](EPS_Report_LaTeX/diagrams/activity/AD_P2.png)
 
-![P3: Execute and Confirm Refund](analysis/diagrams/activity/AD_P3.png)
+![P3: Execute and Confirm Refund](EPS_Report_LaTeX/diagrams/activity/AD_P3.png)
 
 ## Sequence Diagram
 
 Sequence diagrams show actor, boundary, control and entity interactions. Large flows continue in the referenced modules; B1.API and U4.API use the same business rules as their user-interface variants.
 
-### User's Use cases
+### User Use Cases
 
-![U1: Register](analysis/diagrams/sequence/SD_U1.png)
+![U1: Register](EPS_Report_LaTeX/diagrams/sequence/SD_U1.png)
 
-![U1: Register (continued: U1_enrollment)](analysis/diagrams/sequence/SD_U1_enrollment.png)
+![U1: Register (continued: U1_enrollment)](EPS_Report_LaTeX/diagrams/sequence/SD_U1_enrollment.png)
 
-![U2: Login with MFA](analysis/diagrams/sequence/SD_U2.png)
+![U2: Login with MFA](EPS_Report_LaTeX/diagrams/sequence/SD_U2.png)
 
-![U2: Login with MFA (continued: U2_mfa)](analysis/diagrams/sequence/SD_U2_mfa.png)
+![U2: Login with MFA (continued: U2_mfa)](EPS_Report_LaTeX/diagrams/sequence/SD_U2_mfa.png)
 
-![U3: Logout](analysis/diagrams/sequence/SD_U3.png)
+![U3: Logout](EPS_Report_LaTeX/diagrams/sequence/SD_U3.png)
 
-![U3: Logout (continued: U3_authorized_flow)](analysis/diagrams/sequence/SD_U3_authorized_flow.png)
+![U3: Logout (continued: U3_authorized_flow)](EPS_Report_LaTeX/diagrams/sequence/SD_U3_authorized_flow.png)
 
-![U4: View/Track Escrows](analysis/diagrams/sequence/SD_U4.png)
+![U4: View/Track Escrows](EPS_Report_LaTeX/diagrams/sequence/SD_U4.png)
 
-![U4: View/Track Escrows (continued: U4_outcomes)](analysis/diagrams/sequence/SD_U4_outcomes.png)
+![U4: View/Track Escrows (continued: U4_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U4_outcomes.png)
 
-![U4: View/Track Escrows (continued: U4_tracking)](analysis/diagrams/sequence/SD_U4_tracking.png)
+![U4: View/Track Escrows (continued: U4_tracking)](EPS_Report_LaTeX/diagrams/sequence/SD_U4_tracking.png)
 
-![U4.API: View/Track Escrows](analysis/diagrams/sequence/SD_U4.API.png)
+![U4.API: View/Track Escrows](EPS_Report_LaTeX/diagrams/sequence/SD_U4.API.png)
 
-![U4.API: View/Track Escrows (continued: U4.API_authorized_request)](analysis/diagrams/sequence/SD_U4.API_authorized_request.png)
+![U4.API: View/Track Escrows (continued: U4.API_authorized_request)](EPS_Report_LaTeX/diagrams/sequence/SD_U4.API_authorized_request.png)
 
-![U4.API: View/Track Escrows (continued: U4.API_outcomes)](analysis/diagrams/sequence/SD_U4.API_outcomes.png)
+![U4.API: View/Track Escrows (continued: U4.API_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U4.API_outcomes.png)
 
-![U5: Open Dispute](analysis/diagrams/sequence/SD_U5.png)
+![U5: Open Dispute](EPS_Report_LaTeX/diagrams/sequence/SD_U5.png)
 
-![U5: Open Dispute (continued: U5_outcomes)](analysis/diagrams/sequence/SD_U5_outcomes.png)
+![U5: Open Dispute (continued: U5_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U5_outcomes.png)
 
-![U6: Submit Dispute Evidence](analysis/diagrams/sequence/SD_U6.png)
+![U6: Submit Dispute Evidence](EPS_Report_LaTeX/diagrams/sequence/SD_U6.png)
 
-![U6: Submit Dispute Evidence (continued: U6_outcomes)](analysis/diagrams/sequence/SD_U6_outcomes.png)
+![U6: Submit Dispute Evidence (continued: U6_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U6_outcomes.png)
 
-![U7: Propose/Withdraw Full Refund](analysis/diagrams/sequence/SD_U7.png)
+![U7: Propose/Withdraw Full Refund](EPS_Report_LaTeX/diagrams/sequence/SD_U7.png)
 
-![U7: Propose/Withdraw Full Refund (continued: U7_outcomes)](analysis/diagrams/sequence/SD_U7_outcomes.png)
+![U7: Propose/Withdraw Full Refund (continued: U7_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U7_outcomes.png)
 
-![U8: Accept/Reject Refund Proposal](analysis/diagrams/sequence/SD_U8.png)
+![U8: Accept/Reject Refund Proposal](EPS_Report_LaTeX/diagrams/sequence/SD_U8.png)
 
-![U8: Accept/Reject Refund Proposal (continued: U8_outcomes)](analysis/diagrams/sequence/SD_U8_outcomes.png)
+![U8: Accept/Reject Refund Proposal (continued: U8_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_U8_outcomes.png)
 
-![U8: Accept/Reject Refund Proposal (continued: U8_accept_refund)](analysis/diagrams/sequence/SD_U8_accept_refund.png)
+![U8: Accept/Reject Refund Proposal (continued: U8_accept_refund)](EPS_Report_LaTeX/diagrams/sequence/SD_U8_accept_refund.png)
 
-### Buyer's Use cases
+### Buyer Use Cases
 
-![B1: Create Escrow](analysis/diagrams/sequence/SD_B1.png)
+![B1: Create Escrow](EPS_Report_LaTeX/diagrams/sequence/SD_B1.png)
 
-![B1: Create Escrow (continued: B1_outcomes)](analysis/diagrams/sequence/SD_B1_outcomes.png)
+![B1: Create Escrow (continued: B1_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_B1_outcomes.png)
 
-![B1.API: Create Escrow](analysis/diagrams/sequence/SD_B1.API.png)
+![B1.API: Create Escrow](EPS_Report_LaTeX/diagrams/sequence/SD_B1.API.png)
 
-![B1.API: Create Escrow (continued: B1.API_authorized_request)](analysis/diagrams/sequence/SD_B1.API_authorized_request.png)
+![B1.API: Create Escrow (continued: B1.API_authorized_request)](EPS_Report_LaTeX/diagrams/sequence/SD_B1.API_authorized_request.png)
 
-![B2: Cancel Unfunded Escrow](analysis/diagrams/sequence/SD_B2.png)
+![B2: Cancel Unfunded Escrow](EPS_Report_LaTeX/diagrams/sequence/SD_B2.png)
 
-![B2: Cancel Unfunded Escrow (continued: B2_outcomes)](analysis/diagrams/sequence/SD_B2_outcomes.png)
+![B2: Cancel Unfunded Escrow (continued: B2_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_B2_outcomes.png)
 
-![B3: Fund Escrow](analysis/diagrams/sequence/SD_B3.png)
+![B3: Fund Escrow](EPS_Report_LaTeX/diagrams/sequence/SD_B3.png)
 
-![B3: Fund Escrow (continued: B3_funding)](analysis/diagrams/sequence/SD_B3_funding.png)
+![B3: Fund Escrow (continued: B3_funding)](EPS_Report_LaTeX/diagrams/sequence/SD_B3_funding.png)
 
-![B4: Confirm Acceptance and Request Release](analysis/diagrams/sequence/SD_B4.png)
+![B4: Confirm Acceptance and Request Release](EPS_Report_LaTeX/diagrams/sequence/SD_B4.png)
 
-![B4: Confirm Acceptance and Request Release (continued: B4_outcomes)](analysis/diagrams/sequence/SD_B4_outcomes.png)
+![B4: Confirm Acceptance and Request Release (continued: B4_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_B4_outcomes.png)
 
-### Seller's Use cases
+### Seller Use Cases
 
-![S1: Accept/Reject Escrow Terms](analysis/diagrams/sequence/SD_S1.png)
+![S1: Accept/Reject Escrow Terms](EPS_Report_LaTeX/diagrams/sequence/SD_S1.png)
 
-![S1: Accept/Reject Escrow Terms (continued: S1_outcomes)](analysis/diagrams/sequence/SD_S1_outcomes.png)
+![S1: Accept/Reject Escrow Terms (continued: S1_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_S1_outcomes.png)
 
-![S2: Record Delivery/Service Completion](analysis/diagrams/sequence/SD_S2.png)
+![S2: Record Delivery/Service Completion](EPS_Report_LaTeX/diagrams/sequence/SD_S2.png)
 
-![S2: Record Delivery/Service Completion (continued: S2_outcomes)](analysis/diagrams/sequence/SD_S2_outcomes.png)
+![S2: Record Delivery/Service Completion (continued: S2_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_S2_outcomes.png)
 
-### Admin's Use cases
+### Admin Use Cases
 
-![A1: Review and Resolve Dispute](analysis/diagrams/sequence/SD_A1.png)
+![A1: Review and Resolve Dispute](EPS_Report_LaTeX/diagrams/sequence/SD_A1.png)
 
-![A1: Review and Resolve Dispute (continued: A1_decision)](analysis/diagrams/sequence/SD_A1_decision.png)
+![A1: Review and Resolve Dispute (continued: A1_decision)](EPS_Report_LaTeX/diagrams/sequence/SD_A1_decision.png)
 
-![A1: Review and Resolve Dispute (continued: A1_outcomes)](analysis/diagrams/sequence/SD_A1_outcomes.png)
+![A1: Review and Resolve Dispute (continued: A1_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_A1_outcomes.png)
 
-![A2: Configure Escrow Policy Parameters](analysis/diagrams/sequence/SD_A2.png)
+![A2: Configure Escrow Policy Parameters](EPS_Report_LaTeX/diagrams/sequence/SD_A2.png)
 
-![A2: Configure Escrow Policy Parameters (continued: A2_outcomes)](analysis/diagrams/sequence/SD_A2_outcomes.png)
+![A2: Configure Escrow Policy Parameters (continued: A2_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_A2_outcomes.png)
 
-![A3: View Basic Analytics](analysis/diagrams/sequence/SD_A3.png)
+![A3: View Basic Analytics](EPS_Report_LaTeX/diagrams/sequence/SD_A3.png)
 
-![A3: View Basic Analytics (continued: A3_outcomes)](analysis/diagrams/sequence/SD_A3_outcomes.png)
+![A3: View Basic Analytics (continued: A3_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_A3_outcomes.png)
 
-![A4: View Audit Trail](analysis/diagrams/sequence/SD_A4.png)
+![A4: View Audit Trail](EPS_Report_LaTeX/diagrams/sequence/SD_A4.png)
 
-![A4: View Audit Trail (continued: A4_outcomes)](analysis/diagrams/sequence/SD_A4_outcomes.png)
+![A4: View Audit Trail (continued: A4_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_A4_outcomes.png)
 
-![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers](analysis/diagrams/sequence/SD_A5.png)
+![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers](EPS_Report_LaTeX/diagrams/sequence/SD_A5.png)
 
-![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_reconciliation)](analysis/diagrams/sequence/SD_A5_reconciliation.png)
+![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_reconciliation)](EPS_Report_LaTeX/diagrams/sequence/SD_A5_reconciliation.png)
 
-![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_outcomes)](analysis/diagrams/sequence/SD_A5_outcomes.png)
+![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_A5_outcomes.png)
 
-![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_retry)](analysis/diagrams/sequence/SD_A5_retry.png)
+![A5: Reconcile Pending Transactions/Retry Confirmed-Failed Transfers (continued: A5_retry)](EPS_Report_LaTeX/diagrams/sequence/SD_A5_retry.png)
 
-### Payment Integration's Use cases
+### Payment Integration Use Cases
 
-![P1: Confirm Funding](analysis/diagrams/sequence/SD_P1.png)
+![P1: Confirm Funding](EPS_Report_LaTeX/diagrams/sequence/SD_P1.png)
 
-![P1: Confirm Funding (continued: P1_outcomes)](analysis/diagrams/sequence/SD_P1_outcomes.png)
+![P1: Confirm Funding (continued: P1_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_P1_outcomes.png)
 
-![P1: Confirm Funding (continued: P1_confirmed_receipt)](analysis/diagrams/sequence/SD_P1_confirmed_receipt.png)
+![P1: Confirm Funding (continued: P1_confirmed_receipt)](EPS_Report_LaTeX/diagrams/sequence/SD_P1_confirmed_receipt.png)
 
-![P2: Execute and Confirm Release](analysis/diagrams/sequence/SD_P2.png)
+![P2: Execute and Confirm Release](EPS_Report_LaTeX/diagrams/sequence/SD_P2.png)
 
-![P2: Execute and Confirm Release (continued: P2_settlement)](analysis/diagrams/sequence/SD_P2_settlement.png)
+![P2: Execute and Confirm Release (continued: P2_settlement)](EPS_Report_LaTeX/diagrams/sequence/SD_P2_settlement.png)
 
-![P2: Execute and Confirm Release (continued: P2_outcomes)](analysis/diagrams/sequence/SD_P2_outcomes.png)
+![P2: Execute and Confirm Release (continued: P2_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_P2_outcomes.png)
 
-![P3: Execute and Confirm Refund](analysis/diagrams/sequence/SD_P3.png)
+![P3: Execute and Confirm Refund](EPS_Report_LaTeX/diagrams/sequence/SD_P3.png)
 
-![P3: Execute and Confirm Refund (continued: P3_settlement)](analysis/diagrams/sequence/SD_P3_settlement.png)
+![P3: Execute and Confirm Refund (continued: P3_settlement)](EPS_Report_LaTeX/diagrams/sequence/SD_P3_settlement.png)
 
-![P3: Execute and Confirm Refund (continued: P3_outcomes)](analysis/diagrams/sequence/SD_P3_outcomes.png)
+![P3: Execute and Confirm Refund (continued: P3_outcomes)](EPS_Report_LaTeX/diagrams/sequence/SD_P3_outcomes.png)
 
 ## Non-functional Requirements
 

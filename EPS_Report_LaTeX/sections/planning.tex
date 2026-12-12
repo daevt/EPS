@@ -1,0 +1,198 @@
+% Editable text adapted from source/Introduction_Planning_EPS.pdf.
+\chapter{Planning}
+\label{chap:planning}
+
+\section{Motivation}
+
+With the rise of online transactions, users expect fast, secure, and reliable payments. Delays, high fees, and poor coordination between buyers, sellers, and platforms still make these transactions difficult. More importantly, the parties may disagree about what was promised, what was delivered, and when the seller should be paid.
+
+EPS gives both parties a record of the agreement and the payment status. It holds the agreed amount until the conditions for a release or refund are met and provides a process for resolving disputes. The initial system request and feasibility analysis consider a potential commercial service. The project plan in Section~\ref{sec:project-scope} limits the academic MVP to a simulation.
+
+\section{Initial System Request}
+
+\subsection{Business Need}
+
+Businesses and individuals turn to escrow payment systems to meet several operational needs.
+\begin{itemize}
+  \item \textbf{Building trust between strangers.} Protect buyers and sellers by holding funds in a neutral account until agreed conditions are met.
+  \item \textbf{Supporting high-value transactions.} Provide safeguards for large purchases such as real estate, vehicles, or bulk orders.
+  \item \textbf{Enabling cross-border trade.} Help parties manage transactions involving different currencies, regulations, and legal systems.
+  \item \textbf{Reducing disputes and chargebacks.} Record the terms and evidence of delivery so that disagreements can be resolved with less manual effort.
+  \item \textbf{Supporting marketplaces and platforms.} Allow e-commerce and freelancing platforms to embed escrow in their checkout and order management processes.
+  \item \textbf{Automating financial workflows.} Track each transaction from funding through conditional release, dispute handling, and reporting.
+\end{itemize}
+
+\subsection{Business Requirements}
+
+Businesses evaluating a commercial escrow provider would consider the following requirements.
+\begin{itemize}
+  \item \textbf{Security and compliance.} Identify applicable licensing, customer verification, anti-money laundering, payment security, and privacy obligations.
+  \item \textbf{Segregated accounts and auditability.} Keep customer funds separate from operating funds and maintain an append-only audit trail of state changes.
+  \item \textbf{Conditional release.} Support agreed conditions such as buyer confirmation, delivery verification, milestone approval, or a time limit.
+  \item \textbf{Dispute resolution.} Provide a communication portal and a structured process for evidence submission, mediation, and arbitration.
+  \item \textbf{Integration.} Connect e-commerce platforms, accounting software, logistics providers, and banks through APIs.
+  \item \textbf{Scalability and reliability.} Handle growing escrow volume while maintaining performance and availability.
+  \item \textbf{Reporting and analytics.} Report escrow volume, release times, dispute rates, and relevant compliance metrics.
+  \item \textbf{Cost and fee structure.} Disclose escrow, transaction, and currency conversion fees before the parties commit.
+  \item \textbf{Customer support.} Provide responsive support through multiple channels for disputes and payment issues.
+  \item \textbf{International payments.} Support multiple currencies, show exchange rates, and account for regional requirements.
+\end{itemize}
+
+\subsection{Business Value}
+
+The proposed service could deliver value in six areas.
+\begin{itemize}
+  \item \textbf{Trust.} A neutral escrow account reduces the risk that either party will have to rely solely on the other's promise.
+  \item \textbf{Efficiency.} Automated verification and conditional release reduce paperwork and operational delays.
+  \item \textbf{Security.} Segregated accounts, encryption, and audit logs help protect funds and transaction data.
+  \item \textbf{Cost savings.} Clear terms and recorded evidence can reduce the cost of handling disputes and chargebacks.
+  \item \textbf{User experience.} A single platform lets both parties follow the progress of the same agreement.
+  \item \textbf{Market expansion.} Cross-border and multi-currency support could open new markets for merchants.
+\end{itemize}
+
+\subsection{Special Issues or Constraints}
+
+\begin{itemize}
+  \item \textbf{Regulatory compliance.} Determine the licenses and central bank requirements applicable to the service in each operating region.
+  \item \textbf{Segregated account management.} Establish banking partnerships and internal controls for holding customer funds.
+  \item \textbf{Scalability.} Plan for high transaction volumes and concurrent requests during peak periods.
+  \item \textbf{Security.} Address encryption, MFA, fraud detection, and access to sensitive information.
+  \item \textbf{Integration.} Coordinate interfaces with banks, gateways, logistics providers, and marketplaces.
+  \item \textbf{Dispute resolution fairness.} Define transparent rules for evidence submission and arbitration and assign staff to review exceptional cases.
+  \item \textbf{Usability.} Keep the interface understandable for buyers, sellers, and administrators.
+  \item \textbf{Cross-border complexity.} Account for differences in currencies, regulations, and legal systems.
+\end{itemize}
+
+\section{Feasibility Analysis}
+
+\subsection{Technical Feasibility}
+
+\textbf{Technical resources.} Web and cloud technologies provide several options for implementing EPS.
+\begin{itemize}
+  \item \textbf{Frontend.} ReactJS or Angular for responsive web interfaces.
+  \item \textbf{Backend.} Node.js, Django, or Spring Boot for APIs and escrow logic.
+  \item \textbf{Database.} PostgreSQL or MongoDB for escrow records and audit logs. The MVP design uses PostgreSQL for its relational model.
+  \item \textbf{Cloud infrastructure.} AWS, Azure, or Google Cloud for scaling, load balancing, and disaster recovery.
+  \item \textbf{Security.} AES-256 encryption, TLS, OAuth 2.0, and MFA.
+  \item \textbf{Escrow services.} The MVP uses mock payment interfaces and rules for funding and settlement. Commercial deployment would also require assessment of banking arrangements, logistics APIs, and customer verification services.
+\end{itemize}
+
+\textbf{Technical expertise.} The team needs skills in API integration, database management, encryption, and financial data processing. A commercial service would also require expertise in escrow operations and compliance.
+
+\textbf{Risk assessment.} The main project risks concern time, staffing, and functional scope. Banking partnerships and regulatory review introduce additional dependencies for a commercial launch.
+
+\subsection{Operational Feasibility}
+
+\textbf{User readiness.} Banks, fintech firms, marketplaces, and their customers already use online payment platforms. EPS must make the additional steps of accepting terms, confirming delivery, and resolving disputes clear to both parties.
+
+\textbf{Organizational impact.} A common workflow for escrow creation, conditional release, and dispute routing helps separate technical responsibilities from business decisions.
+
+\textbf{Maintenance and support.} Two teams would share responsibility for a live service.
+\begin{itemize}
+  \item The \textbf{Technical Team} would maintain availability, monitor security, fix defects, and manage infrastructure.
+  \item The \textbf{Operations and Compliance Team} would handle disputes, customer support, know-your-customer (KYC) and anti-money laundering (AML) reviews, and regulatory reporting.
+\end{itemize}
+
+\subsection{Economic Feasibility}
+
+The following figures are preliminary estimates for a commercial deployment. The academic simulation does not collect fees or generate revenue.
+
+\textbf{Cost of development.} Initial setup is estimated at US\$120,000--US\$150,000 for backend and frontend development, escrow account and API integration, interface design, security, testing, and deployment. Recurring costs are estimated at US\$4,000--US\$7,000 per month for cloud hosting, segregated account maintenance, compliance monitoring, and support.
+
+\textbf{Revenue generation.} Potential sources of revenue include the following.
+\begin{itemize}
+  \item \textbf{Escrow fees.} An estimated commission of 0.5\%--1.5\% per successful escrow transaction to cover fund holding, protection, and dispute handling.
+  \item \textbf{Subscriptions.} Monthly or annual plans for marketplaces, SMEs, and financial institutions.
+  \item \textbf{Value-added services.} Premium features such as dispute arbitration, real-time analytics, and custom API integrations.
+\end{itemize}
+
+\textbf{Cost efficiency and return on investment.} Automating verification and dispute routing could reduce manual work. The initial plan assumes a break-even period of 2--3 years. Validating this estimate requires transaction volumes, average transaction values, subscription uptake, and operating cost data.
+
+\subsection{Legal \& Regulatory Feasibility}
+
+The academic MVP uses synthetic data and simulated payments. It neither holds real funds nor claims regulatory approval. The following issues remain open for a commercial service.
+
+\begin{itemize}
+  \item \textbf{Licensing and custody.} A legal review in Vietnam would need to determine how the proposed service is classified, whether intermediary payment licensing by the State Bank of Vietnam (SBV) applies, and whether payment guarantee accounts at partner banks are required.
+  \item \textbf{Third-party services.} Contracts with banks, logistics providers, and KYC/AML vendors would need to define responsibilities for funds, evidence, and personal data.
+  \item \textbf{Data privacy and payment security.} A review would need to establish which Vietnamese rules on non-cash payments, SBV guidance, privacy requirements such as the GDPR, and payment security standards such as PCI DSS apply. The proposed safeguards include encryption, strong authentication, segregated accounts, and clear terms of service.
+\end{itemize}
+
+\subsection{Market Feasibility}
+
+\textbf{Demand.} Growth in digital commerce, cross-border trade, and high-value online transactions could increase demand for escrow services.
+
+\textbf{Competitive landscape.} Some providers are tied to specific banks, law firms, or marketplaces. An independent platform with accessible APIs and transparent fees could serve customers who need to work across several platforms.
+
+\textbf{Target market.} Potential customers include SMEs, online marketplaces, freelancers, cross-border traders, and financial institutions seeking flexible escrow integration.
+
+\textbf{Market potential.} Adoption depends on how many users would choose escrow and what fees they would accept.
+
+\section{Initial Project Plan}
+
+\subsection{Project Scope Estimation}
+\label{sec:project-scope}
+
+\textbf{Main objective.} Develop an academic MVP that models the full escrow lifecycle for goods and services, from creation and funding through holding the funds and confirming a release or refund. Each escrow has one Buyer, one distinct Seller, and one full amount in whole VND. The project includes an administrative dashboard and APIs for merchants and marketplaces.
+
+\textbf{Functional scope of the MVP}
+\begin{itemize}
+  \item Guests register ordinary accounts and enroll in MFA. Buyer and Seller roles depend on the agreement. Admin accounts are provisioned in advance. Human users log in with a password and a time-based one-time password (TOTP)~\cite{totp}.
+  \item The Buyer creates an escrow and the Seller reviews its terms. The Seller must accept before the Buyer funds it. Both parties can track the agreement.
+  \item A Partner Bank mock and a Payment Gateway mock simulate funding. EPS records the funds as held only after receipt is confirmed. The Bank mock handles releases and the original funding provider handles refunds.
+  \item The Admin can configure delivery evidence requirements for goods and services. Each escrow retains the policy in force when it was created. The Seller records delivery and the Buyer explicitly confirms acceptance to request an ordinary release.
+  \item Either party can propose a full refund for the other to approve or open a dispute. The Admin reviews evidence and decides on one full release or refund. An unresolved provider response leaves the transfer pending for reconciliation.
+  \item Authorized merchant and marketplace clients can create and track their own escrows through a separate API. The design uses OAuth 2.0~\cite{oauth} for client authorization and TLS for transport.
+  \item The Admin can inspect a read-only audit trail and basic analytics for simulated transactions. EPS records state changes and distinguishes pending transfers from confirmed outcomes.
+\end{itemize}
+
+Real funds, segregated bank accounts, fees, currency conversion, milestones, partial payouts, and automatic release are outside this simulation.
+
+\textbf{Estimated timeline.} The plan assigns the following durations to the six phases.
+\begin{itemize}
+  \item \textbf{2 weeks} for requirements analysis.
+  \item \textbf{3 weeks} for system and UI/UX design.
+  \item \textbf{7 weeks} for backend, escrow logic, and API development.
+  \item \textbf{5 weeks} for frontend and dashboard development in parallel with backend development.
+  \item \textbf{2 weeks} for the dispute workflow and integration.
+  \item \textbf{2 weeks} for testing, security review, penetration testing, and deployment.
+\end{itemize}
+
+The six phases total \textbf{21 weeks} if performed sequentially. If the five weeks of frontend work fall entirely within the seven weeks of backend work and all other phases run in sequence, the elapsed time is \textbf{16 weeks} ($2 + 3 + 7 + 2 + 2$). This schedule depends on having enough staff for concurrent development. The final two weeks include checks for payment failures, duplicate transfers, and unauthorized access.
+
+\newpage
+\noindent\textbf{Planned deliverables.} The project covers design, implementation and testing.
+\begin{itemize}
+  \item Requirements specification document
+  \item System architecture and database design
+  \item API specification
+  \item Frontend and backend source code
+  \item Escrow conditions and dispute policy document
+  \item Test report and deployment guide
+\end{itemize}
+
+This report covers analysis and design. Implementation, test results, and deployment documentation are planned separately.
+
+\subsection{Staffing Plan}
+
+A small team may combine roles, provided that responsibility for each activity remains clear.
+\begin{itemize}
+  \item \textbf{Project Manager / Business Analyst.} Oversees planning, requirements gathering, stakeholder coordination, and the schedule. Consults legal and compliance specialists on dispute policy and any proposed commercial use.
+  \item \textbf{Technical Lead.} Defines the architecture, technology stack, and coding standards. Oversees integration, code reviews, scalability, and security.
+  \item \textbf{Full-Stack Developer.} Implements backend APIs, frontend dashboards, database operations, escrow logic, and user interactions.
+  \item \textbf{DevOps and Security Engineer.} Manages continuous integration and deployment, infrastructure monitoring, TLS configuration, security policies, and disaster recovery.
+  \item \textbf{QA Engineer / UI-UX Designer.} Performs functional, integration, and load testing. Reviews data handling and improves the user experience.
+  \item \textbf{Operations and Compliance Specialist (part-time or shared).} Reviews dispute handling and customer support procedures. For a commercial service, this role would also coordinate KYC/AML reviews, banking arrangements, and regulatory reporting.
+\end{itemize}
+
+\subsection{CASE Tools}
+
+The following tools are candidates for development and operation of EPS.
+\begin{itemize}
+  \item \textbf{Modeling and design.} StarUML or Enterprise Architect for use case, class, and sequence diagrams. Figma for interface wireframes and collaborative design.
+  \item \textbf{Project management.} Jira for backlog and sprint tracking.
+  \item \textbf{Development and CI/CD.} Git with GitHub or GitLab for version control. GitHub Actions or GitLab CI for automated builds, tests, and deployment. Docker for containers and Kubernetes if orchestration is needed.
+  \item \textbf{Database and API tools.} PostgreSQL for data storage. Postman and Swagger (OpenAPI) for API testing and documentation.
+  \item \textbf{Testing and security.} Pytest or Jest for unit and integration tests. SonarQube and Dependabot for code quality and dependency checks. k6 or JMeter for performance and load testing.
+  \item \textbf{Monitoring and logging.} The ELK Stack for centralized logging, with Prometheus and Grafana for monitoring and alerts.
+\end{itemize}

@@ -3,7 +3,7 @@
 \chapter{Design}
 \section{Architecture Design}
 
-This section defines the architecture of the Escrow Payment System (EPS) specified in Chapter 3. It uses boundary--control--entity (BCE) classes, the same stereotypes as the lifelines of the sequence diagrams in section 3.4; they correspond to the View, Controller and Model packages of a conventional layered design. It is the basis for 4.2 Class Specification Design and 4.3 Data Storage Design. EPS is an academic escrow simulation: each agreement has one Buyer, one distinct Seller and one full VND amount, funded and paid out through a Partner Bank mock or a Payment Gateway mock.
+The EPS architecture uses the boundary, control and entity roles introduced in the sequence diagrams in Section~3.4. These roles correspond to the View, Controller and Model packages of a layered design. The package and class diagrams use UML notation~\cite{uml}. Sections~4.2 and~4.3 specify the classes and their storage. Each agreement has one Buyer, one distinct Seller and a single amount in whole VND. The Partner Bank and Payment Gateway are simulated providers.
 
 \subsection{Package Diagram}
 
@@ -48,7 +48,7 @@ Escrow is the centre of the model. The associations are:
 \item Escrow 1 -- 1 Terms, and Escrow 1 -- 0..1 Delivery.
 \item Escrow 1 -- 0..* RefundProposal, with at most one PENDING proposal at a time.
 \item Escrow 1 -- 0..1 Dispute, and Dispute 1 -- 0..* Evidence.
-\item Escrow 1 -- 1..* PaymentAttempt: funding, release and refund attempts, with retries linked to the failed attempt.
+\item Escrow 1 -- 0..* PaymentAttempt. A new escrow has no attempts until the Buyer initiates funding (B3). A payout retry links to the failed attempt.
 \end{itemize}
 
 {\fontsize{10}{12.5}\selectfont\setlength{\tabcolsep}{4pt}
@@ -246,7 +246,7 @@ Some sequence views show provider calls or state updates as a single message. In
 \endfoot\endlastfoot
 \textbf{Check} & \textbf{Result} \\\hline
 Every use case of sections 3.1 and 3.2 (22 use cases plus B1.API and U4.API) is served by at least one control class & Yes, see 4.1.3 \\\hline
-Every class name matches a lifeline of the sequence diagrams in section 3.4 & Yes: Account UI, Login UI, Escrow UI, Admin UI, Merchant Boundary, Payment Boundary; Account Control, Access Control, Client Access, Escrow Control, Dispute Control, Payment Control, Policy Control, Analytics Control, Audit Control; Account, Session, Escrow, Terms, Delivery, Proposal (RefundProposal), Dispute, Evidence, Attempt (PaymentAttempt), Policy Version, Audit Trail, Analytics View \\\hline
+Classes represented by lifelines in Section 3.4 & Account UI, Login UI, Escrow UI, Admin UI, Merchant Boundary, Payment Boundary, Account Control, Access Control, Client Access, Escrow Control, Dispute Control, Payment Control, Policy Control, Analytics Control, Audit Control, Account, Session, Escrow, Terms, Delivery, Proposal (RefundProposal), Dispute, Evidence, Attempt (PaymentAttempt), Policy Version, Audit Trail, Analytics View \\\hline
 Classes not named as lifelines & MerchantClient, the entity behind Client Access and the merchant\_clients table \\\hline
 Lifecycle states match the use case details & Yes, see 4.1.4 \\\hline
 \end{longtable}}

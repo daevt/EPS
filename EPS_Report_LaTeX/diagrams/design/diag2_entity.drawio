@@ -58,7 +58,7 @@
         <mxCell id="17" parent="16" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Arial;fontColor=#243447;" value="«entity»" vertex="1">
           <mxGeometry height="24" width="225" y="12" as="geometry" />
         </mxCell>
-        <mxCell id="18" parent="16" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID clientId" vertex="1">
+        <mxCell id="18" parent="16" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID merchantClientId" vertex="1">
           <mxGeometry height="24" width="225" y="84" as="geometry" />
         </mxCell>
         <mxCell id="19" parent="16" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String secretHash" vertex="1">
@@ -78,7 +78,7 @@
         <mxCell id="23" parent="22" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Arial;fontColor=#243447;" value="«entity»" vertex="1">
           <mxGeometry height="24" width="325" y="12" as="geometry" />
         </mxCell>
-        <mxCell id="24" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+Int versionId" vertex="1">
+        <mxCell id="24" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID policyVersionId" vertex="1">
           <mxGeometry height="24" width="325" y="84" as="geometry" />
         </mxCell>
         <mxCell id="25" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+Boolean goodsEvidenceRequired" vertex="1">
@@ -130,7 +130,7 @@
         <mxCell id="39" parent="38" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Arial;fontColor=#243447;" value="«entity»" vertex="1">
           <mxGeometry height="24" width="245" y="12" as="geometry" />
         </mxCell>
-        <mxCell id="40" parent="38" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID termsId" vertex="1">
+        <mxCell id="40" parent="38" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID escrowId" vertex="1">
           <mxGeometry height="24" width="245" y="84" as="geometry" />
         </mxCell>
         <mxCell id="41" parent="38" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String deliverable" vertex="1">
@@ -274,10 +274,10 @@
         <mxCell id="83" parent="82" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;movable=0;resizable=0;rotatable=0;points=[];fontFamily=Arial;fontColor=#243447;" value="«entity»" vertex="1">
           <mxGeometry height="24" width="220" y="12" as="geometry" />
         </mxCell>
-        <mxCell id="84" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID eventId" vertex="1">
+        <mxCell id="84" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+Long eventId" vertex="1">
           <mxGeometry height="24" width="220" y="84" as="geometry" />
         </mxCell>
-        <mxCell id="85" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID actorId" vertex="1">
+        <mxCell id="85" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String actorId" vertex="1">
           <mxGeometry height="24" width="220" y="108" as="geometry" />
         </mxCell>
         <mxCell id="86" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String action" vertex="1">
@@ -286,7 +286,7 @@
         <mxCell id="87" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String targetType" vertex="1">
           <mxGeometry height="24" width="220" y="156" as="geometry" />
         </mxCell>
-        <mxCell id="88" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+UUID targetId" vertex="1">
+        <mxCell id="88" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+String targetId" vertex="1">
           <mxGeometry height="24" width="220" y="180" as="geometry" />
         </mxCell>
         <mxCell id="89" parent="82" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Arial;fontColor=#243447;" value="+DateTime occurredAt" vertex="1">
@@ -332,7 +332,7 @@
         </mxCell>
         <UserObject label="buyer" mermaidId="e:Account-&gt;Escrow#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;exitX=0.32;exitY=1;entryX=0;entryY=0.33;" mermaidBaseValue="buyer" id="100">
           <mxCell edge="1" parent="1" source="2" style="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;exitX=0.32;exitY=1;entryX=0;entryY=0.33;" target="29">
-            <mxGeometry relative="1" as="geometry">
+            <mxGeometry x="-0.29" relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="204" y="285" />
               </Array>
@@ -342,7 +342,7 @@
         <mxCell id="101" parent="100" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=top;fontColor=#243447;fontFamily=Arial;" value="1" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry" />
         </mxCell>
-        <mxCell id="102" parent="100" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=bottom;fontColor=#243447;fontFamily=Arial;" value="0..*" vertex="1">
+        <mxCell id="102" parent="100" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=top;fontColor=#243447;fontFamily=Arial;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="1" as="geometry" />
         </mxCell>
         <UserObject label="seller (distinct)" mermaidId="e:Account-&gt;Escrow#1" mermaidBaseStyle="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;exitX=0.67;exitY=1;entryX=0;entryY=0.28;" mermaidBaseValue="seller (distinct)" id="103">
@@ -475,11 +475,11 @@
         <mxCell id="128" parent="127" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=top;fontColor=#243447;fontFamily=Arial;" value="1" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry" />
         </mxCell>
-        <mxCell id="129" parent="127" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=bottom;fontColor=#243447;fontFamily=Arial;" value="1..*" vertex="1">
+        <mxCell id="129" parent="127" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=bottom;fontColor=#243447;fontFamily=Arial;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="1" as="geometry" />
         </mxCell>
-        <UserObject label="retries failed" mermaidId="e:PaymentAttempt-&gt;PaymentAttempt#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;" mermaidBaseValue="retries failed" id="130">
-          <mxCell edge="1" parent="1" source="73" style="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;" target="73">
+        <UserObject label="retry" mermaidId="e:PaymentAttempt-&gt;PaymentAttempt#0" mermaidBaseStyle="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;" mermaidBaseValue="retries failed" id="130">
+          <mxCell edge="1" parent="1" source="73" style="curved=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=14;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;" target="73">
             <mxGeometry relative="1" as="geometry" />
           </mxCell>
         </UserObject>
@@ -491,7 +491,7 @@
         </mxCell>
         <UserObject label="logs transition" mermaidId="e:Escrow-&gt;AuditTrail#0" mermaidBaseStyle="curved=1;dashed=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;exitX=1;exitY=0.56;entryX=0.5;entryY=0;" mermaidBaseValue="logs transition" id="133">
           <mxCell edge="1" parent="1" source="29" style="curved=1;dashed=1;startArrow=none;endArrow=classic;endSize=9;strokeColor=#6482A8;html=1;fontSize=16;labelBackgroundColor=#FFFFFF;fontFamily=Arial;fontColor=#243447;exitX=1;exitY=0.56;entryX=0.5;entryY=0;fixDash=1;" target="82">
-            <mxGeometry relative="1" as="geometry">
+            <mxGeometry x="0.19" relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1754" y="623" />
               </Array>

@@ -1,28 +1,13 @@
-# EPS Analysis - Review of the concise revision
+# EPS Analysis Logic Review
 
-The report follows the sample's five Analysis sections. Additional 3.1
-subsections, FR/BR/state/interface tables, figure-navigation lists and numbered
-NFR subheadings have been removed. Use cases use the eight-field table; NFRs use
-four bold group labels and bullet points.
+- P1 separates verified receipt from local persistence. An unconfirmed save is reconciled using the same funding attempt.
+- A1 checks the evidence revision when saving the decision and reserving the payout. The Admin sees the settlement status after dispatch.
+- B3 dispatches funding through the payment boundary. P1 verifies a callback or status reply for the original attempt. The A5 retry sequence shows the Admin the current status and linked attempt reference when available. P2/P3 classify duplicates, stale results and conflicting finals before applying changes and send one callback reply.
+- U3 separates local logout from server revocation. U4 refresh and Merchant polling repeat authorization and return a new result. A2 carries the change reason and reviewed policy version.
+- The general and focused account diagrams use the same actor definitions. Guest registers and existing accounts log in. The general diagram shows the open dispute and pending refund proposal as preconditions for U6 and U8, respectively.
 
-`report_concise.py` retains all 22 use cases and B1.API/U4.API, including Seller
-approval before funding, Buyer acceptance, full refund/dispute outcomes, pending
-settlement, Merchant access restrictions and duplicate-safe payments. Detailed
-controls/models remain outside the report as supporting sources, not extra
-report sections.
+The full report has 224 pages. Analysis has 99 pages with 22 use cases and 86 figures. The editable board has 87 views, including 57 sequence views for 24 logical sequences.
 
-Current report: 98 Analysis pages, 109 combined pages, 86 figures and about 3,300
-words of companion text excluding figure captions. The editable collection
-retains 87 views, including the navigation map omitted from the report. Diagram
-sources and images were not changed in this text revision.
+The scope separates self-registration from provisioned Admin accounts. The sequential plan spans 21 weeks, or 16 if frontend development fully overlaps backend development. An escrow starts with zero payment attempts. The first attempt is created at B3. An open dispute leaves the underlying escrow state unchanged. Audit event IDs use Long in the class model and bigint in PostgreSQL.
 
-`Report_Structure_Validation.json` checks the five sections and 22 eight-field
-specifications. `PDF_Validation.json` confirms no overfull boxes, missing glyphs,
-unresolved references or blank pages. Both PDF deliverables compile successfully.
-All 11 Introduction/Planning pages render identically to the original; the
-original source PDF remains unchanged.
-
-Earlier native diagram checks remain applicable: 58 sequence views, 374 message
-labels, current source hashes and no detected label intersections. These are
-document checks, not executed EPS application tests. Acceptance scenarios and
-performance targets remain unexecuted.
+The native sequence audit found no errors or intersecting message labels. It flags three close message-row pairs on the compact B3 main view. The printed B3 business text measures 9.103 pt. The validation covers the editable diagrams and compiled reports.

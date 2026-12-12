@@ -7,6 +7,7 @@ import re
 import unicodedata
 from pathlib import Path
 from report_concise import concise_cases, NFR
+from finalize_assets import locate_asset
 
 ROOT = Path(__file__).resolve().parent.parent
 GROUPS = ["User/shared", "Buyer", "Seller", "Admin", "Payment Integration"]
@@ -104,7 +105,11 @@ class Builder:
 
     def figure(self, kind, code, filename, caption, notes="", inline_first=False):
         pdf = Path(filename).with_suffix(".pdf").as_posix()
-        png = (Path("analysis") / Path(filename).with_suffix(".png")).as_posix()
+        relative_png = Path(filename).with_suffix(".png")
+        png_path = self.project / relative_png
+        if not png_path.is_relative_to(self.root) or not png_path.is_file():
+            png_path = self.a / relative_png
+        png = png_path.relative_to(self.root).as_posix()
         self.figures.append(pdf)
         self.labels.append(lab(kind, code))
         if kind == "sequence" and code == "B3":
@@ -118,12 +123,12 @@ class Builder:
 
     def overview(self):
         self.heading(1, "Analysis")
-        self.heading(2, "General Use cases Diagram")
-        self.p("EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The overview is divided into focused views for readability.")
+        self.heading(2, "General Use Case Diagram")
+        self.p("EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The general diagram shows all use cases. The focused diagrams show the actor and use case groups in more detail.")
         for position,d in enumerate(self.ov):
             self.figure("overview",d["id"],d["file"],d["title"].split(" - ",1)[-1],inline_first=position==0)
         actors=[
-            ("Guest","registers an ordinary account and logs in with MFA."),
+            ("Guest","registers an ordinary account and enrolls MFA."),
             ("Buyer","creates and funds an escrow, accepts delivery and requests release."),
             ("Seller","accepts the agreement and records delivery or service completion. Both participants may request a refund or open a dispute."),
             ("Admin","resolves disputes, updates policy, views analytics/audit and reconciles pending transfers."),
@@ -139,11 +144,11 @@ class Builder:
         self.p("Buyer and Seller are roles in each transaction. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.")
 
     def details(self):
-        self.heading(2,"Use case Details")
+        self.heading(2,"Use Case Details")
         for group in GROUPS:
             name="User" if group=="User/shared" else group
             self.tex.append(r"\par\begingroup\ifdim\dimexpr\pagegoal-\pagetotal\relax<180pt\relax\newpage\fi\endgroup"+"\n")
-            self.heading(3,name + "'s Use cases Details")
+            self.heading(3,name + " Use Case Details")
             for u in [u for u in self.ucs if u["group"]==group]:
                 title=u["id"]+": "+u["name"]
                 self.tex.append(r"\par\begingroup\ifdim\dimexpr\pagegoal-\pagetotal\relax<120pt\relax\newpage\fi\endgroup\medskip\noindent\textbf{"+tx(title)+"}\n")
@@ -176,7 +181,7 @@ class Builder:
         self.heading(2,"Activity Diagram")
         for group in GROUPS:
             name="User" if group=="User/shared" else group
-            self.heading(3,name + "'s Use cases")
+            self.heading(3,name + " Use Cases")
             for position,u in enumerate(u for u in self.ucs if u["group"]==group):
                 d=self.ad[u["id"]]
                 self.figure("activity",u["id"],d["filename"],u["id"]+": "+u["name"],inline_first=position==0)
@@ -187,7 +192,7 @@ class Builder:
         rendered=[]
         for group in GROUPS:
             name="User" if group=="User/shared" else group
-            self.heading(3,name + "'s Use cases")
+            self.heading(3,name + " Use Cases")
             first_view=True
             for u in (u for u in self.ucs if u["group"]==group):
                 for code in [u["id"]]+[v["id"] for v in u.get("api_variants",[])]:
@@ -286,14 +291,14 @@ class Builder:
         assert all(ord(c)<128 for c in t), "Unicode in TeX"
         for f in ["Use Case Code","Use Case Name","Actor","Usage","Activation Event","Preconditions","Main Event Flow","Postconditions"]:
             assert t.count("\\textbf{"+f+"}")==22, f
-        assert not re.search(r"\\(?:subsection|subsubsection)\{", t.split("\\section{Use case Details}")[0])
+        assert not re.search(r"\\(?:subsection|subsubsection)\{", t.split("\\section{Use Case Details}")[0])
         assert "\\subsection" not in t.split("\\section{Non-functional Requirements}")[1]
         assert all(r in self.labels for r in re.findall(r"\\ref\{([^}]+)\}",t))
         sections=re.findall(r"\\section\{([^}]+)\}",t)
         assert len(sections)==5
         dest=self.project/"sections"
         dest.mkdir(parents=True,exist_ok=True)
-        (self.a/"Report_Structure_Validation.json").write_text(json.dumps({"report_figure_count":expected,"use_case_count":22,"fields_per_use_case":8,"sections":sections,"numbered_group_sections":["Use case Details","Activity Diagram","Sequence Diagram"],"source_chapters_unchanged":True,"report_style":"Sample outline with concise Analysis wording","figures":self.figures},indent=2),encoding="utf-8")
+        (self.a/"Report_Structure_Validation.json").write_text(json.dumps({"report_figure_count":expected,"use_case_count":22,"fields_per_use_case":8,"sections":sections,"numbered_group_sections":["Use Case Details","Activity Diagram","Sequence Diagram"],"source_chapters_unchanged":True,"report_style":"Sample outline with concise Analysis wording","figures":self.figures},indent=2),encoding="utf-8")
         start=t.index(r"\section{Sequence Diagram}")
         end=t.index(r"\section{Non-functional Requirements}",start)
         sequence=t[start:end]
@@ -308,7 +313,7 @@ class Builder:
                           "sequence_views":len(self.sd),"figure_references":expected,"unique_labels":len(set(self.labels)),
                           "nfr_groups":4,"markdown_word_count":len(re.findall(r"\b[\w'-]+\b",re.sub(r"!\[[^]]*\]\([^)]*\)","",m))),
                           "latex_ascii_only":True,"sections":sections,
-                          "missing_project_pdf_assets":[f for f in self.figures if not (self.project/f).exists()],
+                          "missing_project_pdf_assets":[f for f in self.figures if not locate_asset(f, self.project, self.a).is_file()],
                           "status":"Sources generated and structurally checked; compilation and visual QA are separate."},indent=2))
 
 def main():

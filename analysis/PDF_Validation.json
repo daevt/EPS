@@ -1,54 +1,55 @@
 {
-  "analysis_physical_pages": 99,
-  "full_report_physical_pages": 221,
-  "original_physical_pages": 11,
-  "original_pages_render_comparison": [
-    {
-      "physical_page": 1,
-      "render_pixels_unchanged": true
+  "cover_member_count": 8,
+  "toc_physical_pages": 3,
+  "chapter_start_pages": {
+    "1 Introduction": {
+      "physical": 5,
+      "printed": 1
     },
-    {
-      "physical_page": 2,
-      "render_pixels_unchanged": true
+    "2 Planning": {
+      "physical": 7,
+      "printed": 3
     },
-    {
-      "physical_page": 3,
-      "render_pixels_unchanged": true
+    "3 Analysis": {
+      "physical": 13,
+      "printed": 9
     },
-    {
-      "physical_page": 4,
-      "render_pixels_unchanged": true
+    "4 Design": {
+      "physical": 112,
+      "printed": 108
     },
-    {
-      "physical_page": 5,
-      "render_pixels_unchanged": true
+    "5 Conclusion and Future Work": {
+      "physical": 223,
+      "printed": 219
     },
-    {
-      "physical_page": 6,
-      "render_pixels_unchanged": true
-    },
-    {
-      "physical_page": 7,
-      "render_pixels_unchanged": true
-    },
-    {
-      "physical_page": 8,
-      "render_pixels_unchanged": true
-    },
-    {
-      "physical_page": 9,
-      "render_pixels_unchanged": true
-    },
-    {
-      "physical_page": 10,
-      "render_pixels_unchanged": true
-    },
-    {
-      "physical_page": 11,
-      "render_pixels_unchanged": true
+    "References": {
+      "physical": 224,
+      "printed": 220
     }
-  ],
+  },
+  "full_analysis_physical_pages": 99,
   "design_physical_pages": 111,
+  "full_eight_field_uc_specs": 22,
+  "full_analysis_figures": 86,
+  "dictionary_tables": [
+    "accounts",
+    "sessions",
+    "merchant_clients",
+    "policy_versions",
+    "escrows",
+    "deliveries",
+    "refund_proposals",
+    "disputes",
+    "dispute_evidences",
+    "payment_attempts",
+    "audit_trails"
+  ],
+  "prototype_figures": 17,
+  "interface_specifications": 17,
+  "blank_full_pages": [],
+  "unresolved_full_pages": [],
+  "analysis_physical_pages": 99,
+  "full_report_physical_pages": 224,
   "expected_total_page_relation": true,
   "figure_labels": 86,
   "expected_figures": 86,
@@ -56,7 +57,7 @@
   "shared_sequence_source": true,
   "visual_review": {
     "EPS_Report": {
-      "b3_physical_page": 80,
+      "b3_physical_page": 81,
       "b3_diagram_body_min_font_pt": 9.103,
       "native_14px_body_glyph_count": 656,
       "accepted_proof_body_and_header_counts_match": true,
@@ -85,19 +86,29 @@
   "navigation": {
     "EPS_Analysis.pdf": {
       "internal_link_count": 0,
-      "invalid_targets": []
+      "invalid_targets": [],
+      "toc_destinations": 0,
+      "external_url_count": 0
     },
     "EPS_Report.pdf": {
-      "internal_link_count": 79,
-      "invalid_targets": []
+      "internal_link_count": 348,
+      "invalid_targets": [],
+      "toc_destinations": 131,
+      "external_url_count": 5
+    },
+    "EPS_Sequence_Diagrams.pdf": {
+      "internal_link_count": 0,
+      "invalid_targets": [],
+      "toc_destinations": 0,
+      "external_url_count": 0
     }
   },
   "pdf_hashes": {
-    "EPS_Report.pdf": "f789f3a6c8e4261b512d892d6550ef41c3a77c314c365ec384a55e57e21d3c3b",
-    "EPS_Analysis.pdf": "277ef6c2b20519a0dc50c7d5809133bcc80970429e2753024e8bffda9c63817f",
-    "EPS_Sequence_Diagrams.pdf": "f53d804cf2d7415ab4c877c2b009db542cd4c66c8902c2e0d64bdda32f5a11d5"
+    "EPS_Report.pdf": "d6b2148482797396b3da7031485256d7be8502308ab6e14f22813635e3ebe798",
+    "EPS_Analysis.pdf": "e275421601c60f8f6c13cb79b155b221476fdfd9558e7f5b3f7562697c29f1d8",
+    "EPS_Sequence_Diagrams.pdf": "a565403fb8c43ecdff97a62d9d443411dd1dad189dc54b08670d34d9c3aae61b"
   },
-  "source_pdf_sha256": "156e884c7d7e803766bf135ca22ee137708d0aa08315b7eeef137e9151999ef6",
+  "cover_pdf_sha256": "07bda9a856b8cb5b48e0c943fae1ad74a3a401e45047d67b85fe1fe14b5b0548",
   "sequence_figure_labels": {
     "fig:sequence-u1": "3.30",
     "fig:sequence-u1-enrollment": "3.31",

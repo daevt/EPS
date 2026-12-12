@@ -6,24 +6,29 @@ Previous checkpoints, superseded trials, temporary review files and the earlier 
 
 ## Deliverables
 
-- [Full report](EPS_Report_LaTeX/EPS_Report.pdf) includes Introduction, Planning, Analysis, and Design (221 pages).
+- [Full report](EPS_Report_LaTeX/EPS_Report.pdf) contains the Group 1 cover, a linked table of contents, Introduction, Planning, Analysis, Design, Conclusion and Future Work, and References (224 pages). The three contents pages use Roman numerals. Introduction starts on page 1.
+- [Design chapter](EPS_Report_LaTeX/EPS_Chapter_4_Design.pdf) contains the 111 pages of Chapter 4 with the full report's page numbers.
 - [Analysis report](EPS_Report_LaTeX/EPS_Analysis.pdf): 99 pages.
 - [Sequence diagrams](EPS_Report_LaTeX/EPS_Sequence_Diagrams.pdf): 57 diagram views across 24 logical sequences.
-- [Diagram gallery](EPS_Diagrams_Gallery.html): 86 editable views with PNG, SVG and vector PDF exports.
-- [All diagrams as editable draw.io pages](EPS_Analysis_Diagrams.drawio): 86 pages. [Sequence-only board](EPS_Sequence_Diagrams.drawio): 57 pages.
+- [Diagram gallery](EPS_Diagrams_Gallery.html): 87 editable views with PNG, SVG and vector PDF exports.
+- [All diagrams as editable draw.io pages](EPS_Analysis_Diagrams.drawio): 87 pages. [Sequence-only board](EPS_Sequence_Diagrams.drawio): 57 pages.
 
 ## Source structure
 
-`EPS_Report_LaTeX/main.tex` builds the full and Analysis PDFs. The full report uses the approved EPS cover and Introduction/Planning pages in `source/Introduction_Planning_EPS.pdf`. Editable Analysis content lives in `sections/analysis.tex`. Chapter 4 uses `sections/design*.tex` and the editable drawings and figure exports in `diagrams/design/`. Section 3.4 is in `sections/sequence.tex`, shared by the report and standalone `EPS_Sequence_Diagrams.tex` entry point.
+`EPS_Report_LaTeX/main.tex` builds the full report. It includes `source/cover.pdf` and generates the table of contents. The editable chapter sources are `sections/introduction.tex`, `sections/planning.tex`, `sections/analysis.tex`, `sections/design*.tex` and `sections/conclusion.tex`. Section 3.4 is shared through `sections/sequence.tex`. The bibliography is in `sections/references.tex`. Chapter 4 uses editable drawings and report figures in `diagrams/design/`. The original Introduction and Planning PDFs in the local workspace are historical inputs.
 
-`analysis/diagrams/` stores the 86 current native diagrams and PNG/SVG/vector PDF exports: 7 overview pages, 22 activity diagrams, and 57 sequence views for 24 logical sequences (22 use cases plus B1.API and U4.API). The report shows the general use case diagram and six focused overview figures.
+The active native sources and PNG, SVG and vector PDF exports are distributed across `analysis/diagrams/` and `EPS_Report_LaTeX/diagrams/`. The gallery links to the active files. The 87 views include eight overview views, 22 activities and 57 sequence views for 24 logical sequences. The report includes the general use case diagram and six focused views. The navigation map is available in the gallery.
 
-`EPS_Report_LaTeX/diagrams/` contains the portable copies used by all three LaTeX entry points. `analysis/content_*.json`, model JSON files and scripts retain the specification and render workflow. For future diagram edits, update the canonical native draw.io source, render and review its exports, then compile the reports.
+`analysis/content_*.json`, model JSON files and scripts retain the specification and render workflow. For future diagram edits, update the canonical native draw.io source, render and review its exports, then compile the reports.
 
 ## Rebuild
 
-With Python, pypdf and TeX Live installed, run `python EPS_Report_LaTeX/build_pdf.py`. It compiles all three PDFs and assembles the approved EPS prefix into the full report.
+With Python, pypdf and either pdfLaTeX or Tectonic installed, run `python EPS_Report_LaTeX/build_pdf.py`. The current release uses `--engine tectonic`. The script builds the full report and the standalone Analysis and Sequence PDFs, then extracts Chapter 4 using the chapter bookmarks.
+
+The supplied cover is ready to compile. To change the roster, edit `MEMBERS` in `EPS_Report_LaTeX/source/cover.py` and run that script with ReportLab and Times New Roman or Liberation Serif installed. Rebuild the report afterwards.
+
+Run `python analysis/verify_report_pdf.py` with pypdf, pypdfium2, pdfplumber and Pillow to refresh the checks. Run `python analysis/finish_delivery.py --pack` to rebuild the portable ZIP. The cover and bundled sources include student IDs.
 
 ## Verified artifact checks
 
-The Analysis chapter contains 86 figures, retain all 22 eight-field use cases and four NFR groups, and have no unresolved LaTeX references, overfull boxes, missing glyphs or blank Analysis pages. The approved 11-page EPS prefix renders pixel-identically in the full report. The accepted B3 sequence page uses the fixed 510 × 700 bp placement; measured diagram business text minimum is 9.103 pt in each report. The active source and exports are current for all 86 native views. Chapter 4 includes a data dictionary for 11 PostgreSQL tables. These are artifact checks, not EPS application tests.
+The Analysis chapter contains 86 figures, 22 eight-field use cases and four NFR groups. The B3 sequence page uses 9.103 pt minimum business text. The Analysis library contains 87 editable views. Chapter 4 includes the data dictionary for 11 tables, 17 interface prototypes and 17 matching specifications. The PDF checks cover document integrity and navigation. Application performance remains a design target.

@@ -3,14 +3,14 @@
   "use_case_count": 22,
   "fields_per_use_case": 8,
   "sections": [
-    "General Use cases Diagram",
-    "Use case Details",
+    "General Use Case Diagram",
+    "Use Case Details",
     "Activity Diagram",
     "Sequence Diagram",
     "Non-functional Requirements"
   ],
   "numbered_group_sections": [
-    "Use case Details",
+    "Use Case Details",
     "Activity Diagram",
     "Sequence Diagram"
   ],

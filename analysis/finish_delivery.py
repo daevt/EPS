@@ -5,7 +5,7 @@ import html
 import json
 import shutil
 import zipfile
-from finalize_assets import ordered_files
+from finalize_assets import locate_asset, ordered_files
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -30,6 +30,8 @@ def prepare(files):
     moved = 0
     for name, base in [('analysis', HERE), ('project', PROJECT)]:
         for file in (base / 'diagrams').rglob('*'):
+            if file.is_relative_to(base / 'diagrams' / 'design'):
+                continue  # The Analysis manifest does not list Chapter 4 figures.
             if file.is_file() and file.relative_to(base).as_posix() not in valid:
                 safe_move(file, HERE / '.render-cache' / 'superseded' / name / file.relative_to(base))
                 moved += 1
@@ -41,10 +43,11 @@ def prepare(files):
     for index, (key, title, rel) in enumerate(files, 1):
         anchor = f'view-{index}'
         nav.append(f'<a href="#{anchor}">{html.escape(key)}</a>')
-        stem = Path('analysis') / Path(rel)
-        png, svg, pdf = [stem.with_suffix(ext).as_posix() for ext in ('.png', '.svg', '.pdf')]
+        paths = [locate_asset(Path(rel).with_suffix(ext)).relative_to(ROOT).as_posix()
+                 for ext in ('.drawio', '.png', '.svg', '.pdf')]
+        native, png, svg, pdf = paths
         cards.append(f'<article id="{anchor}"><h2>{index}. {html.escape(key)} — {html.escape(title)}</h2>'
-                     f'<p><a href="{stem.as_posix()}">Editable draw.io</a> · <a href="{png}">PNG</a> · '
+                     f'<p><a href="{native}">Editable draw.io</a> · <a href="{png}">PNG</a> · '
                      f'<a href="{svg}">SVG</a> · <a href="{pdf}">Vector PDF</a></p>'
                      f'<a href="{png}"><img loading="lazy" src="{png}" alt="{html.escape(title)}"></a></article>')
     page = ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -52,7 +55,7 @@ def prepare(files):
             'header,main{max-width:1200px;margin:auto;padding:24px}nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:4px 8px;background:white;border:1px solid #b8c8dc;border-radius:5px}'
             'a{color:#1764a0}article{background:white;border:1px solid #c7d2df;padding:22px;margin:24px 0}img{display:block;max-width:100%;height:auto;margin:auto}</style>'
             f'<header><h1>EPS — Analysis diagram gallery</h1><p>{len(files)} current editable views: {len(overview)} overview, '
-            f'{len(activity)} activity and {len(sequence)} sequence views across 24 logical sequences. The report uses six focused overview figures; the map remains in the library.</p>'
+            f'{len(activity)} activity and {len(sequence)} sequence views across 24 logical sequences. The report includes the general use case diagram and the focused use case views.</p>'
             f'<p><a href="EPS_Analysis_Diagrams.drawio">All {len(files)} draw.io pages</a> · '
             f'<a href="EPS_Sequence_Diagrams.drawio">{len(sequence)} sequence pages</a> · '
             '<a href="EPS_Report_LaTeX/EPS_Report.pdf">Full report</a> · '
@@ -91,30 +94,35 @@ def pack(files):
         path = proof_dir / name
         if path.is_file():
             allowed.add(path)
-    for path in PROJECT.rglob('*'):
-        if not path.is_file() or path.name == 'EPS_Report (1).pdf' or path.suffix in {'.aux', '.log', '.out'} or path.name.endswith('.build.log'):
-            continue
-        if path.suffix in {'.tex', '.pdf', '.py', '.json', '.md', '.png', '.jpg', '.svg', '.drawio'}:
-            allowed.add(path)
-    assert (PROJECT / 'source' / 'Introduction_Planning.pdf') in allowed
-    assert (PROJECT / 'source' / 'Introduction_Planning_EPS.pdf') in allowed
-    assert (PROJECT / 'sections' / 'design.tex') in allowed
-    assert (PROJECT / 'diagrams' / 'design' / 'storage' / 'Storage_design.drawio') in allowed
-    assert (PROJECT / 'EPS_Sequence_Diagrams.tex') in allowed
-    assert (PROJECT / 'sections' / 'sequence.tex') in allowed
+    for name in ('build_pdf.py', 'main.tex', 'EPS_Analysis.tex', 'EPS_Sequence_Diagrams.tex',
+                 'sections/introduction.tex', 'sections/planning.tex',
+                 'sections/analysis.tex', 'sections/sequence.tex',
+                 'sections/conclusion.tex', 'sections/references.tex',
+                 'source/cover.pdf', 'source/cover.py',
+                 'EPS_Report.pdf', 'EPS_Chapter_4_Design.pdf',
+                 'EPS_Analysis.pdf', 'EPS_Sequence_Diagrams.pdf'):
+        path = PROJECT / name
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        allowed.add(path)
+    allowed.update((PROJECT / 'sections').glob('design*.tex'))
+    allowed.update((PROJECT / 'sections' / 'design_ui').glob('*.tex'))
+    allowed.update(path for path in (PROJECT / 'diagrams' / 'design').rglob('*')
+                   if path.is_file() and path.suffix in {'.drawio', '.jpg', '.pdf', '.png', '.svg'})
     output = ROOT / 'EPS_Report_Source_and_Diagrams.zip'
-    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    temporary = output.with_suffix('.tmp.zip')
+    with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(allowed):
             archive.write(path, path.relative_to(ROOT).as_posix())
-    with zipfile.ZipFile(output) as archive:
+    with zipfile.ZipFile(temporary) as archive:
         assert archive.testzip() is None
         names = archive.namelist()
         assert 'EPS_Report_LaTeX/EPS_Sequence_Diagrams.tex' in names
-        assert 'EPS_Report_LaTeX/EPS_Report (1).pdf' not in names
         assert all(f'analysis/sequence_trials/repair_round1/{name}' in names for name in
                    ['report_page_B3.pdf', 'report_page_B3.tex', 'report_page_B3_measurement.json',
                     'proof_measurements.json', 'proof_portrait.pdf', 'proof_landscape.pdf'])
-        print(f'ZIP checked: {len(names)} entries; {output.stat().st_size:,} bytes.')
+    temporary.replace(output)
+    print(f'ZIP checked: {len(names)} entries, {output.stat().st_size:,} bytes.')
 
 
 if __name__ == '__main__':

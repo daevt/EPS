@@ -1,0 +1,15 @@
+{
+  "clients": 20,
+  "seeded_escrows": 1000,
+  "seconds": 60,
+  "requests": 2600,
+  "errors": 0,
+  "p95_seconds": {
+    "list": 0.8012,
+    "detail": 0.3563,
+    "create": 0.4225
+  },
+  "p95_overall_seconds": 0.7745,
+  "max_seconds": 0.9021,
+  "throughput_rps": 43.3
+}

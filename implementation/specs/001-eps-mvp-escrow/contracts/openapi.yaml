@@ -1,0 +1,1241 @@
+openapi: 3.1.0
+info:
+  title: EPS MVP API (Academic Escrow Simulation)
+  version: 1.0.0
+  description: |
+    Design contract for the Escrow Payment System MVP. All funds and providers are SIMULATED.
+    The running backend generates its own OpenAPI document (`/api/v1/openapi.json`, Swagger UI at
+    `/api/docs`); it MUST stay consistent with this contract.
+
+    **Principals** (exactly one per endpoint group):
+    - `humanSession` — cookie `eps_session` (+ `X-CSRF-Token` header on mutating requests).
+    - `merchantBasic` — HTTP Basic `client_id:client_secret` (Merchant routes only).
+    - `providerSignature` — HMAC-SHA256 headers (provider callback routes only).
+
+    **Idempotency**: every mutating human/Merchant `POST` requires `Idempotency-Key`. Same key + same
+    request → original response replayed with header `Idempotent-Replayed: true`. Same key +
+    different request → `409 IDEMPOTENCY_KEY_REUSED`.
+
+    **Errors**: `application/problem+json` (RFC 9457) with a stable `code`.
+    Not-a-participant access returns `404 NOT_FOUND` (no existence leak).
+
+    Use case codes from docs/EPS_Report.pdf are given in each operation's `x-use-case`.
+servers:
+  - url: /api/v1
+
+tags:
+  - name: auth
+  - name: escrows
+  - name: refunds
+  - name: disputes
+  - name: files
+  - name: notifications
+  - name: admin
+  - name: merchant
+  - name: provider-callbacks
+
+paths:
+  # ---------------------------------------------------------------- auth (U1–U3)
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      x-use-case: U1 (step 1)
+      summary: Submit ordinary-account details and start TOTP enrollment
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Account created inactive; enrollment started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnrollmentStarted' }
+        '409': { $ref: '#/components/responses/Conflict' }      # IDENTIFIER_UNAVAILABLE
+        '422': { $ref: '#/components/responses/Validation' }
+  /auth/register/verify-mfa:
+    post:
+      tags: [auth]
+      operationId: verifyEnrollment
+      x-use-case: U1 (step 2)
+      summary: Complete TOTP enrollment; activates account and generates payout destination
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnrollmentVerifyRequest' }
+      responses:
+        '200':
+          description: Account ACTIVE; user must log in separately (no session created)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountActivated' }
+        '400': { $ref: '#/components/responses/BadRequest' }   # MFA_INVALID, ENROLLMENT_EXPIRED
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: loginPassword
+      x-use-case: U2 (step 1)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Password accepted; MFA challenge issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginChallenge' }
+        '401': { $ref: '#/components/responses/Unauthorized' } # INVALID_CREDENTIALS (generic)
+        '423': { $ref: '#/components/responses/Locked' }       # ACCOUNT_LOCKED
+  /auth/login/mfa:
+    post:
+      tags: [auth]
+      operationId: loginMfa
+      x-use-case: U2 (step 2)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginMfaRequest' }
+      responses:
+        '200':
+          description: Session created; sets `eps_session` and `eps_csrf` cookies
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' } # MFA_INVALID, CHALLENGE_EXPIRED
+        '423': { $ref: '#/components/responses/Locked' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      x-use-case: U3
+      description: Idempotent. Already-expired or missing session returns the same 204.
+      security: [ { humanSession: [] }, {} ]
+      responses:
+        '204': { description: Session revoked; cookies cleared }
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: me
+      security: [ { humanSession: [] } ]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ---------------------------------------------------------------- escrows (U4, B1–B4, S1–S2)
+  /escrows:
+    get:
+      tags: [escrows]
+      operationId: listEscrows
+      x-use-case: U4 (list)
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: role, in: query, schema: { type: string, enum: [BUYER, SELLER] } }
+        - { name: state, in: query, schema: { $ref: '#/components/schemas/EscrowState' } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Escrows where caller is Buyer or Seller (empty list allowed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EscrowSummaryPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }     # ADMIN_NOT_PARTICIPANT
+    post:
+      tags: [escrows]
+      operationId: createEscrow
+      x-use-case: B1
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateEscrowRequest' }
+      responses:
+        '201':
+          description: Escrow created in AWAITING_SELLER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EscrowDetail' }
+        '409': { $ref: '#/components/responses/Conflict' }     # IDEMPOTENCY_KEY_REUSED
+        '422': { $ref: '#/components/responses/Validation' }   # SELF_TRADE, UNKNOWN_SELLER, ADMIN_PARTY, INVALID_AMOUNT
+  /escrows/{escrowId}:
+    get:
+      tags: [escrows]
+      operationId: getEscrow
+      x-use-case: U4 (detail)
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' } ]
+      responses:
+        '200':
+          description: Terms, lifecycle, payment status, delivery, refund proposal, dispute and allowed actions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EscrowDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /escrows/{escrowId}/seller-response:
+    post:
+      tags: [escrows]
+      operationId: respondToTerms
+      x-use-case: S1
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SellerResponseRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/EscrowOk' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # INVALID_STATE (stale / opposite response)
+        '422': { $ref: '#/components/responses/Validation' }   # REASON_REQUIRED on reject
+  /escrows/{escrowId}/cancel:
+    post:
+      tags: [escrows]
+      operationId: cancelEscrow
+      x-use-case: B2
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/EscrowOk' }     # already CANCELLED → same result
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # INVALID_STATE, FUNDING_UNRESOLVED
+  /escrows/{escrowId}/funding:
+    post:
+      tags: [escrows]
+      operationId: fundEscrow
+      x-use-case: B3
+      description: |
+        Creates one FUNDING attempt and dispatches it to the chosen mock. Returns 202 with the escrow in
+        FUNDING_PENDING (or AWAITING_FUNDING/HELD if a fast result already arrived). Never returns HELD
+        based on the client action itself.
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FundRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/EscrowAccepted' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # INVALID_STATE, ATTEMPT_ACTIVE
+        '422': { $ref: '#/components/responses/Validation' }   # TERMS_NOT_CONFIRMED
+  /escrows/{escrowId}/delivery:
+    post:
+      tags: [escrows]
+      operationId: recordDelivery
+      x-use-case: S2
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/EvidenceSubmission' }
+      responses:
+        '200': { $ref: '#/components/responses/EscrowOk' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # INVALID_STATE, BLOCKED_BY_PROPOSAL, BLOCKED_BY_DISPUTE
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Validation' }   # EVIDENCE_REQUIRED, FILE_TYPE_NOT_ALLOWED, TOO_MANY_FILES
+  /escrows/{escrowId}/release:
+    post:
+      tags: [escrows]
+      operationId: confirmAcceptanceAndRelease
+      x-use-case: B4 (+ P2)
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '202': { $ref: '#/components/responses/EscrowAccepted' } # RELEASE_PENDING (or RELEASED if confirmed)
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # INVALID_STATE, BLOCKED_BY_PROPOSAL, BLOCKED_BY_DISPUTE, PAYOUT_RESERVED
+
+  # ---------------------------------------------------------------- refunds (U7, U8 + P3)
+  /escrows/{escrowId}/refund-proposals:
+    post:
+      tags: [refunds]
+      operationId: proposeRefund
+      x-use-case: U7 (propose)
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonRequest' }
+      responses:
+        '201':
+          description: PENDING full-refund proposal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RefundProposal' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # PROPOSAL_PENDING, BLOCKED_BY_DISPUTE, PAYOUT_RESERVED, INVALID_STATE
+  /escrows/{escrowId}/refund-proposals/{proposalId}/withdraw:
+    post:
+      tags: [refunds]
+      operationId: withdrawRefund
+      x-use-case: U7 (withdraw)
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/ProposalId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200':
+          description: WITHDRAWN
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RefundProposal' }
+        '403': { $ref: '#/components/responses/Forbidden' }    # NOT_PROPOSER
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # PROPOSAL_NOT_PENDING
+  /escrows/{escrowId}/refund-proposals/{proposalId}/response:
+    post:
+      tags: [refunds]
+      operationId: respondToRefund
+      x-use-case: U8 (+ P3 on accept)
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/ProposalId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/EscrowOk' }     # REJECT
+        '202': { $ref: '#/components/responses/EscrowAccepted' } # ACCEPT → REFUND_PENDING
+        '403': { $ref: '#/components/responses/Forbidden' }    # SELF_APPROVAL
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # PROPOSAL_NOT_PENDING, BLOCKED_BY_DISPUTE, PAYOUT_RESERVED
+
+  # ---------------------------------------------------------------- disputes (U5, U6)
+  /escrows/{escrowId}/dispute:
+    post:
+      tags: [disputes]
+      operationId: openDispute
+      x-use-case: U5
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/EscrowId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/DisputeOpenSubmission' }
+      responses:
+        '201':
+          description: Dispute OPEN; any PENDING proposal INVALIDATED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dispute' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # DISPUTE_EXISTS, PAYOUT_RESERVED, INVALID_STATE
+        '422': { $ref: '#/components/responses/Validation' }
+  /disputes/{disputeId}:
+    get:
+      tags: [disputes]
+      operationId: getDispute
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/DisputeId' } ]
+      responses:
+        '200':
+          description: Dispute with evidence list (participants and Admins with DISPUTE_RESOLVE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dispute' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /disputes/{disputeId}/evidence:
+    post:
+      tags: [disputes]
+      operationId: submitDisputeEvidence
+      x-use-case: U6
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/DisputeId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/EvidenceSubmission' }
+      responses:
+        '201':
+          description: Evidence appended; revision incremented
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DisputeEvidence' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }     # DISPUTE_CLOSED
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Validation' }
+
+  # ---------------------------------------------------------------- files
+  /files/{fileId}:
+    get:
+      tags: [files]
+      operationId: downloadEvidenceFile
+      description: Escrow Buyer, Seller, or Admin with DISPUTE_RESOLVE only. Merchant clients never.
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 'File bytes (headers Content-Disposition attachment and X-Content-Type-Options nosniff)'
+          content:
+            application/octet-stream: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- notifications
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: unread_only, in: query, schema: { type: boolean, default: false } }
+      responses:
+        '200':
+          description: In-app notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Notification' }
+  /notifications/{notificationId}/read:
+    post:
+      tags: [notifications]
+      operationId: markNotificationRead
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: notificationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Marked read (idempotent) }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- admin (A1–A5)
+  /admin/disputes:
+    get:
+      tags: [admin]
+      operationId: adminListDisputes
+      x-use-case: A1 (worklist)
+      x-permission: DISPUTE_RESOLVE
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, RESOLVED] } }
+      responses:
+        '200':
+          description: Disputes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Dispute' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/disputes/{disputeId}:
+    get:
+      tags: [admin]
+      operationId: adminGetDispute
+      x-use-case: A1 (review)
+      x-permission: DISPUTE_RESOLVE
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/DisputeId' } ]
+      responses:
+        '200':
+          description: Agreement, delivery record, evidence (with current revision) and payment status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDisputeReview' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/disputes/{disputeId}/decision:
+    post:
+      tags: [admin]
+      operationId: adminResolveDispute
+      x-use-case: A1 (+ P2/P3)
+      x-permission: DISPUTE_RESOLVE
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/DisputeId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DisputeDecisionRequest' }
+      responses:
+        '202':
+          description: Dispute RESOLVED; escrow RELEASE_PENDING or REFUND_PENDING
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EscrowDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }     # STALE_EVIDENCE_REVISION, DISPUTE_RESOLVED, PAYOUT_RESERVED
+        '422': { $ref: '#/components/responses/Validation' }   # REASON_REQUIRED
+  /admin/policy:
+    get:
+      tags: [admin]
+      operationId: adminGetPolicy
+      x-use-case: A2 (view)
+      x-permission: POLICY_MANAGE
+      security: [ { humanSession: [] } ]
+      responses:
+        '200':
+          description: Current policy version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersion' }
+  /admin/policy/versions:
+    get:
+      tags: [admin]
+      operationId: adminListPolicyVersions
+      x-permission: POLICY_MANAGE
+      security: [ { humanSession: [] } ]
+      responses:
+        '200':
+          description: Version history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PolicyVersion' } }
+    post:
+      tags: [admin]
+      operationId: adminPublishPolicy
+      x-use-case: A2
+      x-permission: POLICY_MANAGE
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyUpdateRequest' }
+      responses:
+        '201':
+          description: New version published
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersion' }
+        '200':
+          description: Identical settings — no new version (current returned)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersion' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }     # STALE_POLICY_VERSION
+        '422': { $ref: '#/components/responses/Validation' }   # unsupported fields rejected (additionalProperties: false)
+  /admin/analytics:
+    get:
+      tags: [admin]
+      operationId: adminAnalytics
+      x-use-case: A3
+      x-permission: ANALYTICS_VIEW
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: transaction_type, in: query, schema: { type: string, enum: [GOODS, SERVICES] } }
+      responses:
+        '200':
+          description: Aggregates (simulated data)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Analytics' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Validation' }   # INVALID_INTERVAL
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /admin/audit-events:
+    get:
+      tags: [admin]
+      operationId: adminAuditEvents
+      x-use-case: A4
+      x-permission: AUDIT_VIEW
+      description: Read-only. No PUT/PATCH/DELETE exists for audit events (405 if attempted).
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: escrow_reference, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: event_type, in: query, schema: { type: string } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Ordered events with masked personal data and no secrets
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditEventPage' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /admin/payment-attempts:
+    get:
+      tags: [admin]
+      operationId: adminListAttempts
+      x-use-case: A5 (worklist)
+      x-permission: RECONCILE
+      security: [ { humanSession: [] } ]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: array, items: { $ref: '#/components/schemas/AttemptStatus' } }
+          style: form
+          explode: false
+      responses:
+        '200':
+          description: Attempts (default PENDING, UNKNOWN, FAILED payouts)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PaymentAttempt' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/payment-attempts/{attemptId}/status-query:
+    post:
+      tags: [admin]
+      operationId: adminQueryAttempt
+      x-use-case: A5 (query) → P1/P2/P3
+      x-permission: RECONCILE
+      description: Queries the original provider by the original reference and applies the result through the central confirmation service. Never creates a new money instruction.
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/AttemptId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      responses:
+        '200':
+          description: Reconciled or still unresolved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReconciliationResult' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/payment-attempts/{attemptId}/retry:
+    post:
+      tags: [admin]
+      operationId: adminRetryPayout
+      x-use-case: A5 (retry) → P2/P3
+      x-permission: RECONCILE
+      description: Only for a RELEASE/REFUND attempt that is FAILED (confirmed no money moved) with no active or newer attempt. Creates one linked attempt with identical amount, direction and beneficiary/source.
+      security: [ { humanSession: [] } ]
+      parameters: [ { $ref: '#/components/parameters/AttemptId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReasonRequest' }
+      responses:
+        '202':
+          description: Retry attempt created and dispatched
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentAttempt' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }     # RETRY_NOT_ALLOWED (not FAILED / funding / active attempt exists)
+        '422': { $ref: '#/components/responses/Validation' }   # REASON_REQUIRED
+  /admin/reconciliation-flags:
+    get:
+      tags: [admin]
+      operationId: adminListFlags
+      x-permission: RECONCILE
+      security: [ { humanSession: [] } ]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, CLOSED] } }
+      responses:
+        '200':
+          description: Read-only flags (no dismiss operation exists)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ReconciliationFlag' } }
+
+  # ---------------------------------------------------------------- merchant (B1.API, U4.API)
+  /merchant/escrows:
+    post:
+      tags: [merchant]
+      operationId: merchantCreateEscrow
+      x-use-case: B1.API
+      security: [ { merchantBasic: [] } ]
+      parameters: [ { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MerchantCreateEscrowRequest' }
+      responses:
+        '201':
+          description: Escrow created AWAITING_SELLER with client ownership
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MerchantEscrowStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }    # SELLER_NOT_BOUND
+        '409': { $ref: '#/components/responses/Conflict' }     # IDEMPOTENCY_KEY_REUSED
+        '422': { $ref: '#/components/responses/Validation' }
+    get:
+      tags: [merchant]
+      operationId: merchantListEscrows
+      x-use-case: U4.API (list)
+      security: [ { merchantBasic: [] } ]
+      parameters: [ { $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' } ]
+      responses:
+        '200':
+          description: Only escrows this client created
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MerchantEscrowStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /merchant/escrows/{reference}:
+    get:
+      tags: [merchant]
+      operationId: merchantGetEscrow
+      x-use-case: U4.API
+      description: Read-only. Never initiates payment or participant actions.
+      security: [ { merchantBasic: [] } ]
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Truthful current status; no evidence, no audit data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MerchantEscrowStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }     # unknown or other client's escrow
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  # ---------------------------------------------------------------- provider callbacks (P1–P3)
+  /provider-callbacks/{provider}:
+    post:
+      tags: [provider-callbacks]
+      operationId: providerCallback
+      x-use-case: P1 / P2 / P3
+      description: |
+        Authenticated by HMAC-SHA256 over `timestamp + "." + raw_body` with the provider's shared
+        secret. Every message is recorded; only matched results are applied, via the central
+        confirmation service. Duplicates are acknowledged with the stored outcome.
+      security: [ { providerSignature: [] } ]
+      parameters:
+        - { name: provider, in: path, required: true, schema: { type: string, enum: [bank, gateway] } }
+        - { name: X-Provider-Signature, in: header, required: true, schema: { type: string } }
+        - { name: X-Provider-Timestamp, in: header, required: true, schema: { type: string } }
+        - { name: X-Provider-Message-Id, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProviderResult' }
+      responses:
+        '200':
+          description: Acknowledged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProviderAck' }
+        '401': { $ref: '#/components/responses/Unauthorized' }   # recorded + flagged
+
+components:
+  securitySchemes:
+    humanSession:
+      type: apiKey
+      in: cookie
+      name: eps_session
+      description: Server-side session. Mutating requests also require header X-CSRF-Token matching cookie eps_csrf.
+    merchantBasic:
+      type: http
+      scheme: basic
+      description: Merchant client_id / client_secret. Not accepted by human login.
+    providerSignature:
+      type: apiKey
+      in: header
+      name: X-Provider-Signature
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128 }
+    EscrowId:
+      name: escrowId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ProposalId:
+      name: proposalId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    DisputeId:
+      name: disputeId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AttemptId:
+      name: attemptId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    EscrowOk:
+      description: Updated escrow
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/EscrowDetail' }
+    EscrowAccepted:
+      description: Accepted; payment outcome pending provider confirmation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/EscrowDetail' }
+    BadRequest:
+      description: Bad request
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Unauthorized:
+      description: Not authenticated
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Forbidden:
+      description: Authenticated but role/permission/ownership insufficient
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    NotFound:
+      description: Not found or not visible to caller
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Conflict:
+      description: State conflict, stale request, or idempotency key reuse
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Validation:
+      description: Input or business-rule validation failed
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    TooLarge:
+      description: Upload exceeds size limit
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Locked:
+      description: Account temporarily locked
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Unavailable:
+      description: Temporarily unavailable; no status invented
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          description: Stable machine code
+          examples: [INVALID_STATE, IDEMPOTENCY_KEY_REUSED, BLOCKED_BY_DISPUTE, STALE_EVIDENCE_REVISION]
+        detail: { type: string }
+        correlation_id: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties: { field: { type: string }, message: { type: string } }
+
+    EscrowState:
+      type: string
+      enum: [AWAITING_SELLER, AWAITING_FUNDING, FUNDING_PENDING, HELD, DELIVERED, RELEASE_PENDING, REFUND_PENDING, RELEASED, REFUNDED, CANCELLED]
+    AttemptStatus:
+      type: string
+      enum: [PENDING, UNKNOWN, SUCCEEDED, FAILED]
+    TransactionType:
+      type: string
+      enum: [GOODS, SERVICES]
+    Provider:
+      type: string
+      enum: [BANK, GATEWAY]
+    AmountVnd:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Whole VND
+    AllowedAction:
+      type: string
+      enum: [ACCEPT_TERMS, REJECT_TERMS, CANCEL, FUND, RECORD_DELIVERY, CONFIRM_RELEASE, PROPOSE_REFUND, WITHDRAW_REFUND, RESPOND_REFUND, OPEN_DISPUTE, SUBMIT_EVIDENCE]
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [login_identifier, display_name, password]
+      properties:
+        login_identifier: { type: string, format: email, maxLength: 254 }
+        display_name: { type: string, minLength: 1, maxLength: 100 }
+        password: { type: string, minLength: 8, maxLength: 128, writeOnly: true }
+    EnrollmentStarted:
+      type: object
+      required: [enrollment_token, otpauth_uri, qr_svg, expires_at]
+      properties:
+        enrollment_token: { type: string }
+        otpauth_uri: { type: string }
+        qr_svg: { type: string, description: SVG markup of the QR code }
+        expires_at: { type: string, format: date-time }
+    EnrollmentVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [enrollment_token, code]
+      properties:
+        enrollment_token: { type: string }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+    AccountActivated:
+      type: object
+      properties:
+        status: { const: ACTIVE }
+        login_identifier: { type: string }
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [login_identifier, password]
+      properties:
+        login_identifier: { type: string }
+        password: { type: string, writeOnly: true }
+    LoginChallenge:
+      type: object
+      properties:
+        challenge_token: { type: string }
+        expires_at: { type: string, format: date-time }
+    LoginMfaRequest:
+      type: object
+      additionalProperties: false
+      required: [challenge_token, code]
+      properties:
+        challenge_token: { type: string }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+    Me:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        login_identifier: { type: string }
+        display_name: { type: string }
+        role: { type: string, enum: [USER, ADMIN] }
+        permissions: { type: array, items: { type: string } }
+        payout_destination: { type: string, description: 'Simulated account (ordinary users only)' }
+
+    CreateEscrowRequest:
+      type: object
+      additionalProperties: false
+      required: [seller_login_identifier, transaction_type, amount_vnd, deliverable_description, acceptance_criteria]
+      properties:
+        seller_login_identifier: { type: string }
+        transaction_type: { $ref: '#/components/schemas/TransactionType' }
+        amount_vnd: { $ref: '#/components/schemas/AmountVnd' }
+        deliverable_description: { type: string, minLength: 1, maxLength: 4000 }
+        acceptance_criteria: { type: string, minLength: 1, maxLength: 4000 }
+    MerchantCreateEscrowRequest:
+      type: object
+      additionalProperties: false
+      description: Seller is always the client's bound Seller; seller_login_identifier, if present, must equal it.
+      required: [buyer_login_identifier, transaction_type, amount_vnd, deliverable_description, acceptance_criteria]
+      properties:
+        buyer_login_identifier: { type: string }
+        seller_login_identifier: { type: string }
+        transaction_type: { $ref: '#/components/schemas/TransactionType' }
+        amount_vnd: { $ref: '#/components/schemas/AmountVnd' }
+        deliverable_description: { type: string, minLength: 1, maxLength: 4000 }
+        acceptance_criteria: { type: string, minLength: 1, maxLength: 4000 }
+    SellerResponseRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [ACCEPT, REJECT] }
+        reason: { type: string, maxLength: 1000, description: Required when REJECT }
+    ReasonRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    FundRequest:
+      type: object
+      additionalProperties: false
+      required: [provider, terms_confirmed]
+      properties:
+        provider: { $ref: '#/components/schemas/Provider' }
+        terms_confirmed: { const: true }
+    DecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [ACCEPT, REJECT] }
+    EvidenceSubmission:
+      type: object
+      required: [explanation]
+      properties:
+        explanation: { type: string, minLength: 1, maxLength: 4000 }
+        files:
+          type: array
+          maxItems: 5
+          items: { type: string, format: binary }
+          description: PDF/PNG/JPEG/plain text, ≤ 10 MB each (configurable)
+    DisputeOpenSubmission:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        explanation: { type: string, maxLength: 4000, description: Required if files present }
+        files:
+          type: array
+          maxItems: 5
+          items: { type: string, format: binary }
+
+    PartyRef:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        display_name: { type: string }
+    EvidenceFile:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        filename: { type: string }
+        media_type: { type: string }
+        size_bytes: { type: integer }
+        download_url: { type: string }
+    PaymentAttempt:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, description: Query reference shown to users }
+        escrow_reference: { type: string }
+        kind: { type: string, enum: [FUNDING, RELEASE, REFUND] }
+        provider: { $ref: '#/components/schemas/Provider' }
+        amount_vnd: { $ref: '#/components/schemas/AmountVnd' }
+        status: { $ref: '#/components/schemas/AttemptStatus' }
+        retry_of: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        finalized_at: { type: [string, 'null'], format: date-time }
+    RefundProposal:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        proposer_role: { type: string, enum: [BUYER, SELLER] }
+        reason: { type: string }
+        status: { type: string, enum: [PENDING, WITHDRAWN, REJECTED, APPROVED, INVALIDATED] }
+        created_at: { type: string, format: date-time }
+    DisputeEvidence:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer }
+        author_role: { type: string, enum: [BUYER, SELLER] }
+        explanation: { type: string }
+        files: { type: array, items: { $ref: '#/components/schemas/EvidenceFile' } }
+        created_at: { type: string, format: date-time }
+    Dispute:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        escrow_id: { type: string, format: uuid }
+        opener_role: { type: string, enum: [BUYER, SELLER] }
+        reason: { type: string }
+        status: { type: string, enum: [OPEN, RESOLVED] }
+        evidence_revision: { type: integer }
+        evidence: { type: array, items: { $ref: '#/components/schemas/DisputeEvidence' } }
+        decision:
+          type: [object, 'null']
+          properties:
+            outcome: { type: string, enum: [RELEASE, REFUND] }
+            reason: { type: string }
+            decided_at: { type: string, format: date-time }
+    EscrowSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        my_role: { type: string, enum: [BUYER, SELLER] }
+        counterparty: { $ref: '#/components/schemas/PartyRef' }
+        transaction_type: { $ref: '#/components/schemas/TransactionType' }
+        amount_vnd: { $ref: '#/components/schemas/AmountVnd' }
+        state: { $ref: '#/components/schemas/EscrowState' }
+        has_open_dispute: { type: boolean }
+        has_pending_refund_proposal: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    EscrowSummaryPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/EscrowSummary' } }
+        next_cursor: { type: [string, 'null'] }
+    EscrowDetail:
+      allOf:
+        - $ref: '#/components/schemas/EscrowSummary'
+        - type: object
+          properties:
+            buyer: { $ref: '#/components/schemas/PartyRef' }
+            seller: { $ref: '#/components/schemas/PartyRef' }
+            deliverable_description: { type: string }
+            acceptance_criteria: { type: string }
+            terms_locked_at: { type: [string, 'null'], format: date-time }
+            policy_snapshot:
+              type: object
+              properties:
+                version: { type: integer }
+                evidence_required: { type: boolean, description: For this escrow's transaction type }
+            funding_provider: { type: [string, 'null'] }
+            payment_status:
+              type: object
+              description: Current/most recent attempt; PENDING/UNKNOWN shown as pending with its query reference
+              properties:
+                current_attempt: { oneOf: [ { $ref: '#/components/schemas/PaymentAttempt' }, { type: 'null' } ] }
+                is_pending: { type: boolean }
+            delivery:
+              type: [object, 'null']
+              properties:
+                description: { type: string }
+                recorded_at: { type: string, format: date-time }
+                files: { type: array, items: { $ref: '#/components/schemas/EvidenceFile' } }
+            refund_proposal: { oneOf: [ { $ref: '#/components/schemas/RefundProposal' }, { type: 'null' } ] }
+            dispute:
+              type: [object, 'null']
+              properties:
+                id: { type: string, format: uuid }
+                status: { type: string, enum: [OPEN, RESOLVED] }
+            allowed_actions:
+              type: array
+              items: { $ref: '#/components/schemas/AllowedAction' }
+            simulated: { const: true }
+    MerchantEscrowStatus:
+      type: object
+      description: Deliberately minimal — no evidence, audit data, or personal data beyond references (spec UQ-10)
+      properties:
+        reference: { type: string }
+        state: { $ref: '#/components/schemas/EscrowState' }
+        transaction_type: { $ref: '#/components/schemas/TransactionType' }
+        amount_vnd: { $ref: '#/components/schemas/AmountVnd' }
+        pending_query_reference: { type: [string, 'null'] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        simulated: { const: true }
+
+    AdminDisputeReview:
+      type: object
+      properties:
+        dispute: { $ref: '#/components/schemas/Dispute' }
+        escrow: { $ref: '#/components/schemas/EscrowDetail' }
+        attempts: { type: array, items: { $ref: '#/components/schemas/PaymentAttempt' } }
+    DisputeDecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [outcome, reason, reviewed_revision]
+      properties:
+        outcome: { type: string, enum: [RELEASE, REFUND] }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        reviewed_revision: { type: integer, minimum: 0 }
+    PolicyVersion:
+      type: object
+      properties:
+        version: { type: integer }
+        goods_evidence_required: { type: boolean }
+        services_evidence_required: { type: boolean }
+        change_reason: { type: string }
+        created_at: { type: string, format: date-time }
+    PolicyUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [base_version, goods_evidence_required, services_evidence_required, change_reason]
+      properties:
+        base_version: { type: integer }
+        goods_evidence_required: { type: boolean }
+        services_evidence_required: { type: boolean }
+        change_reason: { type: string, minLength: 1, maxLength: 1000 }
+    Analytics:
+      type: object
+      properties:
+        observed_at: { type: string, format: date-time }
+        simulated: { const: true }
+        filters: { type: object }
+        by_state:
+          type: array
+          items:
+            type: object
+            properties:
+              state: { $ref: '#/components/schemas/EscrowState' }
+              count: { type: integer }
+              amount_vnd: { type: integer, format: int64 }
+        held_amount_vnd: { type: integer, format: int64, description: 'HELD + DELIVERED + RELEASE_PENDING + REFUND_PENDING (each counted once); excludes FUNDING_PENDING' }
+        pending_funding_amount_vnd: { type: integer, format: int64 }
+        released_amount_vnd: { type: integer, format: int64 }
+        refunded_amount_vnd: { type: integer, format: int64 }
+    AuditEvent:
+      type: object
+      properties:
+        id: { type: integer }
+        occurred_at: { type: string, format: date-time }
+        actor_type: { type: string }
+        actor_display: { type: string, description: Masked }
+        event_type: { type: string }
+        escrow_reference: { type: [string, 'null'] }
+        previous_state: { type: [string, 'null'] }
+        new_state: { type: [string, 'null'] }
+        reason: { type: [string, 'null'] }
+        correlation_id: { type: string }
+    AuditEventPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AuditEvent' } }
+        next_cursor: { type: [string, 'null'] }
+    ReconciliationResult:
+      type: object
+      properties:
+        attempt: { $ref: '#/components/schemas/PaymentAttempt' }
+        provider_reported_status: { type: string, enum: [PENDING, SUCCEEDED, FAILED, NOT_FOUND, TIMEOUT, MISMATCH] }
+        outcome: { type: string, enum: [APPLIED, DUPLICATE, NON_FINAL, MISMATCH, CONTRADICTION, UNAVAILABLE] }
+        escrow_state: { $ref: '#/components/schemas/EscrowState' }
+        retry_allowed: { type: boolean }
+    ReconciliationFlag:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        attempt_reference: { type: [string, 'null'] }
+        reason: { type: string, enum: [MISMATCH, CONTRADICTION, UNAUTHENTICATED, UNKNOWN_ATTEMPT] }
+        status: { type: string, enum: [OPEN, CLOSED] }
+        occurrence_count: { type: integer, minimum: 1 }
+        created_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time }
+    Notification:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        message: { type: string }
+        escrow_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        read_at: { type: [string, 'null'], format: date-time }
+
+    ProviderResult:
+      type: object
+      required: [eps_reference, provider_ref, kind, status, amount_vnd, currency]
+      properties:
+        eps_reference: { type: string }
+        provider_ref: { type: string }
+        kind: { type: string, enum: [FUNDING, RELEASE, REFUND] }
+        status: { type: string, enum: [PENDING, SUCCEEDED, FAILED] }
+        amount_vnd: { type: integer, format: int64 }
+        currency: { type: string }
+        counterparty_ref: { type: [string, 'null'] }
+        source_ref: { type: [string, 'null'], description: FUNDING success only }
+        failure_code: { type: [string, 'null'] }
+        occurred_at: { type: string, format: date-time }
+    ProviderAck:
+      type: object
+      properties:
+        received: { const: true }
+        outcome: { type: string, enum: [APPLIED, DUPLICATE, NON_FINAL, STALE_IGNORED, MISMATCH, CONTRADICTION, UNKNOWN_ATTEMPT] }

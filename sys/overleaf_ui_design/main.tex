@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{microtype}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={EPS - User Interface Design},
+    pdfauthor={EPS Team}
+}
+
+% Number sections starting at 4.4 to match Chapter 4 of the report
+\renewcommand{\thesection}{4.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setcounter{section}{3}
+
+% Widen TOC subsubsection number box so 4.4.1.10--4.4.2.17 never overflow
+\makeatletter
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{3.8em}{4.4em}}
+\makeatother
+\setlength{\emergencystretch}{2em}
+
+% Helper column types for clean ragged-right wrapped cells
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    skip=6pt
+}
+
+\title{\textbf{Escrow Payment System (EPS)}\\[0.3em]\large Section 4.4: User Interface Design}
+\author{EPS Team}
+\date{December 4, 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{User Interface Design}
+
+\paragraph{Scope Note}
+This section specifies the human-facing graphical user interface of the Escrow Payment System (EPS). It covers all four human-facing Boundary classes defined in Section~4.2.2: \texttt{AccountUI} (registration, TOTP MFA enrollment, and logout), \texttt{LoginUI} (credential login and MFA challenge verification), \texttt{EscrowUI} (Buyer and Seller workspace and lifecycle actions), and \texttt{AdminUI} (dispute resolution, policy publishing, simulated analytics, read-only audit trail, and payment reconciliation). Machine-to-machine JSON and webhook boundaries---\texttt{MerchantBoundary} (serving \texttt{B1.API} and \texttt{U4.API}) and \texttt{PaymentBoundary} (serving \texttt{P1}--\texttt{P3} and \texttt{A5} provider queries)---have no graphical user interface and are specified in Sections~4.2.2.5 and~4.2.2.6.
+
+Consistent with the Chapter~3 analysis model and Section~4.1 architecture, all monetary amounts are expressed in whole integer \texttt{VND} only, and settlements execute as single 100\% full-amount releases or refunds without milestones, partial payouts, saved payment cards, profile editing, password recovery, or in-app messaging. Asynchronous payment states (\texttt{FUNDING\_PENDING}, \texttt{RELEASE\_PENDING}, and \texttt{REFUND\_PENDING}) are explicitly surfaced until verified confirmation arrives via \texttt{PaymentBoundary}, and manual settlement overrides are prohibited in the reconciliation console.
+
+Table~\ref{tab:ui-screen-map} summarizes all 17 screens in Section~4.4, mapping each prototype and specification subsection to its use cases, Boundary class, Section~4.2.2 Boundary operations, and corresponding Section~4.2.3 Control operations (with protected routes authorized first via \texttt{AccessControl.authorizeRequest}).
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} L{1.35cm} L{4.15cm} L{1.75cm} L{1.85cm} L{5.90cm} @{}}
+\caption{Mapping of Section~4.4 screens to use cases, Boundary classes, Boundary methods (4.2.2), and Control methods (4.2.3).}
+\label{tab:ui-screen-map} \\
+\toprule
+\textbf{Screen} & \textbf{Screen Name} & \textbf{Use Cases} & \textbf{Boundary} & \textbf{Boundary (4.2.2) \& Control (4.2.3) Methods} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Screen} & \textbf{Screen Name} & \textbf{Use Cases} & \textbf{Boundary} & \textbf{Boundary (4.2.2) \& Control (4.2.3) Methods} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+4.4.1.1 & Register Form & U1 & \texttt{AccountUI} & \textit{B:} \texttt{renderRegisterPage}, \texttt{handleRegisterSubmit}\newline\textit{C:} \texttt{AccountControl.\allowbreak{}createOrdinaryAccount} \\
+4.4.1.2 & MFA Enrollment & U1 & \texttt{AccountUI} & \textit{B:} \texttt{handleCompleteMfa}\newline\textit{C:} \texttt{AccountControl.\allowbreak{}completeMfaEnrollment} \\
+4.4.1.3 & Login Form & U2 & \texttt{LoginUI} & \textit{B:} \texttt{renderLoginPage}, \texttt{handlePrimaryLogin}\newline\textit{C:} \texttt{AccessControl.\allowbreak{}verifyCredentials} \\
+4.4.1.4 & MFA Challenge Form & U2 & \texttt{LoginUI} & \textit{B:} \texttt{handleMfaChallenge}\newline\textit{C:} \texttt{AccessControl.\allowbreak{}verifyMfaChallenge} \\
+4.4.1.5 & Logout Menu and Confirmation & U3 & \texttt{AccountUI} & \textit{B:} \texttt{handleLogout}\newline\textit{C:} \texttt{AccessControl.\allowbreak{}revokeSession} \\
+4.4.1.6 & Escrow Workspace List View & U4 & \texttt{EscrowUI} & \textit{B:} \texttt{renderEscrowList}\newline\textit{C:} \texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{EscrowControl.\allowbreak{}listEscrows} \\
+4.4.1.7 & Create Escrow Form & B1 & \texttt{EscrowUI} & \textit{B:} \texttt{handleCreateEscrow}\newline\textit{C:} \texttt{AccessControl.\allowbreak{}authorizeRequest}, \texttt{EscrowControl.\allowbreak{}createEscrow} (\texttt{CREATE}) \\
+4.4.1.8 & Escrow Detail: Terms Review and Cancel & U4, S1, B2 & \texttt{EscrowUI} & \textit{B:} \texttt{renderEscrowDetail}, \texttt{handleRespondTerms}, \texttt{handleCancelEscrow}\newline\textit{C:} \texttt{EscrowControl.\allowbreak{}getEscrowDetails}, \texttt{acceptOrRejectTerms}, \texttt{cancelUnfundedEscrow} \\
+4.4.1.9 & Escrow Detail: Fund Escrow & B3 & \texttt{EscrowUI} & \textit{B:} \texttt{handleInitiateFunding}\newline\textit{C:} \texttt{EscrowControl.\allowbreak{}initiateFunding}, \texttt{PaymentControl.\allowbreak{}requestFunding}, \texttt{confirmFunding} \\
+4.4.1.10 & Escrow Detail: Delivery and Confirm Release & S2, B4 & \texttt{EscrowUI} & \textit{B:} \texttt{handleRecordDelivery}, \texttt{handleConfirmRelease}\newline\textit{C:} \texttt{EscrowControl.\allowbreak{}recordDelivery}, \texttt{confirmAcceptance}, \texttt{PaymentControl.\allowbreak{}instructRelease}, \texttt{confirmRelease} \\
+4.4.1.11 & Escrow Detail: Full-Refund Proposal & U7, U8 & \texttt{EscrowUI} & \textit{B:} \texttt{handleProposeRefund}, \texttt{handleWithdrawRefund}, \texttt{handleRespondRefund}\newline\textit{C:} \texttt{EscrowControl.\allowbreak{}proposeRefund}, \texttt{withdrawRefund}, \texttt{respondRefundProposal}, \texttt{PaymentControl.\allowbreak{}instructRefund}, \texttt{confirmRefund} \\
+4.4.1.12 & Escrow Detail: Dispute and Evidence & U5, U6 & \texttt{EscrowUI} & \textit{B:} \texttt{handleOpenDispute}, \texttt{handleSubmitEvidence}\newline\textit{C:} \texttt{EscrowControl.\allowbreak{}openDispute}, \texttt{DisputeControl.\allowbreak{}intakeEvidence} \\
+4.4.1.13 & Admin Dispute Resolution & A1 & \texttt{AdminUI} & \textit{B:} \texttt{renderDisputeDashboard}, \texttt{renderDisputeReview}, \texttt{handleResolveDispute}\newline\textit{C:} \texttt{DisputeControl.\allowbreak{}listOpenDisputes}, \texttt{reviewLatestEvidence}, \texttt{resolveDispute}, \texttt{PaymentControl.\allowbreak{}instructRelease} / \texttt{instructRefund} \\
+4.4.1.14 & Escrow Policy Configuration & A2 & \texttt{AdminUI} & \textit{B:} \texttt{renderPolicyPage}, \texttt{handlePublishPolicy}\newline\textit{C:} \texttt{PolicyControl.\allowbreak{}getActivePolicyVersion}, \texttt{publishNewPolicyVersion} \\
+4.4.1.15 & Basic Analytics Dashboard & A3 & \texttt{AdminUI} & \textit{B:} \texttt{renderAnalyticsDashboard}\newline\textit{C:} \texttt{AnalyticsControl.\allowbreak{}aggregateRecordedStates} \\
+4.4.1.16 & Audit Trail Viewer & A4 & \texttt{AdminUI} & \textit{B:} \texttt{renderAuditTrail}\newline\textit{C:} \texttt{AuditControl.\allowbreak{}queryMaskedReadOnlyEvents} \\
+4.4.1.17 & Payment Reconciliation and Retry Console & A5 & \texttt{AdminUI} & \textit{B:} \texttt{renderReconciliationDashboard}, \texttt{handleReconcileAttempt}, \texttt{handleRetryTransfer}\newline\textit{C:} \texttt{PaymentControl.\allowbreak{}listAttemptsForReconciliation}, \texttt{reconcileAttempt}, \texttt{retryFailedTransfer} \\
+\end{longtable}
+}
+
+\input{sections/4_4_1_prototypes}
+\input{sections/4_4_2_specifications}
+
+\end{document}

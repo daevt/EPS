@@ -7,7 +7,7 @@ source_course: System Design - IT3120E
 source_date: 2024-12-18
 analysis_date: 2026-10-21
 source_pdf_pages: 163
-source_sha256: df48a93fb761c2dc6affd9ce6777f4ab3297302248ddc0cf9738e9706097c3cc
+source_sha256: 4261c441e951a1ba8a60e5937fa4b5b346be80fdc46099dc2de84c58d3c0862c
 structure_mode: strict_with_domain_adaptation
 normalized_nonfunctional_section: "3.5"
 source_nonfunctional_section: "3.4 (trùng số với Sequence Diagram)"

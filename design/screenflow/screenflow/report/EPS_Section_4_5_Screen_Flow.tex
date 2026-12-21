@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{graphicx,longtable,array,float}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thesection}{4.5}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\title{Escrow Payment System (EPS)\\Section 4.5: Screen Flow}
+\author{EPS Team}
+\date{December 5, 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+\section{Screen Flow}
+\noindent\textbf{Scope Note} This section specifies the screen flow of the Escrow Payment System (EPS): how the 17 human-facing screens of Section 4.4 connect, which user role and escrow state make each screen reachable, and where each pending or confirmed outcome is shown. It covers the four human-facing Boundary classes AccountUI, LoginUI, EscrowUI and AdminUI. MerchantBoundary (serving B1.API and U4.API) and PaymentBoundary (serving P1-P3 and A5 provider queries) have no graphical screens; the Partner Bank and Payment Gateway mocks appear only as external senders of results. Screen names and numbering follow Section 4.4: screen SC-n corresponds to Section 4.4.1.n. Consistent with Section 4.1.4, the flow uses the ten lifecycle states, a refund proposal and a dispute are overlays on HELD or DELIVERED rather than states (the DISPUTED label of Section 4.4.1.12 denotes this overlay), and RELEASED, REFUNDED and CANCELLED are terminal. Amounts are whole VND, settlements are single full-amount releases or refunds, and a money state changes only after a verified provider confirmation.
+Table \ref{tab:inv} summarizes all 17 screens, mapping each to its use cases, Boundary class, entry points and exits.
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.9in}>{\raggedright\arraybackslash}p{1.25in}>{\raggedright\arraybackslash}p{0.5in}>{\raggedright\arraybackslash}p{0.7in}>{\raggedright\arraybackslash}p{1.1in}>{\raggedright\arraybackslash}p{1.05in}}
+\caption{Screens of Section 4.4 with use cases, Boundary classes, entry points and exits.}\label{tab:inv} \\ \hline
+\textbf{Screen} & \textbf{Screen Name} & \textbf{Use Cases} & \textbf{Boundary} & \textbf{Entered From} & \textbf{Exits To} \\ \hline
+\endfirsthead
+\multicolumn{6}{r}{\textit{Continued from previous page}} \\ \hline
+\textbf{Screen} & \textbf{Screen Name} & \textbf{Use Cases} & \textbf{Boundary} & \textbf{Entered From} & \textbf{Exits To} \\ \hline
+\endhead
+\hline \multicolumn{6}{r}{\textit{Continued on next page}} \\ \endfoot
+\hline \endlastfoot
+SC-01 (4.4.1.1) & Register Form & U1 & AccountUI & SC-03 Register link & SC-02 \\ \hline
+SC-02 (4.4.1.2) & MFA Enrollment & U1 & AccountUI & SC-01 & SC-06 (account active, session created) \\ \hline
+SC-03 (4.4.1.3) & Login Form & U2 & LoginUI & Start; SC-05; SC-01 link & SC-04 \\ \hline
+SC-04 (4.4.1.4) & MFA Challenge Form & U2 & LoginUI & SC-03 & SC-06 or SC-13 by role \\ \hline
+SC-05 (4.4.1.5) & Logout Menu and Confirmation & U3 & AccountUI & Account menu (SC-06 to SC-12); sidebar (SC-13 to SC-17) & SC-03 \\ \hline
+SC-06 (4.4.1.6) & Escrow Workspace List View & U4 & EscrowUI & SC-02; SC-04; SC-07 back & SC-07; SC-08 to SC-12 by state \\ \hline
+SC-07 (4.4.1.7) & Create Escrow Form & B1 & EscrowUI & SC-06 & SC-08 \\ \hline
+SC-08 (4.4.1.8) & Escrow Detail: Terms Review and Cancel & U4, S1, B2 & EscrowUI & SC-06; SC-07 & SC-09 (accepted); CANCELLED \\ \hline
+SC-09 (4.4.1.9) & Escrow Detail: Fund Escrow & B3, P1 & EscrowUI & SC-06 (\texttt{AWAITING\_FUNDING}) & SC-10 (HELD) \\ \hline
+SC-10 (4.4.1.10) & Escrow Detail: Delivery and Confirm Release & S2, B4, P2 & EscrowUI & SC-06 (HELD or DELIVERED) & SC-11, SC-12 as alternatives; RELEASED \\ \hline
+SC-11 (4.4.1.11) & Escrow Detail: Full-Refund Proposal & U7, U8, P3 & EscrowUI & SC-06 (HELD or DELIVERED) & SC-10; REFUNDED \\ \hline
+SC-12 (4.4.1.12) & Escrow Detail: Dispute and Evidence & U5, U6 & EscrowUI & SC-06 (HELD or DELIVERED) & SC-13 (Admin decision) \\ \hline
+SC-13 (4.4.1.13) & Admin Dispute Resolution & A1 & AdminUI & SC-04 (Admin landing); sidebar & SC-14 to SC-17 by sidebar \\ \hline
+SC-14 (4.4.1.14) & Escrow Policy Configuration & A2 & AdminUI & Sidebar & Sidebar \\ \hline
+SC-15 (4.4.1.15) & Basic Analytics Dashboard & A3 & AdminUI & Sidebar & SC-17 (unresolved attempts link) \\ \hline
+SC-16 (4.4.1.16) & Audit Trail Viewer & A4 & AdminUI & Sidebar & Sidebar \\ \hline
+SC-17 (4.4.1.17) & Payment Reconciliation and Retry Console & A5 & AdminUI & Sidebar; SC-15 & Sidebar \\ \hline
+\end{longtable}
+}
+\subsection{Navigation Structure}
+The screens form three groups aligned with the human-facing Boundary classes:
+\begin{itemize}
+\item \textbf{Group A -- Access and Session (SC-01 to SC-05):} registration with mandatory TOTP enrollment, two-step login with role-based routing, and logout, rendered by AccountUI and LoginUI.
+\item \textbf{Group B -- Buyer and Seller Workspace (SC-06 to SC-12):} one shell for both roles, with a role filter on the list. The five Escrow Detail screens (SC-08 to SC-12) are views of one escrow detail; the view that opens, and the actions it offers, follow the escrow state, the viewer's role and the refund-proposal and dispute overlays, not a menu.
+\item \textbf{Group C -- Administrator Console (SC-13 to SC-17):} a separate shell with a sidebar for dispute resolution, policy publishing, analytics, audit trail and reconciliation.
+\end{itemize}
+Figure \ref{fig:overview} shows the areas, the entry points and the links between them; Sections 4.5.2.1 to 4.5.2.10 detail each flow.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_00_Overview.pdf}
+\caption{Navigation overview: Access, Buyer and Seller workspace, and Admin shell.}\label{fig:overview}
+\end{figure}
+\subsection{Flow Diagrams}
+Each diagram uses blue for screens, yellow for decisions or state gates, and gray for notices or links to other diagrams. Terminal-state screens have a thick border. Solid arrows are user actions or navigation; dashed arrows are system hand-offs, notifications or links to another diagram.
+\clearpage
+\subsubsection{Registration (U1 – AccountUI)}
+Figure \ref{fig:reg} shows how a guest reaches the Register Form (SC-01) from the link on the Login Form (SC-03) and becomes an active user. Valid input starts the MFA Enrollment (SC-02); invalid input or a duplicate identifier shows validation feedback and activates no account. A valid TOTP code activates the ordinary account, creates the session and routes the user to the Escrow Workspace List View (SC-06); an invalid or abandoned challenge leaves the account inactive and enrollment can restart.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_01_Registration.pdf}
+\caption{Registration (U1 – AccountUI): from the Register Form to an active account and session.}\label{fig:reg}
+\end{figure}
+\clearpage
+\subsubsection{Login with MFA and Logout (U2, U3 – LoginUI, AccountUI)}
+Figure \ref{fig:login} shows the two-step login. The Login Form (SC-03) returns the same generic error for an unknown identifier or a wrong password; valid credentials open the MFA Challenge Form (SC-04) with an expiring TOTP challenge. A valid code creates the session and routes Buyer and Seller accounts to the Escrow Workspace List View (SC-06) and Admin accounts to the Admin Dispute Resolution (SC-13). The Logout Menu and Confirmation (SC-05) is opened from the account menu of the workspace or the Admin sidebar; local session state is cleared even when server revocation returns UNRESOLVED, and the user returns to the Login Form (SC-03).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_02_Login_Logout.pdf}
+\caption{Login with MFA and logout (U2, U3 – LoginUI, AccountUI): role-based routing and guaranteed local sign-out.}\label{fig:login}
+\end{figure}
+\clearpage
+\subsubsection{Escrow Creation and Terms (B1, S1, B2 – EscrowUI)}
+Figure \ref{fig:terms} shows how an escrow reaches funding. From the Escrow Workspace List View (SC-06), + Create Escrow opens the Create Escrow Form (SC-07); saving creates the escrow in \texttt{AWAITING\_SELLER} and opens the Escrow Detail: Terms Review and Cancel (SC-08), where the Seller accepts or rejects the locked terms and the Buyer may cancel. Acceptance moves the escrow to \texttt{AWAITING\_FUNDING} and the Buyer continues on the Escrow Detail: Fund Escrow (SC-09); rejection or cancellation ends in the terminal CANCELLED state. The Buyer can still cancel from \texttt{AWAITING\_FUNDING} through the Escrow Detail: Terms Review and Cancel (SC-08) while no funding attempt is unresolved.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_03_Creation_Terms.pdf}
+\caption{Escrow creation and terms (B1, S1, B2 – EscrowUI): from a new escrow to funding or cancellation.}\label{fig:terms}
+\end{figure}
+\clearpage
+\subsubsection{Funding (B3, P1 – EscrowUI)}
+Figure \ref{fig:fund} shows funding, which stays on the Escrow Detail: Fund Escrow (SC-09) without a redirect. The Buyer selects Partner Bank (mock) or Payment Gateway (mock) and submits Fund Full VND Amount; EPS reserves one attempt, sets \texttt{FUNDING\_PENDING}, shows the attempt reference and blocks duplicate funding and cancellation. The mock provider has no screen: its result reaches EPS through PaymentBoundary (P1). A verified receipt sets HELD and the Seller continues on the Escrow Detail: Delivery and Confirm Release (SC-10); a confirmed failure returns to \texttt{AWAITING\_FUNDING} so the Buyer can fund again; a pending or unknown result keeps \texttt{FUNDING\_PENDING} until a late callback or an Admin query on the Payment Reconciliation and Retry Console (SC-17).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_04_Funding.pdf}
+\caption{Funding (B3, P1 – EscrowUI): in-place funding, pending banner and the P1 outcomes.}\label{fig:fund}
+\end{figure}
+\clearpage
+\subsubsection{Delivery, Acceptance and Release (S2, B4, P2 – EscrowUI)}
+Figure \ref{fig:release} shows the Escrow Detail: Delivery and Confirm Release (SC-10), whose two panels appear in sequence. In HELD the Seller records the full delivery with the evidence required by the policy snapshot, which sets DELIVERED. In DELIVERED the Buyer confirms acceptance; if no refund proposal, dispute or payout exists, EPS reserves the release, sets \texttt{RELEASE\_PENDING} and shows the attempt reference until the Partner Bank confirmation (P2) sets RELEASED. A confirmed failure keeps \texttt{RELEASE\_PENDING} for an Admin retry and a pending or unknown result keeps it for an Admin query, both on the Payment Reconciliation and Retry Console (SC-17). Refund proposals and disputes are alternatives from HELD or DELIVERED.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_05_Release.pdf}
+\caption{Delivery, acceptance and release (S2, B4, P2 – EscrowUI): Seller and Buyer panels and the P2 outcomes.}\label{fig:release}
+\end{figure}
+\clearpage
+\subsubsection{Full-Refund Proposal (U7, U8, P3 – EscrowUI)}
+Figure \ref{fig:refund} shows the mutual refund path on the Escrow Detail: Full-Refund Proposal (SC-11). One PENDING proposal is allowed at a time; while it is pending a freeze banner blocks delivery recording and Buyer release. The proposer may withdraw it; the counterparty accepts or rejects it, and withdrawal or rejection restores the otherwise eligible actions without reversing a saved delivery. Acceptance sets \texttt{REFUND\_PENDING} and shows the attempt reference until the confirmation from the original funding provider (P3) sets REFUNDED; a timeout or unknown result keeps \texttt{REFUND\_PENDING} with query only.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_06_Refund.pdf}
+\caption{Full-refund proposal (U7, U8, P3 – EscrowUI): proposer and counterparty panels and the P3 outcomes.}\label{fig:refund}
+\end{figure}
+\clearpage
+\subsubsection{Dispute and Evidence (U5, U6 – EscrowUI)}
+Figure \ref{fig:dispute} shows the dispute path on the Escrow Detail: Dispute and Evidence (SC-12). A dispute can be opened only with confirmed held funds, no earlier dispute and no reserved payout. Opening it invalidates a pending refund proposal and locks delivery recording and ordinary release; both participants then append evidence while the dispute is OPEN, and a submission after the Admin decision is rejected because the evidence window has closed. The Admin decides on the Admin Dispute Resolution (SC-13) (Figure \ref{fig:admdisp}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_07_Dispute.pdf}
+\caption{Dispute and evidence (U5, U6 – EscrowUI): opening a dispute and appending evidence.}\label{fig:dispute}
+\end{figure}
+\clearpage
+\subsubsection{Admin Console Navigation (A2, A3, A4 – AdminUI)}
+Figure \ref{fig:admin} shows the Admin shell. After MFA an Admin lands on the Admin Dispute Resolution (SC-13); the sidebar links to the Escrow Policy Configuration (SC-14), Basic Analytics Dashboard (SC-15), Audit Trail Viewer (SC-16) and Payment Reconciliation and Retry Console (SC-17). Publishing a policy affects only escrows created afterwards, the audit trail is read-only and masked, and the analytics dashboard links its unresolved-attempt counter to the Payment Reconciliation and Retry Console (SC-17).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_08_Admin_Console.pdf}
+\caption{Admin console navigation (A2, A3, A4 – AdminUI): sidebar links between the five Admin screens.}\label{fig:admin}
+\end{figure}
+\clearpage
+\subsubsection{Admin Dispute Resolution (A1 – AdminUI)}
+Figure \ref{fig:admdisp} shows the decision on the Admin Dispute Resolution (SC-13). The Admin reviews the latest evidence revision and commits one final decision, full release to the Seller or full refund to the original funding source, with a mandatory rationale. A missing rationale, an already resolved dispute or a competing payout rejects the decision; a valid one sets \texttt{RELEASE\_PENDING} or \texttt{REFUND\_PENDING} and hands the payout to P2 or P3, which remains pending until the provider confirms it.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_09_Admin_Dispute.pdf}
+\caption{Admin dispute resolution (A1 – AdminUI): one final decision and the payout hand-off.}\label{fig:admdisp}
+\end{figure}
+\clearpage
+\subsubsection{Reconciliation and Retry (A5 – AdminUI)}
+Figure \ref{fig:recon} shows the Payment Reconciliation and Retry Console (SC-17). Each row offers only its permitted action: Query Provider Status for a PENDING or UNKNOWN attempt, which queries the original reference without a new transfer, and Retry Same-Direction Payout for a confirmed failed release or refund with no money moved. A confirmed failed funding returns the escrow to \texttt{AWAITING\_FUNDING}, and only the Buyer funds again on the Escrow Detail: Fund Escrow (SC-09); a pending, unknown or mismatching result stays unresolved and keeps Retry disabled.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/SF_10_Reconciliation.pdf}
+\caption{Reconciliation and retry (A5 – AdminUI): query-only for unresolved attempts, same-direction retry for confirmed payout failures.}\label{fig:recon}
+\end{figure}
+\subsection{Screen Availability Rules}
+Table \ref{tab:state} lists which screen and action each role reaches in each escrow state or overlay. Every action is rechecked against the current state when it is submitted; a stale request returns the current authorized state without changing it. A pending or unknown provider result is shown as pending and never as success, and it blocks duplicate funding, cancellation and opposite payouts until an authoritative result is recorded.
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1in}>{\raggedright\arraybackslash}p{1.9in}>{\raggedright\arraybackslash}p{1.8in}>{\raggedright\arraybackslash}p{1.2in}}
+\caption{Screen availability by escrow state, overlay and role.}\label{tab:state} \\ \hline
+\textbf{State or Overlay} & \textbf{Buyer} & \textbf{Seller} & \textbf{Admin} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\textit{Continued from previous page}} \\ \hline
+\textbf{State or Overlay} & \textbf{Buyer} & \textbf{Seller} & \textbf{Admin} \\ \hline
+\endhead
+\hline \multicolumn{4}{r}{\textit{Continued on next page}} \\ \endfoot
+\hline \endlastfoot
+\texttt{AWAITING\_SELLER} & View; Cancel (SC-08) & Accept or reject terms (SC-08) & None \\ \hline
+\texttt{AWAITING\_FUNDING} & Fund (SC-09); Cancel (SC-08) & View & None \\ \hline
+\texttt{FUNDING\_PENDING} & View; Fund and Cancel disabled (SC-09 banner) & View & Query the same attempt (SC-17) \\ \hline
+HELD & Propose refund (SC-11); Open dispute (SC-12) & Record delivery (SC-10); Propose refund (SC-11); Open dispute (SC-12) & None \\ \hline
+DELIVERED & Confirm acceptance (SC-10); Propose refund (SC-11); Open dispute (SC-12) & Propose refund (SC-11); Open dispute (SC-12) & None \\ \hline
+Overlay: refund proposal PENDING & Proposer: Withdraw. Counterparty: Accept or Reject (SC-11). Delivery recording and release disabled & Same, by proposer or counterparty role & None \\ \hline
+Overlay: dispute OPEN & Submit evidence (SC-12); other actions disabled & Submit evidence (SC-12); other actions disabled & Review and decide (SC-13) \\ \hline
+\texttt{RELEASE\_PENDING} & View (SC-10 banner); no refund, dispute or cancel & View (SC-10 banner) & Query; Retry only after confirmed failure (SC-17) \\ \hline
+\texttt{REFUND\_PENDING} & View (SC-11 banner); no release, dispute or cancel & View (SC-11 banner) & Query; Retry only after confirmed failure (SC-17) \\ \hline
+RELEASED, REFUNDED, CANCELLED & View only & View only & None \\ \hline
+\end{longtable}
+}
+\subsection{Use Case to Screen Matching}
+Table \ref{tab:uc} verifies that every use case of Chapter 3 (22 use cases plus B1.API and U4.API) is served by at least one screen. The Merchant API variants have no screen.
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.7in}>{\raggedright\arraybackslash}p{2.9in}>{\raggedright\arraybackslash}p{2.5in}}
+\caption{Use cases and the screens that serve them.}\label{tab:uc} \\ \hline
+\textbf{Use Case} & \textbf{Name} & \textbf{Screens} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\textit{Continued from previous page}} \\ \hline
+\textbf{Use Case} & \textbf{Name} & \textbf{Screens} \\ \hline
+\endhead
+\hline \multicolumn{3}{r}{\textit{Continued on next page}} \\ \endfoot
+\hline \endlastfoot
+U1 & Register & SC-01, SC-02 \\ \hline
+U2 & Login with MFA & SC-03, SC-04 \\ \hline
+U3 & Logout & SC-05 \\ \hline
+U4 & View/Track Escrows & SC-06, SC-08 \\ \hline
+U4.API & View/Track Escrows (Merchant API) & Merchant API only; no screen (MerchantBoundary) \\ \hline
+U5 & Open Dispute & SC-12 \\ \hline
+U6 & Submit Dispute Evidence & SC-12 \\ \hline
+U7 & Propose/Withdraw Full Refund & SC-11 \\ \hline
+U8 & Accept/Reject Refund Proposal & SC-11 \\ \hline
+B1 & Create Escrow & SC-07 \\ \hline
+B1.API & Create Escrow (Merchant API) & Merchant API only; no screen (MerchantBoundary) \\ \hline
+B2 & Cancel Unfunded Escrow & SC-08 \\ \hline
+B3 & Fund Escrow & SC-09 \\ \hline
+B4 & Confirm Acceptance and Request Release & SC-10 \\ \hline
+S1 & Accept/Reject Escrow Terms & SC-08 \\ \hline
+S2 & Record Delivery/Service Completion & SC-10 \\ \hline
+A1 & Review and Resolve Dispute & SC-13 \\ \hline
+A2 & Configure Escrow Policy Parameters & SC-14 \\ \hline
+A3 & View Basic Analytics & SC-15 \\ \hline
+A4 & View Audit Trail & SC-16 \\ \hline
+A5 & Reconcile Pending Transactions/Retry Confirmed-Failed Transfers & SC-17 \\ \hline
+P1 & Confirm Funding & SC-09 \\ \hline
+P2 & Execute and Confirm Release & SC-10 \\ \hline
+P3 & Execute and Confirm Refund & SC-11 \\ \hline
+\end{longtable}
+}
+\end{document}

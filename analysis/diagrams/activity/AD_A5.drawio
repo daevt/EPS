@@ -92,7 +92,7 @@
         <mxCell id="AD-A5-deny_retry_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-A5-deny_retry_end" vertex="1">
           <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="AD-A5-dispatch" value="Create linked attempt;&#10;call P2 / P3; audit" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-A5-lane-1" vertex="1">
+        <mxCell id="AD-A5-dispatch" value="Invoke linked P2/P3 retry;&#10;show attempt ref and status" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-A5-lane-1" vertex="1">
           <mxGeometry x="40.0" y="1500.0" width="240" height="80" as="geometry" />
         </mxCell>
         <mxCell id="AD-A5-end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#222222;strokeWidth=2;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="AD-A5-lane-1" vertex="1">

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "language": "en",
-  "creation": "Selective native sequence continuation merge: B3_outcomes inlined after proof; remaining refs stay separate.",
-  "layout_engine": "C:\\Users\\lenovo\\.codex\\skills\\drawio-skill\\scripts\\seqlayout.py",
+  "creation": "Current editable sequence views and specifications, including the EPS logic and notation review updates.",
+  "layout_engine": "drawio-skill/scripts/seqlayout.py",
   "count": 24,
   "view_count": 57,
   "logical_diagrams": [
@@ -37,7 +37,7 @@
       "parts": [
         {
           "id": "U3_authorized_flow",
-          "title": "Logout — Revocation confirmed or session already invalid",
+          "title": "Logout - Attempt and confirm server revocation",
           "filename": "diagrams/sequence/SD_U3_authorized_flow.drawio"
         }
       ]
@@ -599,10 +599,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 4,
-      "messages": 7,
-      "page_width": 960,
-      "page_height": 1264,
+      "participants": 2,
+      "messages": 2,
+      "page_width": 490,
+      "page_height": 780,
       "spec": {
         "title": "SD U3 - Logout",
         "participants": [
@@ -617,18 +617,6 @@
             "label": "«boundary»<br>Account UI",
             "role": "boundary",
             "actor": false
-          },
-          {
-            "id": "ctrl",
-            "label": "«control»<br>Access Control",
-            "role": "control",
-            "actor": false
-          },
-          {
-            "id": "record",
-            "label": "«entity»<br>Session",
-            "role": "entity",
-            "actor": false
           }
         ],
         "messages": [
@@ -639,13 +627,14 @@
           },
           {
             "from": "ui",
-            "to": "ctrl",
-            "label": "Invalidate current session"
+            "to": "ui",
+            "label": "Clear local access and show<br>Login"
           },
           {
-            "from": "ctrl",
-            "to": "record",
-            "label": "Revoke session reference"
+            "note": "__reference_marker__",
+            "over": "user",
+            "_ref": "U3_authorized_flow",
+            "_ref_label": "Request original server session revocation"
           },
           {
             "note": "__fragment_marker__",
@@ -656,69 +645,20 @@
             "note": "__reference_marker__",
             "over": "user",
             "_ref": "U3_authorized_flow",
-            "_ref_label": "Revocation confirmed or session already invalid"
-          },
-          {
-            "note": "__fragment_marker__",
-            "over": "user",
-            "_marker": true
-          },
-          {
-            "from": "record",
-            "to": "ctrl",
-            "label": "Revocation unresolved",
-            "return": true
-          },
-          {
-            "from": "ctrl",
-            "to": "ui",
-            "label": "Clear local session; report<br>uncertainty",
-            "return": true
-          },
-          {
-            "from": "ui",
-            "to": "user",
-            "label": "Local access ended;<br>confirmation pending",
-            "return": true
-          },
-          {
-            "note": "__fragment_marker__",
-            "over": "user",
-            "_marker": true
-          },
-          {
-            "from": "ui",
-            "to": "ctrl",
-            "label": "Retry original session<br>revocation"
+            "_ref_label": "Retry revocation for the same original session"
           }
         ]
       },
       "fragments": [
         {
-          "operator": "alt",
+          "operator": "opt",
           "start": 3,
-          "end": 11,
+          "end": 5,
           "depth": 0,
           "branches": [
             {
               "index": 3,
-              "guard": "Revocation confirmed or session already invalid"
-            },
-            {
-              "index": 5,
-              "guard": "Interruption; revocation not confirmed"
-            }
-          ]
-        },
-        {
-          "operator": "opt",
-          "start": 9,
-          "end": 11,
-          "depth": 1,
-          "branches": [
-            {
-              "index": 9,
-              "guard": "Connectivity restored"
+              "guard": "Revocation unconfirmed and connection restored"
             }
           ]
         }
@@ -727,6 +667,7 @@
         "Already accepted funding/payout requests survive logout."
       ],
       "references": [
+        "U3_authorized_flow",
         "U3_authorized_flow"
       ],
       "entry_guard": ""
@@ -1942,7 +1883,7 @@
           {
             "from": "ui",
             "to": "ctrl",
-            "label": "Boolean settings + reviewed<br>version"
+            "label": "Boolean flags, reviewed<br>version and change reason"
           },
           {
             "note": "__reference_marker__",
@@ -2271,8 +2212,8 @@
       ],
       "participants": 4,
       "messages": 5,
-      "page_width": 960,
-      "page_height": 879,
+      "page_width": 870,
+      "page_height": 836,
       "spec": {
         "title": "SD P1 - Confirm Funding",
         "participants": [
@@ -2305,36 +2246,34 @@
           {
             "from": "provider",
             "to": "boundary",
-            "label": "Funding callback / queried<br>status",
-            "async": true,
-            "activate": false
+            "label": "Submit funding callback"
           },
           {
             "from": "boundary",
             "to": "ctrl",
-            "label": "Authenticate result +<br>correlate attempt"
+            "label": "Authenticate result and<br>correlate attempt"
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Match provider, operation,<br>escrow + VND amount"
+            "label": "Match provider, operation,<br>escrow and VND amount"
           },
           {
             "from": "record",
             "to": "ctrl",
-            "label": "Expected attempt + current<br>money state",
+            "label": "Current attempt and money<br>state",
             "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "provider",
             "_ref": "P1_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Apply one verified outcome"
           },
           {
             "from": "boundary",
             "to": "provider",
-            "label": "Stored acknowledgement /<br>rejected result",
+            "label": "Stored acknowledgement or<br>rejected result",
             "return": true
           }
         ]
@@ -2342,7 +2281,8 @@
       "fragments": [],
       "business_notes": [
         "A late matching success after UNKNOWN may apply once; no client click proves receipt.",
-        "Contradiction after final failure/cancellation cannot reopen or credit twice."
+        "Contradiction after final failure/cancellation cannot reopen or credit twice.",
+        "Status-query replies use the same confirmation rules through A5."
       ],
       "references": [
         "P1_outcomes"
@@ -2501,8 +2441,8 @@
       ],
       "participants": 4,
       "messages": 6,
-      "page_width": 960,
-      "page_height": 927,
+      "page_width": 870,
+      "page_height": 876,
       "spec": {
         "title": "SD P2_settlement - Execute and Confirm Release — Provider settlement and duplicate handling",
         "participants": [
@@ -2535,42 +2475,40 @@
           {
             "from": "provider",
             "to": "boundary",
-            "label": "Callback / original-attempt<br>query result",
-            "async": true,
-            "activate": false
+            "label": "Submit settlement callback"
           },
           {
             "from": "boundary",
             "to": "ctrl",
-            "label": "Authenticate provider +<br>correlate full result"
+            "label": "Authenticate provider and<br>correlate result"
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Match intent, attempt,<br>amount + destination"
+            "label": "Match original attempt,<br>amount and destination"
           },
           {
             "from": "record",
             "to": "ctrl",
-            "label": "Recorded references +<br>finality status",
+            "label": "Current attempt and finality<br>status",
             "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "provider",
             "_ref": "P2_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Classify result and recheck eligibility on write"
           },
           {
             "from": "ctrl",
             "to": "boundary",
-            "label": "Stored current result /<br>rejected mismatch",
+            "label": "Stored current result or<br>unresolved/rejected",
             "return": true
           },
           {
             "from": "boundary",
             "to": "provider",
-            "label": "Acknowledge accepted result<br>/ reject invalid",
+            "label": "Acknowledge accepted result<br>or reject invalid",
             "return": true
           }
         ]
@@ -2578,7 +2516,8 @@
       "fragments": [],
       "business_notes": [
         "The callback and query paths use the same atomic, duplicate-safe confirmation.",
-        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation."
+        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation.",
+        "A5 status queries use the same result rules. Callback acknowledgement is separate from settlement status."
       ],
       "references": [
         "P2_outcomes"
@@ -2737,8 +2676,8 @@
       ],
       "participants": 4,
       "messages": 6,
-      "page_width": 960,
-      "page_height": 927,
+      "page_width": 870,
+      "page_height": 876,
       "spec": {
         "title": "SD P3_settlement - Execute and Confirm Refund — Provider settlement and duplicate handling",
         "participants": [
@@ -2771,42 +2710,40 @@
           {
             "from": "provider",
             "to": "boundary",
-            "label": "Callback / original-attempt<br>query result",
-            "async": true,
-            "activate": false
+            "label": "Submit settlement callback"
           },
           {
             "from": "boundary",
             "to": "ctrl",
-            "label": "Authenticate provider +<br>correlate full result"
+            "label": "Authenticate provider and<br>correlate result"
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Match intent, attempt,<br>amount + destination"
+            "label": "Match original attempt,<br>amount and destination"
           },
           {
             "from": "record",
             "to": "ctrl",
-            "label": "Recorded references +<br>finality status",
+            "label": "Current attempt and finality<br>status",
             "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "provider",
             "_ref": "P3_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Classify result and recheck eligibility on write"
           },
           {
             "from": "ctrl",
             "to": "boundary",
-            "label": "Stored current result /<br>rejected mismatch",
+            "label": "Stored current result or<br>unresolved/rejected",
             "return": true
           },
           {
             "from": "boundary",
             "to": "provider",
-            "label": "Acknowledge accepted result<br>/ reject invalid",
+            "label": "Acknowledge accepted result<br>or reject invalid",
             "return": true
           }
         ]
@@ -2814,7 +2751,8 @@
       "fragments": [],
       "business_notes": [
         "The callback and query paths use the same atomic, duplicate-safe confirmation.",
-        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation."
+        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation.",
+        "A5 status queries use the same result rules. Callback acknowledgement is separate from settlement status."
       ],
       "references": [
         "P3_outcomes"
@@ -3063,10 +3001,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 3,
-      "messages": 2,
-      "page_width": 740,
-      "page_height": 607,
+      "participants": 4,
+      "messages": 4,
+      "page_width": 870,
+      "page_height": 732,
       "spec": {
         "title": "SD A1_decision - Review and Resolve Dispute — Submit and commit final dispute decision",
         "participants": [
@@ -3087,31 +3025,49 @@
             "label": "«control»<br>Dispute Control",
             "role": "control",
             "actor": false
+          },
+          {
+            "id": "record",
+            "label": "«entity»<br>Escrow + Dispute",
+            "role": "entity",
+            "actor": false
           }
         ],
         "messages": [
           {
             "from": "user",
             "to": "ui",
-            "label": "Choose Release or Refund;<br>enter rationale"
+            "label": "Choose full Release or<br>Refund and enter rationale"
           },
           {
             "from": "ui",
             "to": "ctrl",
-            "label": "Submit final decision +<br>reviewed revision"
+            "label": "Submit decision, rationale<br>and reviewed revision"
+          },
+          {
+            "from": "ctrl",
+            "to": "record",
+            "label": "Atomically recheck and<br>attempt to save decision and<br>reserve payout"
+          },
+          {
+            "from": "record",
+            "to": "ctrl",
+            "label": "Saved, new evidence,<br>duplicate or<br>unresolved/rejected",
+            "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "user",
             "_ref": "A1_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Use the atomic write result"
           }
         ]
       },
       "fragments": [],
       "business_notes": [
         "Admin decision is separately audited authority; normal buyer release remains explicit.",
-        "No appeal or split outcome. Failed payout keeps the chosen direction locked."
+        "No appeal or split outcome. Failed payout keeps the chosen direction locked.",
+        "The write rechecks Admin authority and rationale, OPEN state, latest evidence revision and no competing payout."
       ],
       "references": [
         "A1_outcomes"
@@ -3419,7 +3375,7 @@
       "id": "U3_authorized_flow",
       "logical_id": "U3",
       "is_main": false,
-      "title": "Logout — Revocation confirmed or session already invalid",
+      "title": "Logout - Attempt and confirm server revocation",
       "group": "User/shared",
       "filename": "diagrams/sequence/SD_U3_authorized_flow.drawio",
       "source": "content_user_buyer.json",
@@ -3429,11 +3385,11 @@
         "FR11"
       ],
       "participants": 5,
-      "messages": 4,
-      "page_width": 1180,
-      "page_height": 767,
+      "messages": 7,
+      "page_width": 1060,
+      "page_height": 1020,
       "spec": {
-        "title": "SD U3_authorized_flow - Logout — Revocation confirmed or session already invalid",
+        "title": "SD U3_authorized_flow - Logout - Attempt and confirm server revocation",
         "participants": [
           {
             "id": "user",
@@ -3468,10 +3424,9 @@
         ],
         "messages": [
           {
-            "from": "record",
+            "from": "ui",
             "to": "ctrl",
-            "label": "Session cannot be reused",
-            "return": true
+            "label": "Attempt revocation of<br>original session"
           },
           {
             "note": "__fragment_marker__",
@@ -3480,33 +3435,59 @@
           },
           {
             "from": "ctrl",
+            "to": "record",
+            "label": "Revoke original session or<br>confirm expiry"
+          },
+          {
+            "from": "record",
+            "to": "ctrl",
+            "label": "Revoked or expired",
+            "return": true
+          },
+          {
+            "from": "ctrl",
             "to": "audit",
-            "label": "Record active-session logout"
+            "label": "Audit any newly revoked<br>active session"
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Logout confirmed",
+            "label": "Server revocation confirmed",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Clear local access; show<br>Login",
+            "label": "Login shown. Fresh MFA<br>required",
+            "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
+          },
+          {
+            "from": "ui",
+            "to": "user",
+            "label": "Local access ended. Server<br>revocation pending",
             "return": true
           }
         ]
       },
       "fragments": [
         {
-          "operator": "opt",
+          "operator": "alt",
           "start": 1,
-          "end": 3,
+          "end": 9,
           "depth": 0,
           "branches": [
             {
               "index": 1,
-              "guard": "An active session existed"
+              "guard": "Server confirms revocation or expiration"
+            },
+            {
+              "index": 7,
+              "guard": "No confirmed server response"
             }
           ]
         }
@@ -3515,7 +3496,7 @@
         "Already accepted funding/payout requests survive logout."
       ],
       "references": [],
-      "entry_guard": "Revocation confirmed or session already invalid"
+      "entry_guard": "Account UI attempts revocation of the original session"
     },
     {
       "id": "U4_outcomes",
@@ -5515,10 +5496,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 4,
-      "messages": 3,
-      "page_width": 960,
-      "page_height": 687,
+      "participants": 5,
+      "messages": 5,
+      "page_width": 1060,
+      "page_height": 876,
       "spec": {
         "title": "SD A5_reconciliation - Reconcile Pending Transactions/Retry Confirmed-Failed Transfers — MFA valid; authorized Admin; recorded original attempt",
         "participants": [
@@ -5541,6 +5522,12 @@
             "actor": false
           },
           {
+            "id": "boundary",
+            "label": "«boundary»<br>Payment Boundary",
+            "role": "boundary",
+            "actor": false
+          },
+          {
             "id": "provider",
             "label": "«external»<br>Responsible Mock",
             "role": "external",
@@ -5550,30 +5537,59 @@
         "messages": [
           {
             "from": "ctrl",
+            "to": "boundary",
+            "label": "Query original attempt<br>without moving funds"
+          },
+          {
+            "from": "boundary",
             "to": "provider",
-            "label": "Query original attempt; no<br>money instruction"
+            "label": "Request status for original<br>operation"
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
           },
           {
             "from": "provider",
+            "to": "boundary",
+            "label": "Status and original attempt<br>reference",
+            "return": true
+          },
+          {
+            "from": "boundary",
             "to": "ctrl",
-            "label": "Authenticated correlated<br>status",
+            "label": "Status reply or timeout",
             "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "user",
             "_ref": "A5_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Verify, classify and apply using the same P1/P2/P3 rules"
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Display truthful current<br>status",
+            "label": "Show current status and<br>attempt reference",
             "return": true
           }
         ]
       },
-      "fragments": [],
+      "fragments": [
+        {
+          "operator": "opt",
+          "start": 2,
+          "end": 4,
+          "depth": 0,
+          "branches": [
+            {
+              "index": 2,
+              "guard": "Provider responds"
+            }
+          ]
+        }
+      ],
       "business_notes": [
         "Unknown results are query-only. Only final failure proving no movement permits retry.",
         "Callback/query races share one atomic confirmation path; no manual success."
@@ -5760,19 +5776,13 @@
         "FR10",
         "FR11"
       ],
-      "participants": 4,
+      "participants": 3,
       "messages": 7,
-      "page_width": 960,
-      "page_height": 1307,
+      "page_width": 680,
+      "page_height": 1236,
       "spec": {
         "title": "SD P2_outcomes - Execute and Confirm Release — Guarded outcomes and permitted next actions",
         "participants": [
-          {
-            "id": "boundary",
-            "label": "«boundary»<br>Payment Boundary",
-            "role": "boundary",
-            "actor": false
-          },
           {
             "id": "ctrl",
             "label": "«control»<br>Payment Control",
@@ -5795,64 +5805,64 @@
         "messages": [
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Atomic SUCCEEDED + RELEASED<br>once"
+            "label": "Recheck eligibility and save<br>RELEASED once"
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Record confirmed full<br>release"
+            "label": "Record applied success once<br>if saved"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Attempt FAILED; retain<br>RELEASE_PENDING"
+            "label": "Save FAILED if eligible.<br>Retain RELEASE_PENDING"
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Record failure;<br>same-direction retry via A5"
+            "label": "Record failure once if saved"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Keep RELEASE_PENDING;<br>query-only reconciliation"
+            "label": "Retain RELEASE_PENDING.<br>Query same attempt"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
-            "to": "boundary",
-            "label": "Existing outcome; no extra<br>transfer",
-            "return": true
+            "to": "record",
+            "label": "Read stored result without<br>changing money state",
+            "activate": false
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Flag discrepancy; preserve<br>money state"
+            "label": "Flag discrepancy. Preserve<br>money state"
           }
         ]
       },
@@ -5865,33 +5875,35 @@
           "branches": [
             {
               "index": 0,
-              "guard": "SUCCEEDED; matched; not already applied"
+              "guard": "Verified success for current eligible unresolved attempt"
             },
             {
               "index": 3,
-              "guard": "FAILED; final no movement; no earlier success"
+              "guard": "Verified no-movement failure for current eligible unresolved attempt"
             },
             {
               "index": 6,
-              "guard": "PENDING / UNKNOWN; no final success"
+              "guard": "Verified nonfinal for current eligible unresolved attempt"
             },
             {
               "index": 8,
-              "guard": "Same success applied / stale nonfinal"
+              "guard": "Consistent duplicate or stale nonfinal"
             },
             {
               "index": 10,
-              "guard": "Invalid, unmatched or contradictory final result"
+              "guard": "Invalid, unmatched or conflicting result"
             }
           ]
         }
       ],
       "business_notes": [
         "The callback and query paths use the same atomic, duplicate-safe confirmation.",
-        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation."
+        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation.",
+        "Check for mismatch or conflicting finals before applying any update. Consistent replays reuse the stored state.",
+        "Only the current unresolved attempt may change state. Recheck at the atomic write. An unconfirmed write is query-only."
       ],
       "references": [],
-      "entry_guard": "The preceding intake and authorization checks have completed"
+      "entry_guard": "Classify against authenticated references and the current attempt"
     },
     {
       "id": "P3_outcomes",
@@ -5907,19 +5919,13 @@
         "FR10",
         "FR11"
       ],
-      "participants": 4,
+      "participants": 3,
       "messages": 7,
-      "page_width": 960,
-      "page_height": 1307,
+      "page_width": 680,
+      "page_height": 1236,
       "spec": {
         "title": "SD P3_outcomes - Execute and Confirm Refund — Guarded outcomes and permitted next actions",
         "participants": [
-          {
-            "id": "boundary",
-            "label": "«boundary»<br>Payment Boundary",
-            "role": "boundary",
-            "actor": false
-          },
           {
             "id": "ctrl",
             "label": "«control»<br>Payment Control",
@@ -5942,64 +5948,64 @@
         "messages": [
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Atomic SUCCEEDED + REFUNDED<br>once"
+            "label": "Recheck eligibility and save<br>REFUNDED once"
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Record confirmed full refund"
+            "label": "Record applied success once<br>if saved"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Attempt FAILED; retain<br>REFUND_PENDING"
+            "label": "Save FAILED if eligible.<br>Retain REFUND_PENDING"
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Record failure;<br>same-direction retry via A5"
+            "label": "Record failure once if saved"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Keep REFUND_PENDING;<br>query-only reconciliation"
+            "label": "Retain REFUND_PENDING. Query<br>same attempt"
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
-            "to": "boundary",
-            "label": "Existing outcome; no extra<br>transfer",
-            "return": true
+            "to": "record",
+            "label": "Read stored result without<br>changing money state",
+            "activate": false
           },
           {
             "note": "__fragment_marker__",
-            "over": "boundary",
+            "over": "ctrl",
             "_marker": true
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Flag discrepancy; preserve<br>money state"
+            "label": "Flag discrepancy. Preserve<br>money state"
           }
         ]
       },
@@ -6012,33 +6018,35 @@
           "branches": [
             {
               "index": 0,
-              "guard": "SUCCEEDED; matched; not already applied"
+              "guard": "Verified success for current eligible unresolved attempt"
             },
             {
               "index": 3,
-              "guard": "FAILED; final no movement; no earlier success"
+              "guard": "Verified no-movement failure for current eligible unresolved attempt"
             },
             {
               "index": 6,
-              "guard": "PENDING / UNKNOWN; no final success"
+              "guard": "Verified nonfinal for current eligible unresolved attempt"
             },
             {
               "index": 8,
-              "guard": "Same success applied / stale nonfinal"
+              "guard": "Consistent duplicate or stale nonfinal"
             },
             {
               "index": 10,
-              "guard": "Invalid, unmatched or contradictory final result"
+              "guard": "Invalid, unmatched or conflicting result"
             }
           ]
         }
       ],
       "business_notes": [
         "The callback and query paths use the same atomic, duplicate-safe confirmation.",
-        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation."
+        "Refunds retain the original provider/source; release uses Bank mock. No opposite outcome or new dispute after reservation.",
+        "Check for mismatch or conflicting finals before applying any update. Consistent replays reuse the stored state.",
+        "Only the current unresolved attempt may change state. Recheck at the atomic write. An unconfirmed write is query-only."
       ],
       "references": [],
-      "entry_guard": "The preceding intake and authorization checks have completed"
+      "entry_guard": "Classify against authenticated references and the current attempt"
     },
     {
       "id": "B1.API_authorized_request",
@@ -6195,9 +6203,9 @@
         "FR12"
       ],
       "participants": 3,
-      "messages": 2,
-      "page_width": 740,
-      "page_height": 607,
+      "messages": 3,
+      "page_width": 680,
+      "page_height": 660,
       "spec": {
         "title": "SD U4.API_authorized_request - View/Track Escrows — Merchant API Variant — Separate Merchant authentication valid",
         "participants": [
@@ -6224,18 +6232,24 @@
           {
             "from": "boundary",
             "to": "ctrl",
-            "label": "Apply U4 with<br>originating-client scope"
+            "label": "Query escrow using verified<br>client scope"
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Authorize immutable Merchant<br>association"
+            "label": "Check originating client and<br>read snapshot"
+          },
+          {
+            "from": "record",
+            "to": "ctrl",
+            "label": "Snapshot, scoped denial or<br>unavailable",
+            "return": true
           },
           {
             "note": "__reference_marker__",
             "over": "boundary",
             "_ref": "U4.API_outcomes",
-            "_ref_label": "Guarded outcomes; apply exactly the matching branch"
+            "_ref_label": "Return the result of the scoped read"
           }
         ]
       },
@@ -6265,10 +6279,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 6,
+      "participants": 5,
       "messages": 11,
-      "page_width": 1400,
-      "page_height": 1477,
+      "page_width": 1060,
+      "page_height": 1452,
       "spec": {
         "title": "SD A1_outcomes - Review and Resolve Dispute — Guarded outcomes and permitted next actions",
         "participants": [
@@ -6288,12 +6302,6 @@
             "id": "ctrl",
             "label": "«control»<br>Dispute Control",
             "role": "control",
-            "actor": false
-          },
-          {
-            "id": "record",
-            "label": "«entity»<br>Escrow + Dispute",
-            "role": "entity",
             "actor": false
           },
           {
@@ -6317,41 +6325,30 @@
           },
           {
             "from": "ctrl",
-            "to": "record",
-            "label": "Atomic RESOLVED + payout<br>lock + evidence closed"
-          },
-          {
-            "from": "record",
-            "to": "ctrl",
-            "label": "Immutable decision;<br>RELEASE/REFUND_PENDING",
-            "return": true
-          },
-          {
-            "from": "ctrl",
             "to": "audit",
-            "label": "Record Admin, rationale +<br>direction"
+            "label": "Record final decision and<br>payout direction"
           },
           {
             "from": "ctrl",
             "to": "pay",
-            "label": "P2 release or P3 refund;<br>full amount"
+            "label": "Invoke P2 release or P3<br>refund"
           },
           {
             "from": "pay",
             "to": "ctrl",
-            "label": "Current payment<br>attempt/result",
+            "label": "Attempt reference and<br>current status",
             "return": true
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Decision final; payment<br>separately pending",
+            "label": "Final decision with pending<br>or confirmed settlement",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Provider confirmation<br>decides money success",
+            "label": "Show decision and payment<br>status separately",
             "return": true
           },
           {
@@ -6362,13 +6359,13 @@
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Reload evidence; decision<br>not committed",
+            "label": "Reload latest evidence<br>revision",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Review updated record before<br>deciding",
+            "label": "Review updated evidence<br>before deciding again",
             "return": true
           },
           {
@@ -6379,13 +6376,30 @@
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Reject without state change",
+            "label": "Reuse saved decision and<br>payout status",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Denied / authorized current<br>status",
+            "label": "Show current result",
+            "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
+          },
+          {
+            "from": "ctrl",
+            "to": "ui",
+            "label": "Return rejection or<br>unconfirmed write status",
+            "return": true
+          },
+          {
+            "from": "ui",
+            "to": "user",
+            "label": "No new payout dispatched",
             "return": true
           }
         ]
@@ -6394,20 +6408,24 @@
         {
           "operator": "alt",
           "start": 0,
-          "end": 14,
+          "end": 15,
           "depth": 0,
           "branches": [
             {
               "index": 0,
-              "guard": "OPEN; latest evidence reviewed; no payout intent"
+              "guard": "New decision and reservation saved"
             },
             {
-              "index": 8,
-              "guard": "New evidence arrived before commit"
+              "index": 6,
+              "guard": "Evidence revision changed"
             },
             {
-              "index": 11,
-              "guard": "Not Admin / rationale absent / already resolved / race"
+              "index": 9,
+              "guard": "Identical decision already saved"
+            },
+            {
+              "index": 12,
+              "guard": "Rejected or write unconfirmed"
             }
           ]
         }
@@ -6417,7 +6435,7 @@
         "No appeal or split outcome. Failed payout keeps the chosen direction locked."
       ],
       "references": [],
-      "entry_guard": "The preceding intake and authorization checks have completed"
+      "entry_guard": "Atomic decision write returned a result"
     },
     {
       "id": "U4_tracking",
@@ -6438,9 +6456,9 @@
         "FR12"
       ],
       "participants": 4,
-      "messages": 6,
-      "page_width": 960,
-      "page_height": 927,
+      "messages": 4,
+      "page_width": 870,
+      "page_height": 804,
       "spec": {
         "title": "SD U4_tracking - View/Track Escrows — MFA valid; participant scope; snapshot available",
         "participants": [
@@ -6473,24 +6491,24 @@
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Read terms, policy + status<br>snapshot"
+            "label": "Read terms, policy and<br>current status"
           },
           {
             "from": "record",
             "to": "ctrl",
-            "label": "Lifecycle, proposal,<br>dispute, attempt",
+            "label": "Lifecycle, proposal, dispute<br>and attempt",
             "return": true
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Authorized snapshot +<br>allowed actions",
+            "label": "Authorized snapshot and<br>allowed actions",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "Show explicit pending /<br>final result",
+            "label": "Show pending or final result",
             "return": true
           },
           {
@@ -6499,14 +6517,10 @@
             "_marker": true
           },
           {
-            "from": "user",
-            "to": "ui",
-            "label": "Request another read"
-          },
-          {
-            "from": "ui",
-            "to": "ctrl",
-            "label": "Reauthorize and reread<br>current state"
+            "note": "__reference_marker__",
+            "over": "user",
+            "_ref": "U4",
+            "_ref_label": "Repeat authorization, read and reply for the new request"
           }
         ]
       },
@@ -6514,7 +6528,7 @@
         {
           "operator": "opt",
           "start": 4,
-          "end": 7,
+          "end": 6,
           "depth": 0,
           "branches": [
             {
@@ -6528,7 +6542,9 @@
         "Read only. PENDING/UNKNOWN is never HELD or a final payout result.",
         "Every subsequent write rechecks permissions and current state."
       ],
-      "references": [],
+      "references": [
+        "U4"
+      ],
       "entry_guard": "MFA valid; participant scope; snapshot available"
     },
     {
@@ -6654,10 +6670,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 6,
+      "participants": 7,
       "messages": 9,
-      "page_width": 1400,
-      "page_height": 1242,
+      "page_width": 1440,
+      "page_height": 1236,
       "spec": {
         "title": "SD B3_funding - Fund Escrow — AWAITING_FUNDING; eligible full VND funding",
         "participants": [
@@ -6686,9 +6702,15 @@
             "actor": false
           },
           {
-            "id": "audit",
-            "label": "«entity»<br>Audit Trail",
-            "role": "entity",
+            "id": "pay",
+            "label": "«control»<br>Payment Control",
+            "role": "control",
+            "actor": false
+          },
+          {
+            "id": "boundary",
+            "label": "«boundary»<br>Payment Boundary",
+            "role": "boundary",
             "actor": false
           },
           {
@@ -6702,40 +6724,29 @@
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Reserve attempt; set<br>FUNDING_PENDING"
+            "label": "Save one FUNDING_PENDING<br>attempt and audit acceptance"
           },
           {
             "from": "ctrl",
-            "to": "audit",
-            "label": "Record buyer acceptance +<br>funding attempt"
+            "to": "pay",
+            "label": "Dispatch saved full funding<br>request"
           },
           {
-            "from": "ctrl",
+            "from": "pay",
+            "to": "boundary",
+            "label": "Send full VND and stable<br>attempt ref"
+          },
+          {
+            "from": "boundary",
             "to": "provider",
-            "label": "Fund full VND amount; stable<br>references"
-          },
-          {
-            "note": "__fragment_marker__",
-            "over": "user",
-            "_marker": true
-          },
-          {
-            "from": "provider",
-            "to": "ctrl",
-            "label": "P1: authenticated funding<br>result",
+            "label": "Submit to selected Bank or<br>Gateway mock",
             "async": true,
             "activate": false
           },
           {
-            "from": "ctrl",
-            "to": "ui",
-            "label": "P1-verified current funding<br>result",
-            "return": true
-          },
-          {
-            "from": "ui",
-            "to": "user",
-            "label": "HELD only after confirmed<br>receipt",
+            "from": "boundary",
+            "to": "pay",
+            "label": "Dispatch status or timeout",
             "return": true
           },
           {
@@ -6744,47 +6755,75 @@
             "_marker": true
           },
           {
-            "from": "ctrl",
+            "from": "pay",
             "to": "record",
-            "label": "Keep FUNDING_PENDING;<br>attempt UNKNOWN"
+            "label": "Mark UNKNOWN on the same<br>attempt"
+          },
+          {
+            "from": "pay",
+            "to": "ctrl",
+            "label": "Stored status and query ref",
+            "return": true
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Original attempt awaits A5<br>query",
+            "label": "Show stored P1 result or<br>FUNDING_PENDING",
             "return": true
           },
           {
             "from": "ui",
             "to": "user",
-            "label": "No second funding or<br>cancellation",
+            "label": "Show funding status and<br>reference",
             "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
+          },
+          {
+            "note": "__reference_marker__",
+            "over": "user",
+            "_ref": "P1",
+            "_ref_label": "Authenticate and confirm the original funding attempt"
           }
         ]
       },
       "fragments": [
         {
-          "operator": "alt",
-          "start": 3,
-          "end": 11,
+          "operator": "opt",
+          "start": 5,
+          "end": 7,
           "depth": 0,
           "branches": [
             {
-              "index": 3,
-              "guard": "Provider result returned / later callback"
-            },
+              "index": 5,
+              "guard": "Dispatch uncertain and attempt still unresolved"
+            }
+          ]
+        },
+        {
+          "operator": "opt",
+          "start": 10,
+          "end": 12,
+          "depth": 0,
+          "branches": [
             {
-              "index": 7,
-              "guard": "Timeout or ambiguous dispatch/result"
+              "index": 10,
+              "guard": "Provider callback arrives"
             }
           ]
         }
       ],
       "business_notes": [
         "Choose one of Bank mock or Gateway mock for each eligible attempt.",
-        "A browser redirect or button click never establishes HELD."
+        "A browser redirect or button click never establishes HELD.",
+        "Immediate provider status and later callbacks use P1 result validation. Uncertainty is reconciled by A5 on the same reference."
       ],
-      "references": [],
+      "references": [
+        "P1"
+      ],
       "entry_guard": "AWAITING_FUNDING; eligible full VND funding"
     },
     {
@@ -6805,8 +6844,8 @@
       ],
       "participants": 4,
       "messages": 7,
-      "page_width": 960,
-      "page_height": 1307,
+      "page_width": 870,
+      "page_height": 1308,
       "spec": {
         "title": "SD A5_outcomes - Reconcile Pending Transactions/Retry Confirmed-Failed Transfers — Guarded outcomes and permitted next actions",
         "participants": [
@@ -6844,17 +6883,23 @@
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Apply P1/P2/P3 confirmation<br>exactly once"
-          },
-          {
-            "from": "ctrl",
-            "to": "audit",
-            "label": "Record authoritative<br>reconciliation result"
+            "label": "Apply P1/P2/P3 once with<br>atomic eligibility recheck"
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "HELD / RELEASED / REFUNDED<br>as applicable",
+            "label": "Stored current result or<br>unconfirmed save",
+            "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "ui",
+            "_marker": true
+          },
+          {
+            "from": "ctrl",
+            "to": "ui",
+            "label": "Pending. Query same attempt<br>only",
             "return": true
           },
           {
@@ -6865,28 +6910,12 @@
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Keep pending; preserve<br>payout reservation"
+            "label": "Persist FAILED and<br>AWAITING_FUNDING atomically"
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Query-only; retry and manual<br>success denied",
-            "return": true
-          },
-          {
-            "note": "__fragment_marker__",
-            "over": "ui",
-            "_marker": true
-          },
-          {
-            "from": "ctrl",
-            "to": "record",
-            "label": "Attempt FAILED;<br>AWAITING_FUNDING"
-          },
-          {
-            "from": "ctrl",
-            "to": "ui",
-            "label": "Buyer may use B3/B2; Admin<br>cannot fund",
+            "label": "Buyer may retry only after<br>failure is saved",
             "return": true
           },
           {
@@ -6898,7 +6927,23 @@
             "note": "__reference_marker__",
             "over": "ui",
             "_ref": "A5_retry",
-            "_ref_label": "Payout FAILED; authoritative no money moved"
+            "_ref_label": "Use the saved direction and original attempt"
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "ui",
+            "_marker": true
+          },
+          {
+            "from": "ctrl",
+            "to": "audit",
+            "label": "Flag invalid or conflicting<br>result for reconciliation"
+          },
+          {
+            "from": "ctrl",
+            "to": "ui",
+            "label": "Keep stored result. No new<br>transfer",
+            "return": true
           }
         ]
       },
@@ -6906,24 +6951,28 @@
         {
           "operator": "alt",
           "start": 0,
-          "end": 12,
+          "end": 13,
           "depth": 0,
           "branches": [
             {
               "index": 0,
-              "guard": "SUCCEEDED; valid references and full amount"
+              "guard": "Current unresolved attempt has verified success"
             },
             {
-              "index": 4,
-              "guard": "PENDING / UNKNOWN / timeout / mismatch"
+              "index": 3,
+              "guard": "Current attempt nonfinal or query timed out"
             },
             {
-              "index": 7,
-              "guard": "Funding FAILED; authoritative no collection"
+              "index": 5,
+              "guard": "Current unresolved funding failed with verified no receipt"
+            },
+            {
+              "index": 8,
+              "guard": "Current payout eligible after verified no-movement failure"
             },
             {
               "index": 10,
-              "guard": "Payout FAILED; authoritative no money moved"
+              "guard": "Duplicate, stale or invalid/conflicting result"
             }
           ]
         }
@@ -6935,7 +6984,7 @@
       "references": [
         "A5_retry"
       ],
-      "entry_guard": "The preceding intake and authorization checks have completed"
+      "entry_guard": "Result is classified under the same rules as provider callbacks"
     },
     {
       "id": "P1_confirmed_receipt",
@@ -6952,9 +7001,9 @@
         "FR11"
       ],
       "participants": 4,
-      "messages": 4,
-      "page_width": 960,
-      "page_height": 692,
+      "messages": 5,
+      "page_width": 870,
+      "page_height": 876,
       "spec": {
         "title": "SD P1_confirmed_receipt - Confirm Funding — Verified SUCCEEDED; eligible PENDING/UNKNOWN attempt",
         "participants": [
@@ -6987,27 +7036,61 @@
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Atomic attempt SUCCEEDED +<br>HELD once"
+            "label": "Try atomic HELD + SUCCEEDED<br>save with source"
           },
           {
-            "from": "ctrl",
-            "to": "record",
-            "label": "Retain original funding<br>provider/source"
+            "from": "record",
+            "to": "ctrl",
+            "label": "Local save confirmed or<br>unconfirmed",
+            "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "boundary",
+            "_marker": true
           },
           {
             "from": "ctrl",
             "to": "audit",
-            "label": "Record full confirmed mock<br>receipt"
+            "label": "Audit confirmed funding<br>receipt once"
           },
           {
             "from": "ctrl",
             "to": "boundary",
             "label": "Confirmation applied once",
             "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "boundary",
+            "_marker": true
+          },
+          {
+            "from": "ctrl",
+            "to": "boundary",
+            "label": "Report unresolved. Re-read<br>the same attempt",
+            "return": true
           }
         ]
       },
-      "fragments": [],
+      "fragments": [
+        {
+          "operator": "alt",
+          "start": 2,
+          "end": 7,
+          "depth": 0,
+          "branches": [
+            {
+              "index": 2,
+              "guard": "Local save confirmed"
+            },
+            {
+              "index": 5,
+              "guard": "Local save unconfirmed"
+            }
+          ]
+        }
+      ],
       "business_notes": [
         "A late matching success after UNKNOWN may apply once; no client click proves receipt.",
         "Contradiction after final failure/cancellation cannot reopen or credit twice."
@@ -7033,10 +7116,10 @@
         "FR11",
         "FR12"
       ],
-      "participants": 4,
-      "messages": 9,
-      "page_width": 960,
-      "page_height": 1392,
+      "participants": 3,
+      "messages": 6,
+      "page_width": 680,
+      "page_height": 1164,
       "spec": {
         "title": "SD U4.API_outcomes - View/Track Escrows — Merchant API Variant — Guarded outcomes and permitted next actions",
         "participants": [
@@ -7057,12 +7140,6 @@
             "label": "«control»<br>Escrow Control",
             "role": "control",
             "actor": false
-          },
-          {
-            "id": "record",
-            "label": "«entity»<br>Escrow + Attempt",
-            "role": "entity",
-            "actor": false
           }
         ],
         "messages": [
@@ -7072,37 +7149,16 @@
             "_marker": true
           },
           {
-            "from": "record",
-            "to": "ctrl",
-            "label": "Consistent lifecycle +<br>attempt snapshot",
-            "return": true
-          },
-          {
             "from": "ctrl",
             "to": "boundary",
-            "label": "Refs, type, VND +<br>reconciliation status",
+            "label": "Scoped status and references",
             "return": true
           },
           {
             "from": "boundary",
             "to": "merchant",
-            "label": "Authorized snapshot; pending<br>stays pending",
+            "label": "Authorized snapshot. Pending<br>stays pending",
             "return": true
-          },
-          {
-            "note": "__fragment_marker__",
-            "over": "merchant",
-            "_marker": true
-          },
-          {
-            "from": "merchant",
-            "to": "boundary",
-            "label": "Repeat authorized status<br>query"
-          },
-          {
-            "from": "boundary",
-            "to": "ctrl",
-            "label": "Reauthenticate / recheck<br>client scope"
           },
           {
             "note": "__fragment_marker__",
@@ -7112,13 +7168,13 @@
           {
             "from": "ctrl",
             "to": "boundary",
-            "label": "Scoped error; no<br>unauthorized disclosure",
+            "label": "Scoped denial without<br>details",
             "return": true
           },
           {
             "from": "boundary",
             "to": "merchant",
-            "label": "No evidence, secrets or<br>Admin-only data",
+            "label": "No escrow data",
             "return": true
           },
           {
@@ -7135,8 +7191,19 @@
           {
             "from": "boundary",
             "to": "merchant",
-            "label": "No invented success",
+            "label": "Status unavailable",
             "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "merchant",
+            "_marker": true
+          },
+          {
+            "note": "__reference_marker__",
+            "over": "merchant",
+            "_ref": "U4.API",
+            "_ref_label": "Reauthenticate, check ownership, read and reply"
           }
         ]
       },
@@ -7144,31 +7211,31 @@
         {
           "operator": "alt",
           "start": 0,
-          "end": 13,
+          "end": 9,
           "depth": 0,
           "branches": [
             {
               "index": 0,
-              "guard": "Own known escrow; truthful snapshot available"
+              "guard": "Own escrow with current snapshot"
             },
             {
-              "index": 7,
-              "guard": "Unknown / cross-client reference"
+              "index": 3,
+              "guard": "Unknown or cross-client reference"
             },
             {
-              "index": 10,
-              "guard": "Truthful snapshot temporarily unavailable"
+              "index": 6,
+              "guard": "Owned escrow, retrieval unavailable"
             }
           ]
         },
         {
           "operator": "opt",
-          "start": 4,
-          "end": 7,
-          "depth": 1,
+          "start": 9,
+          "end": 11,
+          "depth": 0,
           "branches": [
             {
-              "index": 4,
+              "index": 9,
               "guard": "Merchant polls again"
             }
           ]
@@ -7178,7 +7245,9 @@
         "Read only. Polling never authorizes a payment or participant action.",
         "Exclude private evidence, other merchants' transactions and Admin-only audit."
       ],
-      "references": [],
+      "references": [
+        "U4.API"
+      ],
       "entry_guard": "The preceding intake and authorization checks have completed"
     },
     {
@@ -7197,10 +7266,10 @@
         "FR10",
         "FR11"
       ],
-      "participants": 6,
-      "messages": 7,
-      "page_width": 1400,
-      "page_height": 1007,
+      "participants": 4,
+      "messages": 8,
+      "page_width": 870,
+      "page_height": 1308,
       "spec": {
         "title": "SD A5_retry - Reconcile Pending Transactions/Retry Confirmed-Failed Transfers — Payout FAILED; authoritative no money moved",
         "participants": [
@@ -7227,30 +7296,18 @@
             "label": "«entity»<br>Escrow + Attempt",
             "role": "entity",
             "actor": false
-          },
-          {
-            "id": "audit",
-            "label": "«entity»<br>Audit Trail",
-            "role": "entity",
-            "actor": false
-          },
-          {
-            "id": "provider",
-            "label": "«external»<br>Responsible Mock",
-            "role": "external",
-            "actor": false
           }
         ],
         "messages": [
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Keep *_PENDING; attempt<br>FAILED"
+            "label": "Verify or save failed payout<br>and keep lock"
           },
           {
             "from": "ctrl",
             "to": "ui",
-            "label": "Same approved direction<br>eligible for retry",
+            "label": "Show retry eligibility once<br>failure is saved",
             "return": true
           },
           {
@@ -7266,22 +7323,52 @@
           {
             "from": "ui",
             "to": "ctrl",
-            "label": "Retry same amount, recipient<br>+ direction"
+            "label": "Request retry of saved<br>direction"
           },
           {
             "from": "ctrl",
             "to": "record",
-            "label": "Atomic new linked attempt;<br>retain decision"
+            "label": "Atomically claim one linked<br>attempt and audit"
+          },
+          {
+            "from": "record",
+            "to": "ctrl",
+            "label": "New attempt, existing<br>attempt or rejection",
+            "return": true
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
+          },
+          {
+            "note": "__reference_marker__",
+            "over": "user",
+            "_ref": "P2",
+            "_ref_label": "Dispatch the linked full release"
+          },
+          {
+            "note": "__fragment_marker__",
+            "over": "user",
+            "_marker": true
+          },
+          {
+            "note": "__reference_marker__",
+            "over": "user",
+            "_ref": "P3",
+            "_ref_label": "Dispatch the linked full refund"
           },
           {
             "from": "ctrl",
-            "to": "provider",
-            "label": "P2/P3: execute one linked<br>retry"
+            "to": "ui",
+            "label": "Status and attempt ref",
+            "return": true
           },
           {
-            "from": "ctrl",
-            "to": "audit",
-            "label": "Record retry and old/new<br>references"
+            "from": "ui",
+            "to": "user",
+            "label": "Show current status and<br>new or existing attempt ref",
+            "return": true
           }
         ]
       },
@@ -7289,21 +7376,41 @@
         {
           "operator": "opt",
           "start": 2,
-          "end": 8,
+          "end": 13,
           "depth": 0,
           "branches": [
             {
               "index": 2,
-              "guard": "Admin explicitly retries; no active/newer attempt"
+              "guard": "Admin requests retry after saved failure"
+            }
+          ]
+        },
+        {
+          "operator": "alt",
+          "start": 7,
+          "end": 11,
+          "depth": 1,
+          "branches": [
+            {
+              "index": 7,
+              "guard": "New release retry claimed"
+            },
+            {
+              "index": 9,
+              "guard": "New refund retry claimed"
             }
           ]
         }
       ],
       "business_notes": [
         "Unknown results are query-only. Only final failure proving no movement permits retry.",
-        "Callback/query races share one atomic confirmation path; no manual success."
+        "Callback/query races share one atomic confirmation path; no manual success.",
+        "A duplicate or rejected retry skips dispatch. The Admin sees the current status and the linked attempt reference when available."
       ],
-      "references": [],
+      "references": [
+        "P2",
+        "P3"
+      ],
       "entry_guard": "Payout FAILED; authoritative no money moved"
     }
   ]

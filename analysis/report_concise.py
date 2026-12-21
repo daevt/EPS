@@ -18,10 +18,16 @@ CONTENT = {
  [('User','Submit the login identifier and password.'),('EPS','Verify credentials and request the enrolled MFA factor.'),('User','Submit the MFA response.'),('EPS','Verify MFA, create the session and show the permitted workspace.'),('EPS','Reject invalid credentials or MFA without creating a session. Merchant client credentials cannot be used as a human login.')],
  ['A successful login creates a session with the account\'s existing permissions.']),
 'U3': (
- 'End the current user session.', 'User selects Logout.',
- ['A current or previously expired session is available.'],
- [('User','Select Logout.'),('EPS','Invalidate the current session and show Login. An already expired session returns the same result.')],
- ['The previous session cannot access protected functions.']),
+    'End the current user session.', 'User selects Logout.',
+    ['A current or previously expired session is available.'],
+    [
+        ('User', 'Select Logout.'),
+        ('Account UI', 'Clear local access and request revocation of the original session.'),
+        ('EPS server', 'Revoke that session or confirm that it is already expired.'),
+        ('Account UI', 'Show Login. If confirmation is unavailable, show revocation as pending and retry the original request when connected.'),
+    ],
+    ['A revoked or expired server session cannot access protected functions. Local access ends even if server confirmation is pending.']
+),
 'U4': (
  'View escrows and their current progress.', 'User opens the escrow list or an escrow detail.',
  ['The user is authenticated and is a participant in the requested escrow.'],
@@ -78,15 +84,29 @@ CONTENT = {
  [('Seller','Submit delivery information or the completed work and required evidence.'),('EPS','Check Seller access and the escrow\'s captured evidence policy.'),('EPS','Save completion, set DELIVERED and notify the Buyer.'),('EPS','Reject missing required evidence or an ineligible state; do not release money automatically.')],
  ['Delivery is recorded; the full amount remains held for Buyer acceptance or another eligible outcome.']),
 'A1': (
- 'Resolve a dispute with one full payout decision.', 'Admin selects an open dispute.',
- ['Admin is authenticated; the dispute is OPEN, funds are held and no payout is reserved.'],
- [('Admin','Review the agreement, evidence and payment status.'),('Admin','Choose full release or full refund and enter a reason.'),('EPS','Recheck the case; save RESOLVED and reserve the chosen payout in one state change.'),('EPS','Invoke P2 for release or P3 for refund. This decision does not require Buyer acceptance.'),('EPS','Show the pending or confirmed settlement; reject a conflicting second decision.')],
- ['The decision and payout direction are final; only provider confirmation completes the payment.']),
+    'Resolve a dispute with one full payout decision.', 'Admin selects an open dispute.',
+    ['Admin is authenticated; the dispute is OPEN, funds are held and no payout is reserved.'],
+    [
+        ('Admin', 'Review the agreement, latest evidence revision and payment status.'),
+        ('Admin', 'Choose full release or full refund and enter a reason.'),
+        ('EPS', 'Check permission, rationale, OPEN state, reviewed revision and payout eligibility as part of the atomic decision write. A successful write saves RESOLVED and reserves the chosen payout.'),
+        ('EPS', 'If evidence changed, show the new revision and require another review. Return the saved result for an identical decision and reject conflicting requests.'),
+        ('EPS', 'After saving a new decision, invoke P2 for release or P3 for refund and show the pending or confirmed settlement. The Admin decision authorises the payout independently of Buyer acceptance.'),
+    ],
+    ['A saved decision locks one payout direction. Provider confirmation determines whether settlement completes.']
+),
 'A2': (
- 'Configure delivery-evidence requirements for new escrows.', 'Admin opens Escrow Policy.',
- ['Admin is authenticated with policy permission.'],
- [('Admin','Review and edit the evidence-required flag for GOODS and SERVICES.'),('EPS','Validate the flags and save a new policy version.'),('EPS','Apply it only to escrows created afterwards; keep existing snapshots unchanged.'),('EPS','Record the change in the audit trail. Automatic release and milestones are not configurable.')],
- ['A valid policy version is available for new agreements.']),
+    'Configure delivery-evidence requirements for new escrows.', 'Admin opens Escrow Policy.',
+    ['Admin is authenticated with policy permission.'],
+    [
+        ('Admin', 'Review the current version, edit the evidence flags for GOODS and SERVICES and enter a reason.'),
+        ('EPS', 'Validate the flags, reason and reviewed version. Require a fresh review on a version conflict.'),
+        ('EPS', 'Return the existing version for identical settings. Publish a new version when valid settings change.'),
+        ('EPS', 'Apply it only to escrows created afterwards; keep existing snapshots unchanged.'),
+        ('EPS', 'Record the change in the audit trail. Automatic release and milestones are not configurable.'),
+    ],
+    ['A valid policy version is available for new agreements.']
+),
 'A3': (
  'View basic statistics for simulated escrows.', 'Admin opens Analytics.',
  ['Admin is authenticated with analytics permission.'],
@@ -98,25 +118,55 @@ CONTENT = {
  [('Admin','Filter events by escrow, period or event type.'),('EPS','Return attributable events and correlation references, excluding authentication secrets.'),('EPS','Display the audit trail as read-only; show an empty result when no events match.')],
  ['Audit records remain unchanged.']),
 'A5': (
- 'Reconcile uncertain operations and retry confirmed-failed payouts.', 'Admin selects an unresolved or failed payment attempt.',
- ['Admin is authenticated; the original provider and operation references are available.'],
- [('Admin','Request the status of the original operation.'),('EPS','Authenticate and match the provider result, then apply P1, P2 or P3 once.'),('EPS','For an unknown result, retain pending and allow queries only.'),('EPS','For confirmed failed funding with no receipt, return AWAITING_FUNDING; only the Buyer may fund again.'),('Admin','For a provider-confirmed failed payout with no money moved, request a retry.'),('EPS','Create one linked attempt with the same amount, direction and beneficiary. Never permit manual success or an opposite payout.')],
- ['The status is reconciled, remains pending, or has one authorised same-direction retry.']),
+    'Reconcile uncertain operations and retry confirmed-failed payouts.', 'Admin selects an unresolved or failed payment attempt.',
+    ['Admin is authenticated; the original provider and operation references are available.'],
+    [
+        ('Admin', 'Request the status of the original operation.'),
+        ('EPS', 'Authenticate and match the provider result, then apply P1, P2 or P3 once.'),
+        ('EPS', 'For an unknown result, retain pending and allow queries only.'),
+        ('EPS', 'For confirmed failed funding with no receipt, return AWAITING_FUNDING; only the Buyer may fund again.'),
+        ('Admin', 'For a provider-confirmed failed payout with no money moved, request a retry.'),
+        ('EPS', 'Create one linked attempt with the same amount, direction and beneficiary. Invoke P2 or P3, audit and return the attempt reference and current status to Admin. Manual success and opposite payouts are forbidden.'),
+    ],
+    ['The status is reconciled, remains pending, or has one authorised same-direction retry.']
+),
 'P1': (
- 'Confirm whether the full funding amount was received.', 'Bank/Gateway sends a callback or answers a status query.',
- ['A saved funding attempt exists.'],
- [('EPS','Authenticate the provider and match escrow, operation, attempt, full amount and VND.'),('EPS','On confirmed receipt, record the held balance and set HELD once.'),('EPS','On confirmed failure with no receipt, return AWAITING_FUNDING.'),('EPS','For pending or unknown results, retain FUNDING_PENDING.'),('EPS','Return the stored result for duplicates. Reject mismatched or contradictory results and flag them for reconciliation.')],
- ['Funds are held only after a valid receipt; a duplicate never creates another credit.']),
+    'Confirm whether the full funding amount was received.', 'Bank/Gateway sends a callback or answers a status query.',
+    ['A saved funding attempt exists.'],
+    [
+        ('EPS', 'Authenticate the provider and match escrow, operation, attempt, full amount and VND.'),
+        ('EPS', 'On confirmed receipt, record the held balance and set HELD once.'),
+        ('EPS', 'On confirmed failure with no receipt, return AWAITING_FUNDING.'),
+        ('EPS', 'For pending or unknown results, retain FUNDING_PENDING.'),
+        ('EPS', 'When the local save is unconfirmed, reconcile the same attempt before any new funding or cancellation.'),
+        ('EPS', 'Return the stored result for duplicates. Reject mismatched or contradictory results and flag them for reconciliation.'),
+    ],
+    ['Funds are held only after a valid receipt; a duplicate never creates another credit.']
+),
 'P2': (
- 'Execute and confirm one full release to the Seller.', 'B4/A1 authorises release, or A5 authorises an eligible retry.',
- ['A full release decision and fixed Seller destination are saved; a retry requires confirmed failure with no money moved.'],
- [('EPS','Send the full VND amount to the Bank mock using the saved release reference.'),('Bank','Execute the mock transfer and return a callback or query result.'),('EPS','Authenticate and match the attempt, amount, currency and destination.'),('EPS','On success, set RELEASED once. On failure, keep RELEASE_PENDING and its reservation for an eligible A5 retry; on uncertainty, query only.'),('EPS','Reuse duplicate results and reject mismatches. Do not accept a new dispute or opposite payout after reservation.')],
- ['The Seller is paid once on confirmed success; otherwise the same release remains pending.']),
+    'Execute and confirm one full release to the Seller.', 'B4/A1 authorises release, or A5 authorises an eligible retry.',
+    ['A full release decision and fixed Seller destination are saved; a retry requires confirmed failure with no money moved.'],
+    [
+        ('EPS', 'Send the full VND amount to the Bank mock using the saved release reference.'),
+        ('Bank', 'Execute the mock transfer and return a callback or query result.'),
+        ('EPS', 'Authenticate and match the attempt, amount, currency and destination.'),
+        ('EPS', 'Apply a new result only to the current unresolved attempt. On success set RELEASED once. A verified failure with no movement retains the reservation for A5 retry. Uncertainty is query-only.'),
+        ('EPS', 'Reuse consistent duplicates and ignore stale nonfinal results. Flag mismatched or conflicting finals for reconciliation. The reservation fixes one direction and blocks a new dispute.'),
+    ],
+    ['The Seller is paid once on confirmed success; otherwise the same release remains pending.']
+),
 'P3': (
- 'Execute and confirm one full refund to the original source.', 'U8/A1 authorises refund, or A5 authorises an eligible retry.',
- ['A full refund decision and original funding source are saved; a retry requires confirmed failure with no money moved.'],
- [('EPS','Send the full VND refund through the original funding provider using the saved refund reference.'),('Bank/Gateway','Execute the mock refund and return a callback or query result.'),('EPS','Authenticate and match the attempt, amount, currency and original source.'),('EPS','On success, set REFUNDED once. On failure, keep REFUND_PENDING and its reservation for an eligible A5 retry; on uncertainty, query only.'),('EPS','Reuse duplicate results and reject mismatches. Do not accept a new dispute or opposite payout after reservation.')],
- ['The original source is refunded once on confirmed success; otherwise the same refund remains pending.'])
+    'Execute and confirm one full refund to the original source.', 'U8/A1 authorises refund, or A5 authorises an eligible retry.',
+    ['A full refund decision and original funding source are saved; a retry requires confirmed failure with no money moved.'],
+    [
+        ('EPS', 'Send the full VND refund through the original funding provider using the saved refund reference.'),
+        ('Bank/Gateway', 'Execute the mock refund and return a callback or query result.'),
+        ('EPS', 'Authenticate and match the attempt, amount, currency and original source.'),
+        ('EPS', 'Apply a new result only to the current unresolved attempt. On success set REFUNDED once. A verified failure with no movement retains the reservation for A5 retry. Uncertainty is query-only.'),
+        ('EPS', 'Reuse consistent duplicates and ignore stale nonfinal results. Flag mismatched or conflicting finals for reconciliation. The reservation fixes one direction and blocks a new dispute.'),
+    ],
+    ['The original source is refunded once on confirmed success; otherwise the same refund remains pending.']
+)
 }
 
 def concise_cases(cases):

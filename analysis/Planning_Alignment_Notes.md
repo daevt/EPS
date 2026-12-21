@@ -32,7 +32,7 @@ Giữ đúng 3.1→3.5 và cùng 22 mã use case trong đặc tả, activity, se
 
 ## Sơ đồ và tệp nguồn
 
-Có 6 view use-case, 22 activity và 57 view sequence cho 24 luồng logic (22 use case chính và hai biến thể API). Continuation không làm tăng số use case.
+Có 7 view use-case, 22 activity và 57 view sequence cho 24 luồng logic (22 use case chính và hai biến thể API). Continuation không làm tăng số use case.
 
 - Giữ main.tex và sections/analysis.tex trong EPS_Report_LaTeX cùng toàn bộ nguồn .drawio và ảnh xuất.
 - PDF được biên dịch và kiểm tra trình bày riêng. PNG phục vụ xem nhanh; PDF vector phục vụ LaTeX.

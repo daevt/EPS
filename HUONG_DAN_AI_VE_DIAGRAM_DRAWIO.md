@@ -21,10 +21,10 @@ Nếu đang làm trong project EPS, đọc các file sau theo nhu cầu. Đườ
 | File | Vai trò |
 | --- | --- |
 | `AI_Reuse_Guide.md` | Phạm vi, nguồn nội dung, mã use case và quy tắc nghiệp vụ hiện hành. |
-| `analysis/diagrams/overview/UC_Buyer.drawio` và `.png` | Ví dụ use case: actor bên ngoài, use case trong system boundary, màu dịu và nhãn rõ. |
-| `analysis/diagrams/activity/AD_B3.drawio` và `.png` | Ví dụ activity: lane theo trách nhiệm, action, decision, guard và đường đi ngoại lệ. |
-| `analysis/diagrams/sequence/SD_B3.drawio` và `.png` | Ví dụ sequence đã chỉnh: chữ nghiệp vụ 14 px, actor/boundary/control/entity, `alt`, `ref`, activation và note. |
-| `analysis/diagrams/sequence/SD_B3_funding.drawio` | Ví dụ phần sequence tiếp nối được giữ riêng. |
+| `EPS_Report_LaTeX/diagrams/overview/UC_Buyer.drawio` và `.png` | Ví dụ use case với actor bên ngoài và use case trong system boundary. |
+| `analysis/diagrams/activity/AD_P1.drawio` | Ví dụ activity với swimlane, guard và nhánh lưu kết quả chưa được xác nhận. |
+| `EPS_Report_LaTeX/diagrams/sequence/SD_B3.drawio` và `.png` | Ví dụ sequence dùng chữ nghiệp vụ 14 px, actor/boundary/control/entity, `alt`, `ref` và activation. |
+| `EPS_Report_LaTeX/diagrams/sequence/SD_B3_funding.drawio` | Ví dụ sequence tiếp nối luồng nạp tiền. |
 | `analysis/overview_manifest.json`, `activity_models.json`, `sequence_models.json` | Danh sách view đang dùng, tên file và liên hệ giữa main/continuation. |
 | `analysis/Selective_Sequence_Implementation.md` | Quyết định ghép/tách sequence và bằng chứng khả năng đọc khi in A4. |
 | `analysis/render_diagrams.cjs` | Xuất PNG, SVG, PDF bằng thư viện draw.io chính thức đã lưu trong project. |
@@ -179,10 +179,10 @@ $epsNode = (Get-Command node -ErrorAction Stop).Source
 
 # Thay đường dẫn skill nếu đang dùng máy khác.
 $drawioSkill = 'C:/Users/lenovo/.codex/skills/drawio-skill'
-& $epsPython "$drawioSkill/scripts/validate.py" 'analysis/diagrams/sequence/SD_B3.drawio' --score
+& $epsPython "$drawioSkill/scripts/validate.py" 'EPS_Report_LaTeX/diagrams/sequence/SD_B3.drawio' --score
 
-# Render một nguồn native được chọn; ghi PNG/SVG/PDF cạnh file nguồn.
-& $epsNode 'analysis/render_diagrams.cjs' 'analysis/diagrams/sequence/SD_B3.drawio'
+# Render một nguồn native được chọn và cập nhật các bản xuất hiện hành.
+& $epsNode 'analysis/render_diagrams.cjs' 'EPS_Report_LaTeX/diagrams/sequence/SD_B3.drawio'
 
 # Chỉ khi cần refresh toàn bộ bộ hình hiện hành theo ba manifest.
 & $epsNode 'analysis/render_diagrams.cjs' --current
@@ -193,7 +193,7 @@ $drawioSkill = 'C:/Users/lenovo/.codex/skills/drawio-skill'
 - Nếu Chrome ở vị trí khác, đặt biến môi trường `CHROME_PATH` tới executable thực tế mà script hỗ trợ.
 - **Chỉ đưa nguồn single-view vào renderer này.** Nó đọc `mxGraphModel` đầu tiên, nên không dùng trực tiếp để xuất mọi trang của board nhiều trang như `EPS_Analysis_Diagrams.drawio`.
 - Khi xuất cả bộ, dùng `--current`; không quét thư mục lịch sử rồi coi tất cả trial/superseded view là hiện hành.
-- `analysis/check_sequence_render.py` là công cụ kiểm tra bổ sung: mặc định cũ yêu cầu 58 view, trong khi bộ hiện hành có 57. Nếu dùng, lấy số lượng từ manifest và truyền `--require-views` đúng giá trị. Không xem báo cáo audit cũ là bằng chứng cho lần sửa mới; nhãn có ID được prefix khi ghép cũng cần kiểm tra DOM/ảnh riêng.
+- `analysis/check_sequence_render.py` kiểm tra 57 sequence view mặc định. Khi số view thay đổi, truyền số lượng từ manifest qua `--require-views`. Chạy lại audit sau khi render các tệp vừa sửa.
 
 Nếu tác vụ bao gồm đồng bộ thư viện hoặc báo cáo, sau khi nguồn/export đã đạt yêu cầu mới chạy các bước tương ứng. `finalize_assets.py` cần `pypdf`; chuỗi dựng và xác minh report còn cần `pdflatex` cùng các thư viện Python `pypdf`, `pypdfium2`, `Pillow`, `pdfplumber`. Kiểm tra môi trường trước khi chạy:
 
@@ -207,7 +207,7 @@ Nếu tác vụ bao gồm đồng bộ thư viện hoặc báo cáo, sau khi ngu
 & $epsPython 'analysis/finish_delivery.py' --pack
 ```
 
-`finalize_assets.py` cập nhật các board và bản sao asset của báo cáo. Không chạy các bước sửa/sinh report chỉ để trả lời một yêu cầu vẽ hình độc lập. Số view phải lấy từ manifest; tại thời điểm viết hướng dẫn, EPS có 7 overview, 22 activity và 57 sequence view cho 24 logical sequence.
+`finalize_assets.py` cập nhật các board và đồng bộ các bản sao asset đang có. Manifest hiện liệt kê 8 sơ đồ tổng quan, 22 activity diagram và 57 sequence view cho 24 luồng logic.
 
 ### Khi không có bộ script EPS
 

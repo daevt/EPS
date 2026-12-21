@@ -830,29 +830,30 @@
       "use_case": "U3",
       "title": "U3 — Logout",
       "filename": "diagrams/activity/AD_U3.drawio",
-      "node_count": 8,
-      "activity_decision_count": 5,
-      "edge_count": 7,
-      "width": 1000,
-      "height": 1080,
+      "node_count": 11,
+      "activity_decision_count": 8,
+      "edge_count": 11,
+      "width": 1300,
+      "height": 1340,
       "semantic_notes": [
-        "Logout is idempotent for an expired/revoked session.",
-        "Durably accepted financial operations continue independently of the human session.",
-        "revoke — full condition/action: Invalidate current server session; clear local session",
-        "confirmed — full condition/action: Revocation confirmed or session already invalid?",
-        "done — full condition/action: Return to public login; require fresh MFA login",
-        "unconfirmed — full condition/action: Clear local access; report unconfirmed revocation; retry when connected"
+        "The UI clears local access on logout. Revocation of the original server session is a separate result.",
+        "An expired or revoked server session is idempotent. Durably accepted financial operations continue."
       ],
       "lanes": {
         "1": {
           "x": 330,
           "w": 640,
-          "label": "EPS"
+          "label": "Account UI"
         },
         "0": {
           "x": 30,
           "w": 300,
           "label": "Buyer / Seller / Admin"
+        },
+        "2": {
+          "x": 970,
+          "w": 300,
+          "label": "EPS server"
         }
       },
       "nodes": [
@@ -877,7 +878,6 @@
           "row": 1,
           "kind": "action",
           "col": 0,
-          "detail": "Select Logout",
           "geometry": {
             "x": 70.0,
             "y": 300.0,
@@ -886,13 +886,12 @@
           }
         },
         {
-          "id": "revoke",
-          "label": "Revoke server session;\nclear local access",
+          "id": "send",
+          "label": "Clear local access;\nrequest original revocation",
           "lane": 1,
           "row": 2,
           "kind": "action",
           "col": 0,
-          "detail": "Invalidate current server session; clear local session",
           "geometry": {
             "x": 370.0,
             "y": 430.0,
@@ -901,13 +900,12 @@
           }
         },
         {
-          "id": "confirmed",
-          "label": "Revocation confirmed?",
+          "id": "delivered",
+          "label": "Request reached\nEPS server?",
           "lane": 1,
           "row": 3,
           "kind": "decision",
           "col": 0,
-          "detail": "Revocation confirmed or session already invalid?",
           "geometry": {
             "x": 370.0,
             "y": 550.0,
@@ -916,31 +914,57 @@
           }
         },
         {
-          "id": "done",
-          "label": "Return to Login;\nrequire fresh MFA",
-          "lane": 1,
+          "id": "revoke",
+          "label": "Revoke original session\nor confirm it expired",
+          "lane": 2,
           "row": 4,
           "kind": "action",
           "col": 0,
-          "detail": "Return to public login; require fresh MFA login",
           "geometry": {
-            "x": 370.0,
+            "x": 1010.0,
             "y": 690.0,
             "w": 240,
             "h": 80
           }
         },
         {
-          "id": "unconfirmed",
-          "label": "Clear local access;\nrevocation unconfirmed;\nretry when connected",
+          "id": "confirmed",
+          "label": "Revocation confirmed\nby server?",
           "lane": 1,
-          "row": 4,
+          "row": 5,
+          "kind": "decision",
+          "col": 0,
+          "geometry": {
+            "x": 370.0,
+            "y": 810.0,
+            "w": 240,
+            "h": 100
+          }
+        },
+        {
+          "id": "unconfirmed",
+          "label": "Report pending revocation;\nretry original when online",
+          "lane": 1,
+          "row": 6,
           "kind": "exception",
           "col": 1,
-          "detail": "Clear local access; report unconfirmed revocation; retry when connected",
           "geometry": {
             "x": 680.0,
-            "y": 690.0,
+            "y": 950.0,
+            "w": 240,
+            "h": 80
+          }
+        },
+        {
+          "id": "done",
+          "label": "Show Login;\nrequire fresh MFA",
+          "lane": 1,
+          "row": 6,
+          "kind": "action",
+          "col": 0,
+          "geometry": {
+            "x": 370.0,
+            "y": 950.0,
             "w": 240,
             "h": 80
           }
@@ -949,12 +973,12 @@
           "id": "end",
           "label": "",
           "lane": 1,
-          "row": 5,
+          "row": 7,
           "kind": "final",
           "col": 0,
           "geometry": {
             "x": 470.0,
-            "y": 840.0,
+            "y": 1100.0,
             "w": 40,
             "h": 40
           }
@@ -963,14 +987,28 @@
           "id": "unconfirmed_end",
           "label": "",
           "lane": 1,
-          "row": 5,
+          "row": 7,
           "kind": "final",
           "col": 1,
           "geometry": {
             "x": 780.0,
-            "y": 840.0,
+            "y": 1100.0,
             "w": 40,
             "h": 40
+          }
+        },
+        {
+          "id": "unconfirmed_merge",
+          "label": "",
+          "lane": 1,
+          "row": 5,
+          "kind": "decision",
+          "col": 1,
+          "geometry": {
+            "x": 680.0,
+            "y": 810.0,
+            "w": 240,
+            "h": 100
           }
         }
       ],
@@ -992,7 +1030,7 @@
         },
         {
           "source": "logout",
-          "target": "revoke",
+          "target": "send",
           "guard": "",
           "points": [
             [
@@ -1014,8 +1052,8 @@
           ]
         },
         {
-          "source": "revoke",
-          "target": "confirmed",
+          "source": "send",
+          "target": "delivered",
           "guard": "",
           "points": [
             [
@@ -1029,8 +1067,8 @@
           ]
         },
         {
-          "source": "confirmed",
-          "target": "done",
+          "source": "delivered",
+          "target": "revoke",
           "guard": "[yes]",
           "points": [
             [
@@ -1038,14 +1076,22 @@
               650.0
             ],
             [
-              490.0,
+              490,
+              660
+            ],
+            [
+              1130,
+              660
+            ],
+            [
+              1130.0,
               690.0
             ]
           ]
         },
         {
-          "source": "confirmed",
-          "target": "unconfirmed",
+          "source": "delivered",
+          "target": "unconfirmed_merge",
           "guard": "[no]",
           "points": [
             [
@@ -1053,16 +1099,69 @@
               650.0
             ],
             [
-              490.0,
-              680.0
+              490,
+              780
             ],
             [
               800,
-              680
+              780
             ],
             [
               800.0,
-              690.0
+              810.0
+            ]
+          ]
+        },
+        {
+          "source": "revoke",
+          "target": "confirmed",
+          "guard": "",
+          "points": [
+            [
+              1130.0,
+              770.0
+            ],
+            [
+              1130.0,
+              800.0
+            ],
+            [
+              490,
+              800
+            ],
+            [
+              490.0,
+              810.0
+            ]
+          ]
+        },
+        {
+          "source": "confirmed",
+          "target": "done",
+          "guard": "[yes]",
+          "points": [
+            [
+              490.0,
+              910.0
+            ],
+            [
+              490.0,
+              950.0
+            ]
+          ]
+        },
+        {
+          "source": "confirmed",
+          "target": "unconfirmed_merge",
+          "guard": "[no]",
+          "points": [
+            [
+              610.0,
+              860.0
+            ],
+            [
+              680.0,
+              860.0
             ]
           ]
         },
@@ -1073,11 +1172,11 @@
           "points": [
             [
               490.0,
-              770.0
+              1030.0
             ],
             [
               490.0,
-              840.0
+              1100.0
             ]
           ]
         },
@@ -1088,11 +1187,26 @@
           "points": [
             [
               800.0,
-              770.0
+              1030.0
             ],
             [
               800.0,
-              840.0
+              1100.0
+            ]
+          ]
+        },
+        {
+          "source": "unconfirmed_merge",
+          "target": "unconfirmed",
+          "guard": "",
+          "points": [
+            [
+              800.0,
+              910.0
+            ],
+            [
+              800.0,
+              950.0
             ]
           ]
         }
@@ -1119,7 +1233,7 @@
         "request — full condition/action: Request list/detail; Merchant uses U4.API client scope",
         "scope — full condition/action: Authenticated and within participant/client scope?",
         "deny — full condition/action: Deny without disclosing unauthorized escrow details",
-        "read — full condition/action: Read consistent terms, state, attempts and policy snapshot",
+        "read — full condition/action: Attempt to read the authorised current escrow snapshot.",
         "available — full condition/action: Truthful snapshot available?",
         "unavailable — full condition/action: Report retrieval unavailable; invent no status",
         "display — full condition/action: Show authorized snapshot or empty list; pending stays pending"
@@ -1212,12 +1326,12 @@
         },
         {
           "id": "read",
-          "label": "Read authorized,\nconsistent escrow snapshot",
+          "label": "Attempt to read authorized\nescrow snapshot",
           "lane": 1,
           "row": 3,
           "kind": "action",
           "col": 0,
-          "detail": "Read consistent terms, state, attempts and policy snapshot",
+          "detail": "Attempt to read the authorised current escrow snapshot.",
           "geometry": {
             "x": 370.0,
             "y": 560.0,
@@ -2372,9 +2486,9 @@
         "respond — full condition/action: Review full refund to original source; choose Accept / Reject",
         "deny — full condition/action: Reject self-approval/stale request; duplicate returns prior result",
         "choice — full condition/action: Counterparty response?",
-        "approve — full condition/action: Atomically APPROVE proposal + reserve full Refund; REFUND_PENDING",
+        "approve — full condition/action: Atomically accept the proposal and reserve full refund, then invoke P3 from EPS.",
         "reject — full condition/action: Mark proposal REJECTED; audit; no payment instruction",
-        "p3 — full condition/action: P3: refund through original funding provider/source",
+        "p3 — full condition/action: Original Bank/Gateway mock processes the full refund to the original source and reports status.",
         "result — full condition/action: Authoritative P3 result?",
         "success — full condition/action: Expose REFUNDED only after confirmed success",
         "pending — full condition/action: Keep REFUND_PENDING; PENDING/UNKNOWN; A5 query only",
@@ -2488,12 +2602,12 @@
         },
         {
           "id": "approve",
-          "label": "Approve proposal;\nreserve full refund",
+          "label": "Approve proposal; reserve\nfull refund; invoke P3",
           "lane": 1,
           "row": 4,
           "kind": "action",
           "col": 0,
-          "detail": "Atomically APPROVE proposal + reserve full Refund; REFUND_PENDING",
+          "detail": "Atomically accept the proposal and reserve full refund, then invoke P3 from EPS.",
           "geometry": {
             "x": 370.0,
             "y": 690.0,
@@ -2532,12 +2646,12 @@
         },
         {
           "id": "p3",
-          "label": "Call P3:\nrefund original source",
+          "label": "Refund original source;\nreturn correlated result",
           "lane": 2,
           "row": 5,
           "kind": "action",
           "col": 0,
-          "detail": "P3: refund through original funding provider/source",
+          "detail": "Original Bank/Gateway mock processes the full refund to the original source and reports status.",
           "geometry": {
             "x": 1010.0,
             "y": 820.0,
@@ -4131,8 +4245,8 @@
         "accept — full condition/action: Review completion/criteria; explicitly accept and request full release",
         "eligible — full condition/action: DELIVERED; evidence satisfied; no proposal/dispute/payout?",
         "deny — full condition/action: Reject unauthorized/stale request; repeat returns existing operation",
-        "reserve — full condition/action: Atomically save buyer acceptance + full Release intent; RELEASE_PENDING",
-        "p2 — full condition/action: P2: execute full seller payout through Bank mock",
+        "reserve — full condition/action: Atomically save acceptance and reserve full release, then invoke P2 from EPS.",
+        "p2 — full condition/action: Partner Bank mock executes the full seller payout and reports status.",
         "outcome — full condition/action: Authoritative P2 outcome?",
         "released — full condition/action: Expose RELEASED only after matching confirmed success",
         "unknown — full condition/action: Keep RELEASE_PENDING; PENDING/UNKNOWN; A5 query only",
@@ -4231,12 +4345,12 @@
         },
         {
           "id": "reserve",
-          "label": "Save buyer acceptance;\nreserve full release",
+          "label": "Save acceptance; reserve\nfull release; invoke P2",
           "lane": 1,
           "row": 3,
           "kind": "action",
           "col": 0,
-          "detail": "Atomically save buyer acceptance + full Release intent; RELEASE_PENDING",
+          "detail": "Atomically save acceptance and reserve full release, then invoke P2 from EPS.",
           "geometry": {
             "x": 370.0,
             "y": 560.0,
@@ -4246,12 +4360,12 @@
         },
         {
           "id": "p2",
-          "label": "Call P2:\nBank pays agreed seller",
+          "label": "Execute full seller payout;\nreturn correlated result",
           "lane": 2,
           "row": 4,
           "kind": "action",
           "col": 0,
-          "detail": "P2: execute full seller payout through Bank mock",
+          "detail": "Partner Bank mock executes the full seller payout and reports status.",
           "geometry": {
             "x": 1010.0,
             "y": 690.0,
@@ -5226,24 +5340,16 @@
       "use_case": "A1",
       "title": "A1 — Review and Resolve Dispute",
       "filename": "diagrams/activity/AD_A1.drawio",
-      "node_count": 13,
-      "activity_decision_count": 9,
-      "edge_count": 13,
+      "node_count": 12,
+      "activity_decision_count": 8,
+      "edge_count": 12,
       "width": 1000,
-      "height": 1340,
+      "height": 1210,
       "semantic_notes": [
-        "Decision and evidence revision recheck are atomic; first valid Admin decision wins.",
-        "Decision is final but money status remains separate: P2/P3 confirm success; uncertainty is reconciled by A5.",
-        "No appeal, new dispute, split outcome or opposite-direction retry after final decision.",
-        "review — full condition/action: Review terms, latest evidence and history; choose full outcome + rationale",
-        "eligible — full condition/action: Authorized; OPEN dispute; held funds; rationale; no payout?",
-        "deny — full condition/action: Reject invalid/resolved/competing decision; duplicate returns saved result",
-        "latest — full condition/action: Reviewed evidence revision still current?",
-        "rereview — full condition/action: Display new evidence; require fresh Admin review",
-        "commit — full condition/action: Atomically RESOLVED; close evidence; reserve full chosen outcome; audit",
-        "direction — full condition/action: Saved decision?",
-        "release — full condition/action: Invoke P2; RELEASE_PENDING; Bank mock pays seller",
-        "refund — full condition/action: Invoke P3; REFUND_PENDING; original provider/source"
+        "At write time validate Admin permission and rationale, current OPEN dispute and reviewed evidence revision, and held funds with no competing payout.",
+        "One successful atomic write marks RESOLVED, closes evidence and reserves the approved outcome. Audit the decision before dispatch.",
+        "A saved duplicate, conflict or unconfirmed write does not dispatch another payout.",
+        "P2/P3 confirm settlement. A5 reconciles uncertainty."
       ],
       "lanes": {
         "1": {
@@ -5274,12 +5380,11 @@
         },
         {
           "id": "review",
-          "label": "Review dispute + proof;\nchoose outcome + reason",
+          "label": "Review evidence revision;\nchoose full outcome + reason",
           "lane": 0,
           "row": 1,
           "kind": "action",
           "col": 0,
-          "detail": "Review terms, latest evidence and history; choose full outcome + rationale",
           "geometry": {
             "x": 70.0,
             "y": 300.0,
@@ -5288,57 +5393,26 @@
           }
         },
         {
-          "id": "eligible",
-          "label": "Admin decision eligible?",
+          "id": "commit",
+          "label": "Recheck and attempt atomic\ndecision + payout reservation",
           "lane": 1,
           "row": 2,
-          "kind": "decision",
+          "kind": "action",
           "col": 0,
-          "detail": "Authorized; OPEN dispute; held funds; rationale; no payout?",
           "geometry": {
             "x": 370.0,
-            "y": 420.0,
-            "w": 240,
-            "h": 100
-          }
-        },
-        {
-          "id": "deny",
-          "label": "Reject invalid / stale decision;\nreuse accepted result",
-          "lane": 1,
-          "row": 2,
-          "kind": "exception",
-          "col": 1,
-          "detail": "Reject invalid/resolved/competing decision; duplicate returns saved result",
-          "geometry": {
-            "x": 680.0,
             "y": 430.0,
             "w": 240,
             "h": 80
           }
         },
         {
-          "id": "deny_end",
-          "label": "",
-          "lane": 1,
-          "row": 3,
-          "kind": "final",
-          "col": 1,
-          "geometry": {
-            "x": 780.0,
-            "y": 580.0,
-            "w": 40,
-            "h": 40
-          }
-        },
-        {
-          "id": "latest",
-          "label": "Evidence revision current?",
+          "id": "result",
+          "label": "Decision write result?",
           "lane": 1,
           "row": 3,
           "kind": "decision",
           "col": 0,
-          "detail": "Reviewed evidence revision still current?",
           "geometry": {
             "x": 370.0,
             "y": 550.0,
@@ -5347,13 +5421,12 @@
           }
         },
         {
-          "id": "rereview",
-          "label": "Show new evidence;\nrequire fresh review",
+          "id": "deny",
+          "label": "Return saved duplicate or\nreport rejected/unresolved",
           "lane": 1,
           "row": 3,
           "kind": "exception",
           "col": 1,
-          "detail": "Display new evidence; require fresh Admin review",
           "geometry": {
             "x": 680.0,
             "y": 560.0,
@@ -5362,15 +5435,28 @@
           }
         },
         {
-          "id": "commit",
-          "label": "Save final decision;\nclose evidence; reserve funds",
+          "id": "deny_end",
+          "label": "",
           "lane": 1,
+          "row": 4,
+          "kind": "final",
+          "col": 1,
+          "geometry": {
+            "x": 780.0,
+            "y": 710.0,
+            "w": 40,
+            "h": 40
+          }
+        },
+        {
+          "id": "rereview",
+          "label": "Review updated evidence\nbefore resubmitting",
+          "lane": 0,
           "row": 4,
           "kind": "action",
           "col": 0,
-          "detail": "Atomically RESOLVED; close evidence; reserve full chosen outcome; audit",
           "geometry": {
-            "x": 370.0,
+            "x": 70.0,
             "y": 690.0,
             "w": 240,
             "h": 80
@@ -5378,45 +5464,42 @@
         },
         {
           "id": "direction",
-          "label": "Release or refund?",
+          "label": "Saved payout direction?",
           "lane": 1,
-          "row": 5,
+          "row": 4,
           "kind": "decision",
           "col": 0,
-          "detail": "Saved decision?",
           "geometry": {
             "x": 370.0,
-            "y": 810.0,
+            "y": 680.0,
             "w": 240,
             "h": 100
           }
         },
         {
           "id": "release",
-          "label": "Call P2:\nfull seller release",
+          "label": "Invoke P2; show pending\nor confirmed release",
           "lane": 1,
-          "row": 6,
+          "row": 5,
           "kind": "action",
           "col": 0,
-          "detail": "Invoke P2; RELEASE_PENDING; Bank mock pays seller",
           "geometry": {
             "x": 370.0,
-            "y": 950.0,
+            "y": 820.0,
             "w": 240,
             "h": 80
           }
         },
         {
           "id": "refund",
-          "label": "Call P3:\nrefund original source",
+          "label": "Invoke P3; show pending\nor confirmed refund",
           "lane": 1,
-          "row": 6,
+          "row": 5,
           "kind": "action",
           "col": 1,
-          "detail": "Invoke P3; REFUND_PENDING; original provider/source",
           "geometry": {
             "x": 680.0,
-            "y": 950.0,
+            "y": 820.0,
             "w": 240,
             "h": 80
           }
@@ -5425,12 +5508,12 @@
           "id": "release_end",
           "label": "",
           "lane": 1,
-          "row": 7,
+          "row": 6,
           "kind": "final",
           "col": 0,
           "geometry": {
             "x": 470.0,
-            "y": 1100.0,
+            "y": 970.0,
             "w": 40,
             "h": 40
           }
@@ -5439,12 +5522,12 @@
           "id": "refund_end",
           "label": "",
           "lane": 1,
-          "row": 7,
+          "row": 6,
           "kind": "final",
           "col": 1,
           "geometry": {
             "x": 780.0,
-            "y": 1100.0,
+            "y": 970.0,
             "w": 40,
             "h": 40
           }
@@ -5468,7 +5551,7 @@
         },
         {
           "source": "review",
-          "target": "eligible",
+          "target": "commit",
           "guard": "",
           "points": [
             [
@@ -5477,30 +5560,45 @@
             ],
             [
               190,
-              390
+              400
             ],
             [
               490,
-              390
+              400
             ],
             [
               490.0,
-              420.0
+              430.0
             ]
           ]
         },
         {
-          "source": "eligible",
+          "source": "commit",
+          "target": "result",
+          "guard": "",
+          "points": [
+            [
+              490.0,
+              510.0
+            ],
+            [
+              490.0,
+              550.0
+            ]
+          ]
+        },
+        {
+          "source": "result",
           "target": "deny",
-          "guard": "[no]",
+          "guard": "[other result]",
           "points": [
             [
               610.0,
-              470.0
+              600.0
             ],
             [
               680.0,
-              470.0
+              600.0
             ]
           ]
         },
@@ -5511,75 +5609,64 @@
           "points": [
             [
               800.0,
-              510.0
+              640.0
             ],
             [
               800.0,
-              580.0
+              710.0
             ]
           ]
         },
         {
-          "source": "eligible",
-          "target": "latest",
-          "guard": "[yes]",
-          "points": [
-            [
-              490.0,
-              520.0
-            ],
-            [
-              490.0,
-              550.0
-            ]
-          ]
-        },
-        {
-          "source": "latest",
+          "source": "result",
           "target": "rereview",
-          "guard": "[no]",
+          "guard": "[new evidence]",
           "points": [
             [
-              610.0,
-              600.0
+              490.0,
+              650.0
             ],
             [
-              680.0,
-              600.0
+              490,
+              660
+            ],
+            [
+              190,
+              660
+            ],
+            [
+              190.0,
+              690.0
             ]
           ]
         },
         {
           "source": "rereview",
           "target": "review",
-          "guard": "[review]",
+          "guard": "",
           "points": [
             [
-              920.0,
-              600.0
+              70.0,
+              730.0
             ],
             [
-              990,
-              600.0
+              50,
+              730.0
             ],
             [
-              990,
-              270.0
+              50,
+              340.0
             ],
             [
-              190.0,
-              270.0
-            ],
-            [
-              190.0,
-              300.0
+              70.0,
+              340.0
             ]
           ]
         },
         {
-          "source": "latest",
-          "target": "commit",
-          "guard": "[yes]",
+          "source": "result",
+          "target": "direction",
+          "guard": "[saved]",
           "points": [
             [
               490.0,
@@ -5587,22 +5674,7 @@
             ],
             [
               490.0,
-              690.0
-            ]
-          ]
-        },
-        {
-          "source": "commit",
-          "target": "direction",
-          "guard": "",
-          "points": [
-            [
-              490.0,
-              770.0
-            ],
-            [
-              490.0,
-              810.0
+              680.0
             ]
           ]
         },
@@ -5613,11 +5685,11 @@
           "points": [
             [
               490.0,
-              910.0
+              780.0
             ],
             [
               490.0,
-              950.0
+              820.0
             ]
           ]
         },
@@ -5628,19 +5700,19 @@
           "points": [
             [
               490.0,
-              910.0
+              780.0
             ],
             [
               490.0,
-              940.0
+              810.0
             ],
             [
               800,
-              940
+              810
             ],
             [
               800.0,
-              950.0
+              820.0
             ]
           ]
         },
@@ -5651,11 +5723,11 @@
           "points": [
             [
               490.0,
-              1030.0
+              900.0
             ],
             [
               490.0,
-              1100.0
+              970.0
             ]
           ]
         },
@@ -5666,11 +5738,11 @@
           "points": [
             [
               800.0,
-              1030.0
+              900.0
             ],
             [
               800.0,
-              1100.0
+              970.0
             ]
           ]
         }
@@ -6116,7 +6188,7 @@
         "filter — full condition/action: Choose creation-date interval / transaction type",
         "valid — full condition/action: Authorized analytics access and valid filters?",
         "deny — full condition/action: Reject invalid/unauthorized query; disclose no analytics",
-        "aggregate — full condition/action: Aggregate state counts, disputes, unresolved attempts and full VND totals",
+        "aggregate — full condition/action: Attempt to aggregate recorded counts and mock VND totals.",
         "available — full condition/action: Current aggregation available?",
         "unavailable — full condition/action: Report unavailable; any older data explicitly timestamped",
         "display — full condition/action: Show timestamp + mock label; empty dataset gives zero totals"
@@ -6209,12 +6281,12 @@
         },
         {
           "id": "aggregate",
-          "label": "Aggregate recorded states\nand mock VND totals",
+          "label": "Attempt to aggregate recorded\nstates and mock VND totals",
           "lane": 1,
           "row": 3,
           "kind": "action",
           "col": 0,
-          "detail": "Aggregate state counts, disputes, unresolved attempts and full VND totals",
+          "detail": "Attempt to aggregate recorded counts and mock VND totals.",
           "geometry": {
             "x": 370.0,
             "y": 560.0,
@@ -6476,7 +6548,7 @@
         "query — full condition/action: Choose reference/time interval and optional event type",
         "valid — full condition/action: Authorized audit access and valid filters?",
         "deny — full condition/action: Deny invalid/unauthorized query; existing audit remains intact",
-        "read — full condition/action: Read chronological correlated events; never edit/delete",
+        "read — full condition/action: Attempt to read chronological audit events. Mask sensitive fields before display.",
         "available — full condition/action: Audit retrieval available?",
         "unavailable — full condition/action: Report unavailable; fabricate no event or payment success",
         "show — full condition/action: Display safe event fields or empty result; mask private data; exclude secrets"
@@ -6569,12 +6641,12 @@
         },
         {
           "id": "read",
-          "label": "Read ordered audit events;\nnever edit or delete",
+          "label": "Attempt to read ordered\nread-only audit events",
           "lane": 1,
           "row": 3,
           "kind": "action",
           "col": 0,
-          "detail": "Read chronological correlated events; never edit/delete",
+          "detail": "Attempt to read chronological audit events. Mask sensitive fields before display.",
           "geometry": {
             "x": 370.0,
             "y": 560.0,
@@ -6847,7 +6919,7 @@
         "retry — full condition/action: Explicitly request same-direction payout Retry",
         "safe — full condition/action: Proof saved; no active attempt; same amount/destination/direction?",
         "deny_retry — full condition/action: Reject unsafe/changed retry; repeated click returns active attempt",
-        "dispatch — full condition/action: Atomically create one linked attempt; invoke P2/P3; audit"
+        "dispatch — full condition/action: Create one linked attempt atomically, audit and invoke P2/P3. Return the retry reference and current status to Admin."
       ],
       "lanes": {
         "1": {
@@ -7148,12 +7220,12 @@
         },
         {
           "id": "dispatch",
-          "label": "Create linked attempt;\ncall P2 / P3; audit",
+          "label": "Invoke linked P2/P3 retry;\nshow attempt ref and status",
           "lane": 1,
           "row": 11,
           "kind": "action",
           "col": 0,
-          "detail": "Atomically create one linked attempt; invoke P2/P3; audit",
+          "detail": "Create one linked attempt atomically, audit and invoke P2/P3. Return the retry reference and current status to Admin.",
           "geometry": {
             "x": 370.0,
             "y": 1600.0,
@@ -7556,11 +7628,11 @@
       "use_case": "P1",
       "title": "P1 — Confirm Funding",
       "filename": "diagrams/activity/AD_P1.drawio",
-      "node_count": 16,
-      "activity_decision_count": 10,
-      "edge_count": 16,
+      "node_count": 19,
+      "activity_decision_count": 12,
+      "edge_count": 18,
       "width": 1000,
-      "height": 1730,
+      "height": 1860,
       "semantic_notes": [
         "B3 already persisted the funding attempt; click/redirect is never proof of receipt.",
         "Late success on the same unresolved eligible attempt applies once; contradictory final results do not reopen a closed escrow.",
@@ -7571,9 +7643,9 @@
         "prior — full condition/action: Previously final or conflicting stored outcome?",
         "duplicate — full condition/action: Matching duplicate: ack; contradiction: flag; never regress/credit twice",
         "outcome — full condition/action: Verified receipt outcome?",
-        "held — full condition/action: Atomically SUCCEEDED + HELD once; retain source/provider; audit",
         "failed — full condition/action: No receipt: FAILED + AWAITING_FUNDING; buyer retry/cancel eligible",
-        "pending — full condition/action: FUNDING_PENDING; PENDING/UNKNOWN; no new funding/cancel; A5 query"
+        "pending — full condition/action: FUNDING_PENDING; PENDING/UNKNOWN; no new funding/cancel; A5 query",
+        "A verified provider receipt and confirmed local write are separate. Re-read the same attempt if saving is unconfirmed. Block another funding or cancellation until reconciled."
       ],
       "lanes": {
         "1": {
@@ -7722,12 +7794,12 @@
         },
         {
           "id": "held",
-          "label": "Commit HELD + SUCCEEDED;\nretain source; audit",
+          "label": "Attempt atomic save of\nHELD + SUCCEEDED",
           "lane": 1,
           "row": 6,
           "kind": "action",
           "col": 0,
-          "detail": "Atomically SUCCEEDED + HELD once; retain source/provider; audit",
+          "detail": "Try to save verified receipt, full held balance and original provider/source atomically.",
           "geometry": {
             "x": 70.0,
             "y": 950.0,
@@ -7754,12 +7826,12 @@
           "id": "end",
           "label": "",
           "lane": 1,
-          "row": 8,
+          "row": 9,
           "kind": "final",
           "col": 0,
           "geometry": {
             "x": 170.0,
-            "y": 1230.0,
+            "y": 1360.0,
             "w": 40,
             "h": 40
           }
@@ -7797,13 +7869,13 @@
           "id": "pending",
           "label": "Keep FUNDING_PENDING;\nA5 query only;\nno funding / cancellation",
           "lane": 1,
-          "row": 9,
+          "row": 10,
           "kind": "exception",
-          "col": 1,
+          "col": 0,
           "detail": "FUNDING_PENDING; PENDING/UNKNOWN; no new funding/cancel; A5 query",
           "geometry": {
-            "x": 380.0,
-            "y": 1340.0,
+            "x": 70.0,
+            "y": 1470.0,
             "w": 240,
             "h": 80
           }
@@ -7812,12 +7884,54 @@
           "id": "pending_end",
           "label": "",
           "lane": 1,
-          "row": 10,
+          "row": 11,
+          "kind": "final",
+          "col": 0,
+          "geometry": {
+            "x": 170.0,
+            "y": 1620.0,
+            "w": 40,
+            "h": 40
+          }
+        },
+        {
+          "id": "ack",
+          "label": "Acknowledge stored receipt;\nretain source and audit",
+          "lane": 1,
+          "row": 8,
+          "kind": "action",
+          "col": 0,
+          "geometry": {
+            "x": 70.0,
+            "y": 1210.0,
+            "w": 240,
+            "h": 80
+          }
+        },
+        {
+          "id": "unsaved",
+          "label": "Local save unconfirmed;\nquery same attempt only",
+          "lane": 1,
+          "row": 8,
+          "kind": "exception",
+          "col": 1,
+          "geometry": {
+            "x": 380.0,
+            "y": 1210.0,
+            "w": 240,
+            "h": 80
+          }
+        },
+        {
+          "id": "unsaved_end",
+          "label": "",
+          "lane": 1,
+          "row": 9,
           "kind": "final",
           "col": 1,
           "geometry": {
             "x": 480.0,
-            "y": 1490.0,
+            "y": 1360.0,
             "w": 40,
             "h": 40
           }
@@ -7983,44 +8097,6 @@
           ]
         },
         {
-          "source": "saved",
-          "target": "end",
-          "guard": "[yes]",
-          "points": [
-            [
-              190.0,
-              1170.0
-            ],
-            [
-              190.0,
-              1230.0
-            ]
-          ]
-        },
-        {
-          "source": "saved",
-          "target": "pending",
-          "guard": "[no]",
-          "points": [
-            [
-              190.0,
-              1170.0
-            ],
-            [
-              190.0,
-              1200.0
-            ],
-            [
-              500,
-              1200
-            ],
-            [
-              500.0,
-              1340.0
-            ]
-          ]
-        },
-        {
           "source": "outcome",
           "target": "failed",
           "guard": "[FAILED]",
@@ -8072,16 +8148,16 @@
               940.0
             ],
             [
-              650.0,
+              340.0,
               940.0
             ],
             [
-              650.0,
-              1380.0
+              340.0,
+              1510.0
             ],
             [
-              620.0,
-              1380.0
+              310.0,
+              1510.0
             ]
           ]
         },
@@ -8091,12 +8167,80 @@
           "guard": "",
           "points": [
             [
-              500.0,
-              1420.0
+              190.0,
+              1550.0
+            ],
+            [
+              190.0,
+              1620.0
+            ]
+          ]
+        },
+        {
+          "source": "saved",
+          "target": "ack",
+          "guard": "[yes]",
+          "points": [
+            [
+              190.0,
+              1170.0
+            ],
+            [
+              190.0,
+              1210.0
+            ]
+          ]
+        },
+        {
+          "source": "ack",
+          "target": "end",
+          "guard": "",
+          "points": [
+            [
+              190.0,
+              1290.0
+            ],
+            [
+              190.0,
+              1360.0
+            ]
+          ]
+        },
+        {
+          "source": "saved",
+          "target": "unsaved",
+          "guard": "[no]",
+          "points": [
+            [
+              190.0,
+              1170.0
+            ],
+            [
+              190.0,
+              1200.0
+            ],
+            [
+              500,
+              1200
             ],
             [
               500.0,
-              1490.0
+              1210.0
+            ]
+          ]
+        },
+        {
+          "source": "unsaved",
+          "target": "unsaved_end",
+          "guard": "",
+          "points": [
+            [
+              500.0,
+              1290.0
+            ],
+            [
+              500.0,
+              1360.0
             ]
           ]
         }
@@ -8113,9 +8257,9 @@
       "use_case": "P2",
       "title": "P2 — Execute and Confirm Release",
       "filename": "diagrams/activity/AD_P2.drawio",
-      "node_count": 17,
-      "activity_decision_count": 11,
-      "edge_count": 16,
+      "node_count": 19,
+      "activity_decision_count": 12,
+      "edge_count": 18,
       "width": 1000,
       "height": 1730,
       "semantic_notes": [
@@ -8128,12 +8272,11 @@
         "deny — full condition/action: Reject missing/changed/opposite/concurrent instruction; no provider call",
         "dispatch — full condition/action: Send stable full-VND Release instruction; keep RELEASE_PENDING",
         "provider — full condition/action: Execute to agreed seller via Bank mock; callback/query same reference",
-        "valid — full condition/action: Authenticated matching result; amount/destination/reference valid?",
         "invalid — full condition/action: Keep unresolved; flag mismatch/contradiction; A5 query same reference",
-        "outcome — full condition/action: Authoritative transfer result?",
         "success — full condition/action: Atomically SUCCEEDED + RELEASED; consume reservation once; audit",
         "failed — full condition/action: No money moved: FAILED; keep RELEASE_PENDING and Release reservation",
-        "uncertain — full condition/action: Keep RELEASE_PENDING; PENDING/UNKNOWN; no retry/opposite payout; A5 query"
+        "uncertain — full condition/action: Keep RELEASE_PENDING; PENDING/UNKNOWN; no retry/opposite payout; A5 query",
+        "A contradictory final for a superseded attempt is flagged for reconciliation. Consistent duplicates and stale nonfinal messages preserve state."
       ],
       "lanes": {
         "1": {
@@ -8253,12 +8396,12 @@
         },
         {
           "id": "valid",
-          "label": "Release result matched?",
+          "label": "Matched, authenticated and\nconsistent result?",
           "lane": 1,
           "row": 5,
           "kind": "decision",
           "col": 0,
-          "detail": "Authenticated matching result; amount/destination/reference valid?",
+          "detail": "Reject mismatched, unauthenticated and conflicting final results.",
           "geometry": {
             "x": 70.0,
             "y": 810.0,
@@ -8297,12 +8440,12 @@
         },
         {
           "id": "outcome",
-          "label": "Authoritative release result?",
+          "label": "Classified payout result?",
           "lane": 1,
           "row": 6,
           "kind": "decision",
           "col": 0,
-          "detail": "Authoritative transfer result?",
+          "detail": "Classify atomically. Only the current eligible unresolved attempt can receive a new result.",
           "geometry": {
             "x": 70.0,
             "y": 940.0,
@@ -8392,6 +8535,34 @@
           "col": 1,
           "geometry": {
             "x": 480.0,
+            "y": 1490.0,
+            "w": 40,
+            "h": 40
+          }
+        },
+        {
+          "id": "duplicate",
+          "label": "Reuse stored result;\nkeep money state",
+          "lane": 1,
+          "row": 9,
+          "kind": "action",
+          "col": 0,
+          "geometry": {
+            "x": 70.0,
+            "y": 1340.0,
+            "w": 240,
+            "h": 80
+          }
+        },
+        {
+          "id": "duplicate_end",
+          "label": "",
+          "lane": 1,
+          "row": 10,
+          "kind": "final",
+          "col": 0,
+          "geometry": {
+            "x": 170.0,
             "y": 1490.0,
             "w": 40,
             "h": 40
@@ -8674,6 +8845,52 @@
               1490.0
             ]
           ]
+        },
+        {
+          "source": "outcome",
+          "target": "duplicate",
+          "guard": "[duplicate / stale]",
+          "points": [
+            [
+              190.0,
+              1040.0
+            ],
+            [
+              190.0,
+              1070.0
+            ],
+            [
+              60,
+              1070
+            ],
+            [
+              60,
+              1310
+            ],
+            [
+              190,
+              1310
+            ],
+            [
+              190.0,
+              1340.0
+            ]
+          ]
+        },
+        {
+          "source": "duplicate",
+          "target": "duplicate_end",
+          "guard": "",
+          "points": [
+            [
+              190.0,
+              1420.0
+            ],
+            [
+              190.0,
+              1490.0
+            ]
+          ]
         }
       ],
       "source_requirement_ids": [
@@ -8688,9 +8905,9 @@
       "use_case": "P3",
       "title": "P3 — Execute and Confirm Refund",
       "filename": "diagrams/activity/AD_P3.drawio",
-      "node_count": 17,
-      "activity_decision_count": 11,
-      "edge_count": 16,
+      "node_count": 19,
+      "activity_decision_count": 12,
+      "edge_count": 18,
       "width": 1000,
       "height": 1730,
       "semantic_notes": [
@@ -8703,12 +8920,11 @@
         "deny — full condition/action: Reject missing/changed/opposite/concurrent instruction; no provider call",
         "dispatch — full condition/action: Send stable full-VND Refund instruction; keep REFUND_PENDING",
         "provider — full condition/action: Execute to original funding provider/source; callback/query same reference",
-        "valid — full condition/action: Authenticated matching result; amount/destination/reference valid?",
         "invalid — full condition/action: Keep unresolved; flag mismatch/contradiction; A5 query same reference",
-        "outcome — full condition/action: Authoritative transfer result?",
         "success — full condition/action: Atomically SUCCEEDED + REFUNDED; consume reservation once; audit",
         "failed — full condition/action: No money moved: FAILED; keep REFUND_PENDING and Refund reservation",
-        "uncertain — full condition/action: Keep REFUND_PENDING; PENDING/UNKNOWN; no retry/opposite payout; A5 query"
+        "uncertain — full condition/action: Keep REFUND_PENDING; PENDING/UNKNOWN; no retry/opposite payout; A5 query",
+        "A contradictory final for a superseded attempt is flagged for reconciliation. Consistent duplicates and stale nonfinal messages preserve state."
       ],
       "lanes": {
         "1": {
@@ -8828,12 +9044,12 @@
         },
         {
           "id": "valid",
-          "label": "Refund result matched?",
+          "label": "Matched, authenticated and\nconsistent result?",
           "lane": 1,
           "row": 5,
           "kind": "decision",
           "col": 0,
-          "detail": "Authenticated matching result; amount/destination/reference valid?",
+          "detail": "Reject mismatched, unauthenticated and conflicting final results.",
           "geometry": {
             "x": 70.0,
             "y": 810.0,
@@ -8872,12 +9088,12 @@
         },
         {
           "id": "outcome",
-          "label": "Authoritative refund result?",
+          "label": "Classified payout result?",
           "lane": 1,
           "row": 6,
           "kind": "decision",
           "col": 0,
-          "detail": "Authoritative transfer result?",
+          "detail": "Classify atomically. Only the current eligible unresolved attempt can receive a new result.",
           "geometry": {
             "x": 70.0,
             "y": 940.0,
@@ -8967,6 +9183,34 @@
           "col": 1,
           "geometry": {
             "x": 480.0,
+            "y": 1490.0,
+            "w": 40,
+            "h": 40
+          }
+        },
+        {
+          "id": "duplicate",
+          "label": "Reuse stored result;\nkeep money state",
+          "lane": 1,
+          "row": 9,
+          "kind": "action",
+          "col": 0,
+          "geometry": {
+            "x": 70.0,
+            "y": 1340.0,
+            "w": 240,
+            "h": 80
+          }
+        },
+        {
+          "id": "duplicate_end",
+          "label": "",
+          "lane": 1,
+          "row": 10,
+          "kind": "final",
+          "col": 0,
+          "geometry": {
+            "x": 170.0,
             "y": 1490.0,
             "w": 40,
             "h": 40
@@ -9246,6 +9490,52 @@
             ],
             [
               500.0,
+              1490.0
+            ]
+          ]
+        },
+        {
+          "source": "outcome",
+          "target": "duplicate",
+          "guard": "[duplicate / stale]",
+          "points": [
+            [
+              190.0,
+              1040.0
+            ],
+            [
+              190.0,
+              1070.0
+            ],
+            [
+              60,
+              1070
+            ],
+            [
+              60,
+              1310
+            ],
+            [
+              190,
+              1310
+            ],
+            [
+              190.0,
+              1340.0
+            ]
+          ]
+        },
+        {
+          "source": "duplicate",
+          "target": "duplicate_end",
+          "guard": "",
+          "points": [
+            [
+              190.0,
+              1420.0
+            ],
+            [
+              190.0,
               1490.0
             ]
           ]

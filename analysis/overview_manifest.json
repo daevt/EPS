@@ -1,6 +1,37 @@
 {
   "diagrams": [
     {
+      "id": "UC_General",
+      "title": "EPS general use case diagram",
+      "file": "diagrams/overview/UC_General.drawio",
+      "use_cases": [
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U7",
+        "U8",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "S1",
+        "S2",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "notes": "General view of 22 use cases. Guests register ordinary accounts. Existing Buyer, Seller and Admin accounts use Login with MFA. P1 handles provider confirmation of an existing B3 funding attempt.",
+      "provenance": "General use case diagram added on main and aligned with the account-access review."
+    },
+    {
       "id": "UC_Account",
       "title": "3.1a - Account access",
       "file": "diagrams/overview/UC_Account.drawio",
@@ -9,7 +40,7 @@
         "U2",
         "U3"
       ],
-      "notes": "U1 creates ordinary human accounts with MFA enrollment. Admin is pre-provisioned. Merchant clients use separate client authentication, not human login/MFA.",
+      "notes": "Guests without an account use U1. Existing Buyer, Seller and Admin accounts use U2. Admin is pre-provisioned. Merchant clients authenticate separately.",
       "provenance": "Newly authored from approved MVP plan; no old diagram input"
     },
     {

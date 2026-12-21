@@ -104,9 +104,6 @@
         <mxCell id="UC_General-assoc-Guest-U1" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="UC_General-actor-Guest" target="UC_General-UC-U1">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="UC_General-assoc-Guest-U2" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=1;exitY=0.5;entryX=0;entryY=0.44;" edge="1" parent="1" source="UC_General-actor-Guest" target="UC_General-UC-U2">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
         <mxCell id="UC_General-assoc-Seller-U2" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="UC_General-actor-Seller" target="UC_General-UC-U2">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
@@ -183,7 +180,7 @@
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="UC_General-assoc-Buyer-B4" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="UC_General-actor-Buyer" target="UC_General-UC-B4">
-          <mxGeometry as="geometry" relative="1" />
+          <mxGeometry as="geometry" relative="1"><Array as="points"><mxPoint x="1160" y="998" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="UC_General-assoc-Buyer-B1" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=0;exitY=0.5;entryX=1;entryY=0.6;" edge="1" parent="1" source="UC_General-actor-Buyer" target="UC_General-UC-B1">
           <mxGeometry as="geometry" relative="1" />
@@ -221,15 +218,6 @@
         <mxCell id="UC_General-assoc-Gateway-A5" value="" style="edgeStyle=none;html=1;endArrow=none;startArrow=none;strokeColor=#64748b;exitX=0;exitY=0.5;entryX=1;entryY=0.6;" edge="1" parent="1" source="UC_General-actor-Gateway" target="UC_General-UC-A5">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="UC_General-extend-U6-U5" value="«extend»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="UC_General-boundary" source="UC_General-UC-U6" target="UC_General-UC-U5">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="UC_General-extend-U8-U7" value="«extend»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="UC_General-boundary" source="UC_General-UC-U8" target="UC_General-UC-U7">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
-        <mxCell id="UC_General-include-B3-P1" value="«include»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="UC_General-boundary" source="UC_General-UC-B3" target="UC_General-UC-P1">
-          <mxGeometry as="geometry" relative="1" />
-        </mxCell>
         <mxCell id="UC_General-include-B4-P2" value="«include»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0.92;exitY=0.82;entryX=0;entryY=0.4;" edge="1" parent="UC_General-boundary" source="UC_General-UC-B4" target="UC_General-UC-P2">
           <mxGeometry as="geometry" relative="1" x="-0.38" />
         </mxCell>
@@ -237,7 +225,7 @@
           <mxGeometry as="geometry" relative="1" x="-0.42">
             <Array as="points">
               <mxPoint x="905" y="1140" />
-            </Array>
+            <mxPoint x="880" y="900" /></Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="UC_General-extend-P2-A1" value="«extend»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0;exitY=0.65;entryX=1;entryY=0.35;" edge="1" parent="UC_General-boundary" source="UC_General-UC-P2" target="UC_General-UC-A1">
@@ -246,7 +234,7 @@
         <mxCell id="UC_General-extend-P3-A1" value="«extend»" style="edgeStyle=none;html=1;endArrow=open;dashed=1;strokeColor=#334155;fontFamily=Helvetica;fontSize=12;fontColor=#172b4d;labelBackgroundColor=#ffffff;exitX=0;exitY=0.55;entryX=1;entryY=0.68;" edge="1" parent="UC_General-boundary" source="UC_General-UC-P3" target="UC_General-UC-A1">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="UC_General-note" value="Complete EPS MVP General Use Case Diagram: all 22 unique use cases (U1-U8, B1-B4, S1-S2, A1-A5, P1-P3) and 7 external actors in one system boundary. Buyer and Seller are transaction-scoped roles; Admin is pre-provisioned; Merchant uses separate client authentication (B1.API / U4.API). B3 includes P1 (funding confirmation) and B4 includes P2 (release via Partner Bank mock); U8 (accepted refund proposal) and A1 (Admin dispute resolution) conditionally invoke P2 / P3." style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacing=14;" vertex="1" parent="1">
+        <mxCell id="UC_General-note" value="Guests register and enroll MFA. Buyer and Seller are escrow roles. Admin accounts are pre-provisioned. Merchant creates and tracks its own escrows via B1.API and U4.API. P1 verifies callbacks and status replies for the original B3 attempt. U6 requires an open dispute. U8 requires a pending refund proposal. A valid B4 invokes P2, an accepted U8 invokes P3, and a saved A1 invokes P2 or P3 according to the decision." style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacing=14;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="260" y="1735" width="1320" height="110" />
         </mxCell>
       </root>

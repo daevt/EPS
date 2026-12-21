@@ -11,19 +11,26 @@ const { chromium } = playwright;
 async function main() {
   const roots = process.argv.slice(2);
   const files = [];
+  const current = new Map();
+  const report = path.resolve(__dirname,'..','EPS_Report_LaTeX');
+  const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,name),'utf8').replace(/^\uFEFF/,''));
+  const relative = [
+    ...read('overview_manifest.json').diagrams.map(d=>d.file),
+    ...read('activity_models.json').diagrams.map(d=>d.filename),
+    ...read('sequence_models.json').diagrams.map(d=>d.filename),
+  ];
+  for (const relativePath of relative) {
+    const canonical = path.resolve(__dirname,relativePath);
+    const source = fs.existsSync(canonical) ? canonical : path.resolve(report,relativePath);
+    current.set(source,relativePath);
+  }
   function collect(p) {
     if (fs.statSync(p).isDirectory()) {
       for (const name of fs.readdirSync(p)) collect(path.join(p,name));
     } else if (p.endsWith('.drawio')) files.push(path.resolve(p));
   }
   if (!roots.length || roots.includes('--current')) {
-    const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,name),'utf8').replace(/^\uFEFF/,''));
-    const relative = [
-      ...read('overview_manifest.json').diagrams.map(d=>d.file),
-      ...read('activity_models.json').diagrams.map(d=>d.filename),
-      ...read('sequence_models.json').diagrams.map(d=>d.filename),
-    ];
-    relative.forEach(p=>files.push(path.resolve(__dirname,p)));
+    files.push(...current.keys());
   } else roots.forEach(collect);
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
   const page = await browser.newPage({viewport:{width:2400,height:1800},deviceScaleFactor:1});
@@ -33,7 +40,17 @@ async function main() {
   await page.waitForFunction(()=>window.drawioReady===true,{timeout:30000});
   const reports=[];
   for (const file of files) {
-    const xml=fs.readFileSync(file,'utf8');
+    function exportPath(extension) {
+      const sibling = file.replace(/\.drawio$/,extension);
+      const currentSource = current.get(file);
+      if (!currentSource) return sibling;
+      const relative = currentSource.replace(/\.drawio$/,extension);
+      const canonical = path.resolve(__dirname,relative);
+      const mirror = path.resolve(report,relative);
+      if (fs.existsSync(canonical)) return canonical;
+      return fs.existsSync(mirror) ? mirror : sibling;
+    }
+    const xml=fs.readFileSync(file,'utf8').replace(/\r\n/g, '\n');
     const result=await page.evaluate(({xml})=>{
       const host=document.getElementById('graph');
       if(window.currentGraph) window.currentGraph.destroy();
@@ -70,10 +87,10 @@ async function main() {
       return {svg,edges,vertices,raw:{x:raw.x,y:raw.y,w:raw.width,h:raw.height},width,height,
         nativeEdgeCount:edges.filter(e=>e.paths.length).length};
     },{xml});
-    fs.writeFileSync(file.replace(/\.drawio$/,'.svg'),result.svg,'utf8');
+    fs.writeFileSync(exportPath('.svg'),result.svg,'utf8');
     await page.setViewportSize({width:Math.max(800,result.width+20),height:Math.max(600,result.height+20)});
-    await page.locator('#graph').screenshot({path:file.replace(/\.drawio$/,'.png'),animations:'disabled'});
-    await page.pdf({path:file.replace(/\.drawio$/,'.pdf'),width:result.width+'px',height:result.height+'px',
+    await page.locator('#graph').screenshot({path:exportPath('.png'),animations:'disabled'});
+    await page.pdf({path:exportPath('.pdf'),width:result.width+'px',height:result.height+'px',
       margin:{top:0,bottom:0,left:0,right:0},printBackground:true,pageRanges:'1'});
     const {svg,...dom}=result;
     dom.sourceSha256=crypto.createHash('sha256').update(xml).digest('hex');

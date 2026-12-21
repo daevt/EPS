@@ -41,7 +41,7 @@
         <mxCell id="AD-U8-choice" value="Accept or reject?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-1" vertex="1">
           <mxGeometry x="40.0" y="450.0" width="240" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="AD-U8-approve" value="Approve proposal;&#10;reserve full refund" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-1" vertex="1">
+        <mxCell id="AD-U8-approve" value="Approve proposal; reserve&#10;full refund; invoke P3" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-1" vertex="1">
           <mxGeometry x="40.0" y="590.0" width="240" height="80" as="geometry" />
         </mxCell>
         <mxCell id="AD-U8-reject" value="Reject proposal;&#10;no payout instruction" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-1" vertex="1">
@@ -53,7 +53,7 @@
         <mxCell id="AD-U8-reject_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-U8-reject_end" vertex="1">
           <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="AD-U8-p3" value="Call P3:&#10;refund original source" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-2" vertex="1">
+        <mxCell id="AD-U8-p3" value="Refund original source;&#10;return correlated result" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-2" vertex="1">
           <mxGeometry x="40.0" y="720.0" width="240" height="80" as="geometry" />
         </mxCell>
         <mxCell id="AD-U8-result" value="Authoritative refund result?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-U8-lane-1" vertex="1">

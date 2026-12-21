@@ -38,10 +38,10 @@
         <mxCell id="AD-B4-deny_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-B4-deny_end" vertex="1">
           <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="AD-B4-reserve" value="Save buyer acceptance;&#10;reserve full release" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-B4-lane-1" vertex="1">
+        <mxCell id="AD-B4-reserve" value="Save acceptance; reserve&#10;full release; invoke P2" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-B4-lane-1" vertex="1">
           <mxGeometry x="40.0" y="460.0" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="AD-B4-p2" value="Call P2:&#10;Bank pays agreed seller" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-B4-lane-2" vertex="1">
+        <mxCell id="AD-B4-p2" value="Execute full seller payout;&#10;return correlated result" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-B4-lane-2" vertex="1">
           <mxGeometry x="40.0" y="590.0" width="240" height="80" as="geometry" />
         </mxCell>
         <mxCell id="AD-B4-outcome" value="Authoritative release result?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-B4-lane-1" vertex="1">

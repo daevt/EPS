@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" version="26.0.0">
   <diagram id="EPS-SD-B3" name="SD B3 - Fund Escrow">
     <mxGraphModel dx="720" dy="1056" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="1056" math="0" shadow="0" background="#ffffff" data-model-id="B3" data-source="content_user_buyer.json">
@@ -53,7 +52,7 @@
         <mxCell id="legend_colors" value="Blue: EPS boundary/control. Gray: actor/entity/external mock. Yellow: business constraint." style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;align=left;fontFamily=Helvetica;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="30" y="980" width="630" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="legend_arrows" value="Solid filled arrow = request; dashed open arrow = async event or gray return. Frames show guarded alternatives/options." style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;align=left;fontFamily=Helvetica;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+        <mxCell id="legend_arrows" value="Solid filled = synchronous call. Solid open = async. Dashed open = reply. Frames show guarded flow." style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;align=left;fontFamily=Helvetica;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="30" y="1005" width="630" height="28" as="geometry" />
         </mxCell>
         <mxCell id="m0" value="Accept captured terms;&lt;br&gt;choose funding mock" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;fontFamily=Helvetica;fontColor=#243447;whiteSpace=wrap;labelBackgroundColor=#ffffff;endSize=8;spacing=2;fontSize=14;exitX=0.5;exitY=0.1544;entryX=0;entryY=0.0;labelWidth=210;" edge="1" parent="1" source="user" target="act2" data-source-view="B3" data-source-index="0">

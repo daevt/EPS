@@ -1,7 +1,7 @@
 """Assemble the fresh EPS analysis figures and verify their saved exports.
 
-Run after the three diagram builders and render_diagrams.cjs. This script only
-uses manifest-listed diagrams, never a previous board or an old diagram set.
+Run after rendering the current draw.io sources with render_diagrams.cjs.
+Only manifest-listed views are included in the assembled boards.
 """
 from pathlib import Path
 import copy
@@ -9,7 +9,6 @@ import hashlib
 import json
 import shutil
 import xml.etree.ElementTree as ET
-import hashlib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -19,9 +18,14 @@ ORDER = [f'U{i}' for i in range(1, 9)] + [f'B{i}' for i in range(1, 5)] + [f'S{i
 def read(name):
     return json.loads((HERE / name).read_text(encoding='utf-8-sig'))
 
+def locate_asset(relative, primary=HERE, secondary=PROJECT):
+    path = primary / relative
+    return path if path.is_file() else secondary / relative
+
+
 def ordered_files():
     overview = read('overview_manifest.json')['diagrams']
-    overview.sort(key=lambda d: (d['id'] != 'UC_Overview', ['UC_Overview', 'UC_Account', 'UC_SharedParty', 'UC_Buyer', 'UC_Seller', 'UC_Admin', 'UC_Payment'].index(d['id'])))
+    overview.sort(key=lambda d: d['id'] != 'UC_Overview')
     activity = read('activity_models.json')['diagrams']
     activity.sort(key=lambda d: ORDER.index(d['use_case']))
     seq = read('sequence_models.json')
@@ -47,7 +51,7 @@ def main():
     checks = []
     errors = []
     for index, (key, title, rel) in enumerate(files, 1):
-        source = HERE / rel
+        source = locate_asset(rel)
         model = ET.parse(source)
         page = model.getroot().find('diagram')
         cells = page.findall('.//mxCell')
@@ -67,13 +71,13 @@ def main():
                     errors.append(f'{rel}: edge geometry is not relative')
         domfile = HERE / '.render-cache' / 'dom' / (source.stem + '.dom.json')
         dom = json.loads(domfile.read_text())
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         if dom.get('sourceSha256') != digest:
             errors.append(f'{rel}: export is stale')
         for extension in ('.png', '.svg', '.pdf'):
-            if not source.with_suffix(extension).is_file():
+            if not locate_asset(Path(rel).with_suffix(extension)).is_file():
                 errors.append(f'{rel}: missing {extension} export')
-        pdf = PdfReader(source.with_suffix('.pdf'))
+        pdf = PdfReader(locate_asset(Path(rel).with_suffix('.pdf')))
         if len(pdf.pages) != 1:
             errors.append(f'{rel}: figure PDF must have one page')
         if not (pdf.pages[0].extract_text() or '').strip():
@@ -107,24 +111,25 @@ def main():
     if not destination.is_file() or hashlib.sha256(destination.read_bytes()).hexdigest() != expected_source_hash:
         raise RuntimeError('Canonical project Introduction_Planning.pdf is missing or does not match its pinned SHA-256; do not substitute another file.')
     for _, _, rel in files:
-        source = HERE / rel
         for extension in ('.drawio', '.png', '.svg', '.pdf'):
-            dest = PROJECT / Path(rel).with_suffix(extension)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source.with_suffix(extension), dest)
+            relative = Path(rel).with_suffix(extension)
+            source = locate_asset(relative)
+            dest = PROJECT / relative
+            if dest.is_file() and source != dest:
+                shutil.copy2(source, dest)
     report = {'status': 'PASS', 'fresh_view_count': len(files), 'logical_activity_count': 22,
-              'logical_sequence_count': 24, 'overview_view_count': 7,
+              'logical_sequence_count': 24, 'overview_view_count': len(read('overview_manifest.json')['diagrams']),
               'sequence_view_count': len(read('sequence_models.json')['diagrams']),
               'report_figure_count': len(files)-1, 'sequence_board_pages': len(sequence_board),
               'source_pdf_sha256': expected_source_hash,
               'checks': ['XML IDs and references', 'relative edge geometry', 'native edge paths',
-                         'source/export SHA-256 match', 'PNG and SVG present',
+                         'source/export SHA-256 match after LF normalization', 'PNG and SVG present',
                          'single-page vector figure PDF with selectable text',
-                         'Introduction/Planning source copied byte-for-byte'],
+                         'Introduction/Planning source SHA-256 matches the original'],
               'limits': 'Artifact validation only. No EPS application or acceptance scenario was executed.',
               'figures': checks}
     (HERE / 'Artifact_Validation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'Assembled {len(files)} fresh editable pages, copied all source/image/vector assets, and passed export checks.')
+    print(f'Assembled {len(files)} editable pages, updated existing mirrors, and passed export checks.')
 
 if __name__ == '__main__':
     main()

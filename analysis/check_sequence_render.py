@@ -16,6 +16,8 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+from finalize_assets import locate_asset
+
 HERE = Path(__file__).resolve().parent
 INTERSECTION_TOLERANCE = 1.0
 NEAR_LABEL_GAP = 8.0
@@ -110,10 +112,10 @@ def audit(manifest_path, output_path, required_views):
 
     for entry in entries:
         uid = entry["id"]
-        source = base / entry["filename"]
+        source = locate_asset(entry["filename"], base, base.parent / "EPS_Report_LaTeX")
         dom_path = base / ".render-cache" / "dom" / (source.stem + ".dom.json")
-        result = {"id": uid, "logical_id": entry.get("logical_id"), "source": str(source),
-                  "dom": str(dom_path), "sha256_match": False, "expected_edges": 0,
+        result = {"id": uid, "logical_id": entry.get("logical_id"), "source": source.relative_to(base.parent).as_posix(),
+                  "dom": dom_path.relative_to(base.parent).as_posix(), "sha256_match": False, "expected_edges": 0,
                   "native_edges_with_paths": 0, "message_labels": 0,
                   "min_label_width": None, "max_label_width": None, "max_label_height": None,
                   "min_message_arrow_gap": None, "issues": 0}
@@ -149,7 +151,7 @@ def audit(manifest_path, output_path, required_views):
             views.append(result)
             continue
         totals["dom_files_available"] += 1
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         result["source_sha256"] = digest
         result["dom_source_sha256"] = dom.get("sourceSha256")
         result["sha256_match"] = dom.get("sourceSha256") == digest
@@ -241,7 +243,7 @@ def audit(manifest_path, output_path, required_views):
     error_count = sum(item["severity"] == "error" for item in issues)
     warning_count = sum(item["severity"] == "warning" for item in issues)
     report = {"schema_version": "1.0", "checked_at_utc": datetime.now(timezone.utc).isoformat(),
-        "manifest": str(manifest_path), "status": "FAIL" if error_count else "WARN" if warning_count else "PASS",
+        "manifest": manifest_path.relative_to(base.parent).as_posix(), "status": "FAIL" if error_count else "WARN" if warning_count else "PASS",
         "summary": {"logical_sequences": manifest.get("count"), "required_views": required_views,
                     "manifest_views": len(entries), "errors": error_count, "warnings": warning_count, **totals},
         "thresholds": {"bbox_intersection_tolerance_px": INTERSECTION_TOLERANCE,
@@ -263,7 +265,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=HERE / "sequence_models.json")
     parser.add_argument("--output", type=Path, default=HERE / "Sequence_Render_Validation.json")
-    parser.add_argument("--require-views", type=int, default=58)
+    parser.add_argument("--require-views", type=int, default=57)
     args = parser.parse_args()
     return audit(args.manifest.resolve(), args.output.resolve(), args.require_views)
 

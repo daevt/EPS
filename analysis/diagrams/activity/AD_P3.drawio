@@ -41,7 +41,7 @@
         <mxCell id="AD-P3-provider" value="Return to original source;&#10;return correlated result" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-2" vertex="1">
           <mxGeometry x="40.0" y="590.0" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="AD-P3-valid" value="Refund result matched?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
+        <mxCell id="AD-P3-valid" value="Matched, authenticated and&#10;consistent result?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
           <mxGeometry x="40.0" y="710.0" width="240" height="100" as="geometry" />
         </mxCell>
         <mxCell id="AD-P3-invalid" value="Keep unresolved;&#10;flag mismatch; A5 query" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
@@ -53,7 +53,7 @@
         <mxCell id="AD-P3-invalid_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-P3-invalid_end" vertex="1">
           <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="AD-P3-outcome" value="Authoritative refund result?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
+        <mxCell id="AD-P3-outcome" value="Classified payout result?" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
           <mxGeometry x="40.0" y="840.0" width="240" height="100" as="geometry" />
         </mxCell>
         <mxCell id="AD-P3-success" value="Commit REFUNDED once;&#10;consume reservation; audit" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
@@ -81,6 +81,15 @@
           <mxGeometry x="450.0" y="1390.0" width="40" height="40" as="geometry" />
         </mxCell>
         <mxCell id="AD-P3-uncertain_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-P3-uncertain_end" vertex="1">
+          <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="AD-P3-duplicate" value="Reuse stored result;&#10;keep money state" style="rounded=1;arcSize=15;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Helvetica;fontSize=14;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
+          <mxGeometry x="40.0" y="1240.0" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="AD-P3-duplicate_end" value="" style="ellipse;html=1;aspect=fixed;fillColor=#ffffff;strokeColor=#222222;strokeWidth=2;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="AD-P3-lane-1" vertex="1">
+          <mxGeometry x="140.0" y="1390.0" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="AD-P3-duplicate_end-core" value="" style="ellipse;html=1;aspect=fixed;fillColor=#222222;strokeColor=#222222;" parent="AD-P3-duplicate_end" vertex="1">
           <mxGeometry x="10" y="10" width="20" height="20" as="geometry" />
         </mxCell>
         <mxCell id="AD-P3-edge-01" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#444444;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="1" edge="1" source="AD-P3-start" target="AD-P3-read">
@@ -187,6 +196,23 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="AD-P3-edge-16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#444444;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="1" edge="1" source="AD-P3-uncertain" target="AD-P3-uncertain_end">
+          <mxGeometry relative="1" as="geometry" x="-0.4" y="0">
+            <Array as="points" />
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AD-P3-edge-17" value="[duplicate / stale]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#444444;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="1" edge="1" source="AD-P3-outcome" target="AD-P3-duplicate">
+          <mxGeometry relative="1" as="geometry" x="-0.4" y="0">
+            <Array as="points">
+              <mxPoint x="190.0" y="1070.0" />
+              <mxPoint x="60" y="1070" />
+              <mxPoint x="60" y="1310" />
+              <mxPoint x="190" y="1310" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AD-P3-edge-18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;endSize=8;strokeColor=#444444;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=12;fontColor=#222222;" parent="1" edge="1" source="AD-P3-duplicate" target="AD-P3-duplicate_end">
           <mxGeometry relative="1" as="geometry" x="-0.4" y="0">
             <Array as="points" />
             <mxPoint x="0" y="-10" as="offset" />

@@ -34,24 +34,24 @@ CONTENT = {
  [('User','Request the list or select an escrow.'),('EPS','Check access and retrieve the authorised record.'),('EPS','Show terms, lifecycle, payment status, delivery, refund proposal and dispute status.'),('EPS','Show unresolved operations as pending with a query reference; viewing does not move money.'),('EPS','Reject access to another user\'s escrow without disclosing its data.')],
  ['The authorised current status is displayed; the escrow is unchanged.']),
 'U5': (
- 'Request Admin resolution of a held escrow.', 'Buyer or Seller selects Open Dispute.',
+ 'Request Admin resolution of a held escrow.', 'User selects Open Dispute.',
  ['The escrow is HELD or DELIVERED; no dispute has previously been opened and no payout is reserved.'],
- [('Buyer/Seller','Enter the dispute reason.'),('EPS','Recheck participant access and dispute eligibility.'),('EPS','Open the dispute and invalidate any pending refund proposal in one state change.'),('EPS','Save the case and allow both parties to submit evidence; block delivery and ordinary release.'),('EPS','Reject a stale or concurrent request if another payout or dispute decision has already been accepted.')],
+ [('User','Enter the dispute reason.'),('EPS','Recheck participant access and dispute eligibility.'),('EPS','Open the dispute and invalidate any pending refund proposal in one state change.'),('EPS','Save the case and allow both parties to submit evidence; block delivery and ordinary release.'),('EPS','Reject a stale or concurrent request if another payout or dispute decision has already been accepted.')],
  ['One OPEN dispute exists; the full amount remains held.']),
 'U6': (
  'Add evidence to an open dispute.', 'A participant selects Submit Evidence.',
  ['The participant belongs to the escrow and the dispute remains OPEN.'],
- [('Buyer/Seller','Submit evidence and a short explanation.'),('EPS','Validate the submission and recheck that no final decision has been recorded.'),('EPS','Save the evidence with its author and submission time.'),('EPS','Reject unauthorised submissions or evidence received after the final decision.')],
+ [('User','Submit evidence and a short explanation.'),('EPS','Validate the submission and recheck that no final decision has been recorded.'),('EPS','Save the evidence with its author and submission time.'),('EPS','Reject unauthorised submissions or evidence received after the final decision.')],
  ['Accepted evidence is available for dispute review.']),
 'U7': (
  'Propose or withdraw a full refund.', 'A participant selects Propose Refund or Withdraw Proposal.',
  ['The escrow is HELD or DELIVERED, with no open dispute or reserved payout.'],
- [('Buyer/Seller','Submit a full-refund reason, or select their pending proposal for withdrawal.'),('EPS','For a new proposal, check that no other proposal is pending; save it and notify the counterpart.'),('EPS','While the proposal is pending, block new delivery recording and ordinary Buyer release.'),('EPS','Allow only the proposer to withdraw before approval. Restore otherwise eligible actions without deleting saved delivery.'),('EPS','Reject stale requests; repeated requests return the recorded result.')],
+ [('User','Submit a full-refund reason, or select their pending proposal for withdrawal.'),('EPS','For a new proposal, check that no other proposal is pending; save it and notify the counterpart.'),('EPS','While the proposal is pending, block new delivery recording and ordinary Buyer release.'),('EPS','Allow only the proposer to withdraw before approval. Restore otherwise eligible actions without deleting saved delivery.'),('EPS','Reject stale requests; repeated requests return the recorded result.')],
  ['The proposal is PENDING or WITHDRAWN; no money is transferred.']),
 'U8': (
  'Accept or reject the counterpart\'s full-refund proposal.', 'The counterpart responds to a proposal.',
  ['The proposal is PENDING and the escrow has no open dispute or reserved payout.'],
- [('Buyer/Seller','Review the proposal and choose Accept or Reject.'),('EPS','Recheck that the responder is the counterpart and the proposal remains eligible.'),('EPS','On acceptance, approve the proposal and reserve the full refund as REFUND_PENDING; invoke P3.'),('EPS','On rejection, mark REJECTED and restore otherwise eligible actions without reverting delivery.'),('EPS','Reject self-approval or a stale response. A repeated response returns the recorded result.')],
+ [('User','Review the proposal and choose Accept or Reject.'),('EPS','Recheck that the responder is the counterpart and the proposal remains eligible.'),('EPS','On acceptance, approve the proposal and reserve the full refund as REFUND_PENDING; invoke P3.'),('EPS','On rejection, mark REJECTED and restore otherwise eligible actions without reverting delivery.'),('EPS','Reject self-approval or a stale response. A repeated response returns the recorded result.')],
  ['Approval starts P3; rejection makes no payment. Only confirmed provider success produces REFUNDED.']),
 'B1': (
  'Create an escrow agreement.', 'Buyer selects Create Escrow.',

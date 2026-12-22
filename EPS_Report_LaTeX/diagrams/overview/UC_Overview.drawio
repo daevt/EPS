@@ -8,10 +8,10 @@
         <mxCell id="map-title" value="3.1  EPS MVP - Use-case Module Map" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;text;html=1;align=center;fontSize=24;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="20" width="980" height="60" />
         </mxCell>
-        <mxCell id="map-intro" value="22 unique use cases | 7 external actor roles | academic simulation" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;text;html=1;align=center;" vertex="1" parent="1">
+        <mxCell id="map-intro" value="22 use cases | 8 actors including the general User actor | academic simulation" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;text;html=1;align=center;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="90" width="980" height="40" />
         </mxCell>
-        <mxCell id="module-0" value="User / shared  [U1-U8]&#10;Account access (3.1a) + shared escrow actions (3.1b)&#10;Actors: Guest, Buyer, Seller, Admin; Merchant for query only" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacing=18;fontSize=16;" vertex="1" parent="1">
+        <mxCell id="module-0" value="User / shared  [U1-U8]&#10;Account access (3.1a) + shared escrow actions (3.1b)&#10;Actors: Guest, User, Admin; Merchant for query only" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacing=18;fontSize=16;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="100" y="170" width="900" height="145" />
         </mxCell>
         <mxCell id="module-1" value="Buyer  [B1-B4]&#10;Create, cancel, fund and confirm acceptance (3.1c)&#10;Actors: Buyer; Merchant create; Bank/Gateway funding" style="fontFamily=Helvetica;fontSize=14;fontColor=#172b4d;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacing=18;fontSize=16;" vertex="1" parent="1">

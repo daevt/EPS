@@ -4,7 +4,7 @@
 
 ## General Use Case Diagram
 
-EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The general diagram shows all use cases. The focused diagrams show the actor and use case groups in more detail.
+Each escrow has a distinct Buyer and Seller. Both roles inherit U2 to U8 from User. Either party may perform an eligible shared action independently.
 
 ![EPS general use case diagram](analysis/diagrams/overview/UC_General.png)
 
@@ -21,14 +21,15 @@ EPS is an academic escrow simulation for goods and services. Each agreement has 
 ![Payment integration](EPS_Report_LaTeX/diagrams/overview/UC_Payment.png)
 
 - **Guest:** registers an ordinary account and enrolls MFA.
+- **User:** logs in with MFA, logs out, tracks escrows, opens disputes, submits evidence and manages refund proposals.
 - **Buyer:** creates and funds an escrow, accepts delivery and requests release.
-- **Seller:** accepts the agreement and records delivery or service completion. Both participants may request a refund or open a dispute.
+- **Seller:** accepts the agreement and records delivery or service completion.
 - **Admin:** resolves disputes, updates policy, views analytics/audit and reconciles pending transfers.
 - **Merchant/Marketplace:** creates and queries only its own escrows through a separately authenticated client.
 - **Partner Bank:** simulates funding, Seller release and refunds for Bank-funded escrows.
 - **Payment Gateway:** simulates funding and refunds to the original Gateway source.
 
-Buyer and Seller are roles in each transaction. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.
+EPS simulates full VND payments for goods and services. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.
 
 ## Use Case Details
 
@@ -68,7 +69,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U2 |
 | Use Case Name | Login with MFA |
 
-**Actor:** Buyer; Seller; Admin
+**Actor:** User; Admin
 
 **Usage:** Start an authenticated user session.
 
@@ -95,7 +96,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U3 |
 | Use Case Name | Logout |
 
-**Actor:** Buyer; Seller; Admin
+**Actor:** User; Admin
 
 **Usage:** End the current user session.
 
@@ -121,7 +122,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U4 |
 | Use Case Name | View/Track Escrows |
 
-**Actor:** Buyer; Seller; Merchant/Marketplace (U4.API variant)
+**Actor:** User; Merchant/Marketplace (U4.API variant)
 
 **Usage:** View escrows and their current progress.
 
@@ -149,11 +150,11 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U5 |
 | Use Case Name | Open Dispute |
 
-**Actor:** Buyer; Seller
+**Actor:** User
 
 **Usage:** Request Admin resolution of a held escrow.
 
-**Activation Event:** Buyer or Seller selects Open Dispute.
+**Activation Event:** User selects Open Dispute.
 
 **Preconditions:** The escrow is HELD or DELIVERED; no dispute has previously been opened and no payout is reserved.
 
@@ -161,7 +162,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Buyer/Seller | Enter the dispute reason. |
+| 1 | User | Enter the dispute reason. |
 | 2 | EPS | Recheck participant access and dispute eligibility. |
 | 3 | EPS | Open the dispute and invalidate any pending refund proposal in one state change. |
 | 4 | EPS | Save the case and allow both parties to submit evidence; block delivery and ordinary release. |
@@ -176,7 +177,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U6 |
 | Use Case Name | Submit Dispute Evidence |
 
-**Actor:** Buyer; Seller
+**Actor:** User
 
 **Usage:** Add evidence to an open dispute.
 
@@ -188,7 +189,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Buyer/Seller | Submit evidence and a short explanation. |
+| 1 | User | Submit evidence and a short explanation. |
 | 2 | EPS | Validate the submission and recheck that no final decision has been recorded. |
 | 3 | EPS | Save the evidence with its author and submission time. |
 | 4 | EPS | Reject unauthorised submissions or evidence received after the final decision. |
@@ -202,7 +203,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U7 |
 | Use Case Name | Propose/Withdraw Full Refund |
 
-**Actor:** Buyer; Seller
+**Actor:** User
 
 **Usage:** Propose or withdraw a full refund.
 
@@ -214,7 +215,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Buyer/Seller | Submit a full-refund reason, or select their pending proposal for withdrawal. |
+| 1 | User | Submit a full-refund reason, or select their pending proposal for withdrawal. |
 | 2 | EPS | For a new proposal, check that no other proposal is pending; save it and notify the counterpart. |
 | 3 | EPS | While the proposal is pending, block new delivery recording and ordinary Buyer release. |
 | 4 | EPS | Allow only the proposer to withdraw before approval. Restore otherwise eligible actions without deleting saved delivery. |
@@ -229,7 +230,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 | Use Case Code | U8 |
 | Use Case Name | Accept/Reject Refund Proposal |
 
-**Actor:** Buyer; Seller
+**Actor:** User
 
 **Usage:** Accept or reject the counterpart's full-refund proposal.
 
@@ -241,7 +242,7 @@ Buyer and Seller are roles in each transaction. Release uses the Bank mock; refu
 
 | Index | Done by | Action |
 | --- | --- | --- |
-| 1 | Buyer/Seller | Review the proposal and choose Accept or Reject. |
+| 1 | User | Review the proposal and choose Accept or Reject. |
 | 2 | EPS | Recheck that the responder is the counterpart and the proposal remains eligible. |
 | 3 | EPS | On acceptance, approve the proposal and reserve the full refund as REFUND_PENDING; invoke P3. |
 | 4 | EPS | On rejection, mark REJECTED and restore otherwise eligible actions without reverting delivery. |

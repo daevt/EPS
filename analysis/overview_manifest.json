@@ -28,7 +28,7 @@
         "P2",
         "P3"
       ],
-      "notes": "General view of 22 use cases. Guests register ordinary accounts. Existing Buyer, Seller and Admin accounts use Login with MFA. P1 handles provider confirmation of an existing B3 funding attempt.",
+      "notes": "Buyer and Seller inherit the shared actions of User (U2\u2013U8). Each party acts independently, subject to the escrow state and their role in the transaction.",
       "provenance": "General use case diagram added on main and aligned with the account-access review."
     },
     {
@@ -40,7 +40,7 @@
         "U2",
         "U3"
       ],
-      "notes": "Guests without an account use U1. Existing Buyer, Seller and Admin accounts use U2. Admin is pre-provisioned. Merchant clients authenticate separately.",
+      "notes": "A Guest registers and enrolls in MFA. Users and pre-provisioned Admins log in with MFA. Merchant clients authenticate separately.",
       "provenance": "Newly authored from approved MVP plan; no old diagram input"
     },
     {
@@ -54,7 +54,7 @@
         "U7",
         "U8"
       ],
-      "notes": "Merchant uses U4.API for its own client escrows only. U8 accepted refund invokes P3; an open dispute invalidates a pending refund proposal. No merchant refund/dispute authority.",
+      "notes": "A User may act only on an escrow in which they participate. Only the proposer may withdraw a refund proposal. Only the other party may accept or reject it. A Merchant may query its own escrows through U4.API.",
       "provenance": "Newly authored from approved MVP plan; no old diagram input"
     },
     {
@@ -140,6 +140,6 @@
     }
   ],
   "unique_use_case_count": 22,
-  "unique_actor_count": 7,
+  "unique_actor_count": 8,
   "origin": "Fresh generation from approved plan; no old diagram source"
 }

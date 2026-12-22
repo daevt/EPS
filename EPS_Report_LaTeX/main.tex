@@ -66,6 +66,7 @@
 \else
 \pagenumbering{Alph}
 \includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{source/cover.pdf}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}\pdfbookmark[0]{Contributors}{contributors}}]{source/contributors.pdf}
 \pagenumbering{roman}
 \pdfbookmark[0]{Table of Contents}{contents}
 \begingroup

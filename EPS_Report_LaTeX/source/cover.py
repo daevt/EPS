@@ -19,7 +19,7 @@ MEMBERS = [
 ]
 
 
-def main():
+def register_fonts():
     fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
     if (fonts / "times.ttf").exists():
         regular, bold = fonts / "times.ttf", fonts / "timesbd.ttf"
@@ -28,6 +28,10 @@ def main():
         regular, bold = fonts / "LiberationSerif-Regular.ttf", fonts / "LiberationSerif-Bold.ttf"
     pdfmetrics.registerFont(TTFont("Serif", str(regular)))
     pdfmetrics.registerFont(TTFont("SerifBold", str(bold)))
+
+
+def main():
+    register_fonts()
     page = Canvas(str(Path(__file__).with_name("cover.pdf")), pagesize=A4, invariant=True)
     page.setTitle("Escrow Payment System (EPS)")
     page.setAuthor("Group 1")

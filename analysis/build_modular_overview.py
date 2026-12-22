@@ -1,4 +1,4 @@
-"""Fresh modular UML use-case views from the approved EPS plan only."""
+"""Build EPS module views and retain the reviewed general and shared UML drawings."""
 from pathlib import Path
 import json, statistics, xml.etree.ElementTree as ET
 BASE=Path(__file__).resolve().parent
@@ -57,19 +57,37 @@ def module(key,title,ids,mapping,right=(),reference_ids=(),note=''):
         ET.SubElement(e,'mxGeometry',relative='1',attrib={'as':'geometry'})
     vertex(root,key+'-note',note,'rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacing=14;',300,height+190,660,110)
     save(mx,key,title,ids,note)
-module('UC_Account','3.1a - Account access',['U1','U2','U3'],{'Guest':['U1','U2'],'Buyer':['U2','U3'],'Seller':['U2','U3'],'Admin':['U2','U3']},right=('Seller','Admin'),note='U1 creates ordinary human accounts with MFA enrollment. Admin is pre-provisioned. Merchant clients use separate client authentication, not human login/MFA.')
-module('UC_SharedParty','3.1b - Shared escrow-party actions',['U4','U5','U6','U7','U8'],{'Buyer':['U4','U5','U6','U7','U8'],'Seller':['U4','U5','U6','U7','U8'],'Merchant':['U4']},right=('Merchant',),note='Merchant uses U4.API for its own client escrows only. U8 accepted refund invokes P3; an open dispute invalidates a pending refund proposal. No merchant refund/dispute authority.')
+# The reviewed layouts include actor generalization and custom edge routing.
+# Keep those editable sources authoritative when rebuilding the other modules.
+reviewed = json.loads((BASE/'overview_manifest.json').read_text(encoding='utf-8'))['diagrams']
+for key in ('UC_General', 'UC_Account', 'UC_SharedParty'):
+    item = next(view for view in reviewed if view['id'] == key)
+    drawing = ET.parse(BASE.parent/'EPS_Report_LaTeX'/item['file'])
+    edges = {(cell.get('source'), cell.get('target')) for cell in drawing.findall('.//mxCell[@edge]')}
+    for uc in ucs:
+        if uc['id'] not in item['use_cases'] or not uc['id'].startswith('U'):
+            continue
+        target = key+'-UC-'+uc['id']
+        actual = {a.split('-actor-')[-1] for a, b in edges if b == target and '-actor-' in a}
+        expected = {a.split('/')[0] for a in uc['actors']}
+        if actual != expected:
+            raise ValueError(f"{key}: {uc['id']} actors {actual} differ from {expected}")
+    if key == 'UC_General':
+        for role in ('Buyer', 'Seller'):
+            if (key+'-actor-'+role, key+'-actor-User') not in edges:
+                raise ValueError(f'{role} must specialize User')
+    manifest.append(item)
 module('UC_Buyer','3.1c - Buyer journey',['B1','B2','B3','B4'],{'Buyer':['B1','B2','B3','B4'],'Merchant':['B1'],'Bank':['B3'],'Gateway':['B3']},right=('Merchant','Bank','Gateway'),reference_ids=('P2',),note='B1.API reuses B1 with seller-bound client authorization. P2 is a referenced reusable payment use case. B4 always invokes P2 after its state guard accepts the release decision.')
 module('UC_Seller','3.1d - Seller journey',['S1','S2'],{'Seller':['S1','S2']},note='Seller accepts terms before funding. S2 records goods delivery or service completion and required evidence; it never proves payment completion or automatically releases funds.')
 module('UC_Admin','3.1e - Administration',['A1','A2','A3','A4','A5'],{'Admin':['A1','A2','A3','A4','A5'],'Bank':['A5'],'Gateway':['A5']},right=('Bank','Gateway'),note='A1 accepts one reasoned full-release or full-refund decision and invokes P2 or P3. A5 queries unknown outcomes and retries only confirmed failures; it cannot manually mark a transfer successful.')
 module('UC_Payment','3.1f - Payment integration',['P1','P2','P3'],{'Bank':['P1','P2','P3'],'Gateway':['P1','P3']},right=('Gateway',),note='P1 confirms actual mock receipt. P2 releases via Bank mock. P3 refunds through the original funding provider/source. Buyer/Admin decisions initiate P2/P3 indirectly; no internal EPS actor is invented.')
 mx,root=document('UC_Overview','3.1 - EPS use-case module map',1100,1300)
 vertex(root,'map-title','3.1  EPS MVP - Use-case Module Map','text;html=1;align=center;fontSize=24;fontStyle=1;',60,20,980,60)
-vertex(root,'map-intro','22 unique use cases | 7 external actor roles | academic simulation','text;html=1;align=center;',60,90,980,40)
-cards=[('User / shared','U1-U8','Account access (3.1a) + shared escrow actions (3.1b)','Guest, Buyer, Seller, Admin; Merchant for query only'),('Buyer','B1-B4','Create, cancel, fund and confirm acceptance (3.1c)','Buyer; Merchant create; Bank/Gateway funding'),('Seller','S1-S2','Accept terms and record delivery/service completion (3.1d)','Seller'),('Admin','A1-A5','Disputes, policy, dashboard, audit and reconciliation (3.1e)','Admin; Bank/Gateway reconciliation'),('Payment integration','P1-P3','Confirm funding, release and refund (3.1f)','Bank and Payment Gateway mocks')]
+vertex(root,'map-intro','22 unique use cases | 8 actors including the general User actor | academic simulation','text;html=1;align=center;',60,90,980,40)
+cards=[('User / shared','U1-U8','Account access (3.1a) + shared escrow actions (3.1b)','Guest, User, Admin; Merchant for query only'),('Buyer','B1-B4','Create, cancel, fund and confirm acceptance (3.1c)','Buyer; Merchant create; Bank/Gateway funding'),('Seller','S1-S2','Accept terms and record delivery/service completion (3.1d)','Seller'),('Admin','A1-A5','Disputes, policy, dashboard, audit and reconciliation (3.1e)','Admin; Bank/Gateway reconciliation'),('Payment integration','P1-P3','Confirm funding, release and refund (3.1f)','Bank and Payment Gateway mocks')]
 for i,(group,ids,summary,actors) in enumerate(cards):
     vertex(root,'module-'+str(i),group+'  ['+ids+']\n'+summary+'\nActors: '+actors,'rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacing=18;fontSize=16;',100,170+i*190,900,145)
 vertex(root,'map-note','Navigation map only: the six focused UML views contain the normative use cases and associations.\nSame UC code denotes the same goal; referenced payment use cases are not counted twice.\nMerchant API variants B1.API / U4.API reuse the human-channel business contracts.','rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacing=16;',100,1150,900,120)
 save(mx,'UC_Overview','3.1 - EPS use-case module map',list(names),'Navigation to six focused UML views')
-(BASE/'overview_manifest.json').write_text(json.dumps({'diagrams':manifest,'unique_use_case_count':len(names),'unique_actor_count':7,'origin':'Fresh generation from approved plan; no old diagram source'},indent=2),encoding='utf-8')
+(BASE/'overview_manifest.json').write_text(json.dumps({'diagrams':manifest,'unique_use_case_count':len(names),'unique_actor_count':8,'origin':'Fresh generation from approved plan; no old diagram source'},indent=2),encoding='utf-8')
 print('Fresh modular overview:',len(manifest),'views;',len(names),'unique UCs')

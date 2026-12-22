@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GROUPS = ["User/shared", "Buyer", "Seller", "Admin", "Payment Integration"]
 ACTORS = [
     ["Guest", "Registers an ordinary human account and enrols MFA; cannot provision Admin or Merchant privileges."],
+    ["User", "Logs in with MFA, logs out and performs shared actions as a participant in an escrow."],
     ["Buyer", "Creates/cancels their eligible escrow, accepts its terms when funding, confirms delivery acceptance, and exercises participant tracking/refund/dispute rights."],
     ["Seller", "Accepts/rejects their proposed agreement, records full goods delivery or service completion, and exercises participant tracking/refund/dispute rights."],
     ["Admin", "Uses a pre-provisioned MFA account to resolve disputes, configure future-only evidence policy, view analytics/audit and reconcile or safely retry approved payouts; cannot declare payment success."],
@@ -124,13 +125,14 @@ class Builder:
     def overview(self):
         self.heading(1, "Analysis")
         self.heading(2, "General Use Case Diagram")
-        self.p("EPS is an academic escrow simulation for goods and services. Each agreement has one Buyer, one distinct Seller and one full VND amount, funded through a Bank or Payment Gateway mock. The general diagram shows all use cases. The focused diagrams show the actor and use case groups in more detail.")
+        self.p("Each escrow has a distinct Buyer and Seller. Both roles inherit U2 to U8 from User. Either party may perform an eligible shared action independently.")
         for position,d in enumerate(self.ov):
             self.figure("overview",d["id"],d["file"],d["title"].split(" - ",1)[-1],inline_first=position==0)
         actors=[
             ("Guest","registers an ordinary account and enrolls MFA."),
+            ("User","logs in with MFA, logs out, tracks escrows, opens disputes, submits evidence and manages refund proposals."),
             ("Buyer","creates and funds an escrow, accepts delivery and requests release."),
-            ("Seller","accepts the agreement and records delivery or service completion. Both participants may request a refund or open a dispute."),
+            ("Seller","accepts the agreement and records delivery or service completion."),
             ("Admin","resolves disputes, updates policy, views analytics/audit and reconciles pending transfers."),
             ("Merchant/Marketplace","creates and queries only its own escrows through a separately authenticated client."),
             ("Partner Bank","simulates funding, Seller release and refunds for Bank-funded escrows."),
@@ -141,7 +143,7 @@ class Builder:
             self.md.append("- **"+name+":** "+description+"\n")
         self.tex.append("\\end{itemize}\n")
         self.md.append("\n")
-        self.p("Buyer and Seller are roles in each transaction. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.")
+        self.p("EPS simulates full VND payments for goods and services. Release uses the Bank mock; refund returns through the original funding provider. Real money, partial payments, milestones and automatic release are outside this MVP.")
 
     def details(self):
         self.heading(2,"Use Case Details")

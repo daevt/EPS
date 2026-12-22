@@ -99,6 +99,7 @@ def pack(files):
                  'sections/analysis.tex', 'sections/sequence.tex',
                  'sections/conclusion.tex', 'sections/references.tex',
                  'source/cover.pdf', 'source/cover.py',
+                 'source/contributors.pdf', 'source/contributors.py',
                  'EPS_Report.pdf', 'EPS_Chapter_4_Design.pdf',
                  'EPS_Analysis.pdf', 'EPS_Sequence_Diagrams.pdf'):
         path = PROJECT / name

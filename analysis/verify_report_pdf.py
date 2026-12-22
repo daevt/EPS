@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROJECT = ROOT / 'EPS_Report_LaTeX'
 QA = ROOT / 'tmp' / 'pdf_review'
+TOC_START = 2  # Zero-based, after the cover and Contributors.
 CHAPTERS = ['Introduction', 'Planning', 'Analysis', 'Design', 'Conclusion and Future Work']
 DICTIONARY = ['accounts', 'sessions', 'merchant_clients', 'policy_versions', 'escrows',
               'deliveries', 'refund_proposals', 'disputes', 'dispute_evidences',
@@ -56,8 +57,13 @@ def full_inventory(texts):
     assert len(refs) == 1 and refs[0] > starts[-1], 'Expected separate References after Chapter 5'
     starts.append(refs[0])
     first, _, analysis, design, conclusion, references = starts
-    assert first > 1 and texts[1].startswith('Table of Contents\n'), 'Missing table of contents'
-    toc = '\n'.join(texts[1:first])
+    contributors = pdfium.PdfDocument(PROJECT / 'source' / 'contributors.pdf')
+    try:
+        assert len(contributors) == 1 and page_text(contributors[0]).split() == texts[1].split(), 'Contributors page mismatch'
+    finally:
+        contributors.close()
+    assert first > TOC_START and texts[TOC_START].startswith('Table of Contents\n'), 'Missing table of contents'
+    toc = '\n'.join(texts[TOC_START:first])
     titles = [f'{i} {title}' for i, title in enumerate(CHAPTERS, 1)] + ['References']
     for title, start in zip(titles, starts):
         assert f'{title} {start-first+1}' in toc.splitlines(), f'Missing or incorrect ToC entry: {title}'
@@ -83,7 +89,7 @@ def full_inventory(texts):
     assert re.search(r'(?m)^\[1\]', texts[references]), 'Empty References'
     return {
         'cover_member_count': check_cover(texts[0]),
-        'toc_physical_pages': first-1,
+        'toc_physical_pages': first-TOC_START,
         'chapter_start_pages': {title: {'physical': start+1, 'printed': start-first+1}
                                 for title, start in zip(titles, starts)},
         'full_analysis_physical_pages': design-analysis,
@@ -123,20 +129,20 @@ def check_links(path, texts=None, toc_pages=0):
                 target = pages.get(getattr(dest[0], 'idnum', None))
             if not target or not 1 <= target <= len(reader.pages):
                 invalid.append({'page': index, 'destination': str(dest)})
-            elif 2 <= index <= toc_pages+1:
+            elif TOC_START < index <= toc_pages + TOC_START:
                 toc_links[str(dest)] = target
     if toc_pages:
         # Verify printed page numbers and PDF viewer labels, including rotated figures.
         labels = reader.page_labels
-        first = toc_pages + 1
-        for i, t in enumerate(texts[1:], 1):
+        first = toc_pages + TOC_START
+        for i, t in enumerate(texts[TOC_START:], TOC_START):
             label = labels[i]
             assert re.search(r'(?<!\d)' + re.escape(label) + r'$', t), f'Wrong footer on physical page {i+1}'
             if i >= first:
                 assert label == str(i-first+1), f'Wrong Arabic page label at physical page {i+1}'
             else:
                 assert re.fullmatch('[ivxlcdm]+', label), f'Wrong ToC page label: {label}'
-        toc = '\n'.join(texts[1:first])
+        toc = '\n'.join(texts[TOC_START:first])
         for key, number in re.findall(r'(?m)^(\d+(?:\.\d+)*) .+? (\d+)$', toc):
             kind = ('chapter', 'section', 'subsection', 'subsubsection')[key.count('.')]
             assert toc_links.get(f'{kind}.{key}') == first + int(number), f'Broken ToC link: {key}'
